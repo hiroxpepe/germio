@@ -21,7 +21,7 @@ State on 2026-11-07, checked against the code.
 | 2 | The newer parts | `WorldNames` and `Sight` (built 2026-09-22, tested; `TASK-067` stays in part: the scene-load edge in Unity) and `V037` (built, tested; the two holes left are `TASK-083` and `TASK-084`) |
 | 3 | The Package move | `stemic` and `flugi` take `germio` in through the Package Manager (checked on GitHub 2026-11-07); `tropika` names the package and still holds its submodule line (`TASK-005`, `TASK-064`) |
 | 4 | The tests | 540 in `Tests~/CoreTests` and 106 in `Tests~/ConventionTests`, all pass. The 11 files of `Tests~/ModelTests` (115 tests) run in `CoreTests.csproj` (all pass, 2026-11-15) |
-| 5 | Open work | 31 tasks in `TASKLIST.md` (28 open, 3 in part). An NPC that runs through the same `Human` code as a player: `TASK-070` to `075`, none built; `TASK-070` is on hold (see Next move) |
+| 5 | Open work | 45 tasks in `TASKLIST.md` (43 open, 2 in part). An NPC that runs through the same `Human` code as a player: `TASK-070` to `075`, none built; `TASK-070` is on hold (see Next move) |
 
 ## Next move
 
