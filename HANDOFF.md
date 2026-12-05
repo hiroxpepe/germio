@@ -27,3 +27,24 @@ State on 2026-11-07, checked against the code.
 
 See `TASKLIST.md` for the full list. The biggest open items right now are the Scene wiring checker (TASK-001) and the last step of moving germio into a Unity
 Package (TASK-005: `tropika`). Done 2026-11-15: `Tests~/ModelTests` is in `CoreTests.csproj` (115 tests, all pass). On hold until the word of the master: `TASK-070`. Its three names, which `Human` reads (`isPressed` and the rest), and `Tick` do not keep to the naming rule of `Tests~/ConventionTests`. The work is written but not committed, and is kept by `git stash` in the box only (see the note in `TASKLIST.md`).
+
+## Giving a change to the master (the ask file)
+
+This place cannot push to GitHub. A change goes to the master as an
+ask file, and Webio pushes it from the PC of the master.
+
+1. Make the change in a copy here, and run the checks of this
+   repository.
+2. Give the master one commit message, with its length, and wait for
+   an OK.
+3. Make the ask with `webio make-push <folder> "<message>" --out
+   <folder>` (the program is in `app/src/CLI` of opinio). It runs the
+   hooks, and makes `webio-ask-<id>.zip` only if they pass.
+4. Give the file in the chat. The master clicks it in Webio and says
+   Yes. Webio pushes, and the answer comes back in the same chat:
+   `pushed <commit id> into refs/heads/master`.
+5. When this place cannot get the newest head from GitHub, give that
+   id with `--parent <commit id>`, and keep a copy with the same files
+   as that commit.
+
+The rules of the ask file are in `docs/webio_bridge.md` of opinio.
