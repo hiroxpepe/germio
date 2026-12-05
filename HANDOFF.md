@@ -46,5 +46,10 @@ ask file, and Webio pushes it from the PC of the master.
 5. When this place cannot get the newest head from GitHub, give that
    id with `--parent <commit id>`, and keep a copy with the same files
    as that commit.
+6. For a change to more than one repository at once, make one group
+   ask with
+   `webio make-group "<message>" --out <folder> <folder> <folder> ...`.
+   The master says Yes one time, and the answer is a list, one for each
+   repository.
 
 The rules of the ask file are in `docs/webio_bridge.md` of opinio.
