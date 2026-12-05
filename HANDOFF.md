@@ -40,8 +40,9 @@ ask file, and Webio pushes it from the PC of the master.
 3. Make the ask with `webio make-push <folder> "<message>" --out
    <folder>` (the program is in `app/src/CLI` of opinio). It runs the
    hooks, and makes `webio-ask-<id>.zip` only if they pass.
-4. Give the file in the chat. The master clicks it in Webio and says
-   Yes. Webio pushes, and the answer comes back in the same chat:
+4. Give the file in the chat. The master clicks it in Webio, reads
+   each file on the GO screen, and says Yes. Webio pushes, and the
+   answer comes back in the same chat:
    `pushed <commit id> into refs/heads/master`.
 5. When this place cannot get the newest head from GitHub, give that
    id with `--parent <commit id>`, and keep a copy with the same files
