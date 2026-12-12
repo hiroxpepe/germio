@@ -65,6 +65,10 @@
     <Compile Include="..\..\Scripts\Core\PlayRecordReader.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRecordPlayer.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRecordWriter.cs" />
+    <Compile Include="..\..\Scripts\Core\PlayRunLogic.cs" />
+    <Compile Include="..\..\Scripts\Core\PlayDecisions.cs" />
+    <Compile Include="..\..\Scripts\Core\PlayShotFrames.cs" />
+    <Compile Include="..\..\Scripts\Core\GroundProbe.cs" />
     <Compile Include="..\..\Scripts\SpeechSize.cs" />
     <Compile Include="..\..\Scripts\Env.cs" />
     <Compile Include="..\..\Scripts\Utils.cs" />
@@ -105,6 +109,7 @@
     <Compile Include="NeedRequestedTests.cs" />
     <Compile Include="PersistenceTests.cs" />
     <Compile Include="PlayRecordTests.cs" />
+    <Compile Include="PlayRunTests.cs" />
     <Compile Include="Phase2EdgeCaseTests.cs" />
     <Compile Include="ScenarioNavigatorTests.cs" />
     <Compile Include="SceneCodeSyncerTests.cs" />

@@ -139,6 +139,8 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-099 [PHASE-XX] [PLAN-XX]: Settle how the line over a head is drawn, on the master's word
 + [x] TASK-100 [PHASE-XX] [PLAN-XX]: Update InputMapper to read every button through IButtonState
 + [x] TASK-101 [PHASE-XX] [PLAN-XX]: Add the record of a play, read and written as data, with no Unity
++ [x] TASK-102 [PHASE-XX] [PLAN-XX]: Add the parts that run a record and find what to look at, with no Unity
++ [ ] TASK-103 [PHASE-XX] [PLAN-XX]: Add the part in the scene that records a play and plays it back
 
 ## Detail
 
@@ -2340,3 +2342,81 @@ A run is a number of frames, one after the other, with the same buttons held. Th
 13. `PlayRecordWriter` with no frame: `ToJSON` read back gives `P005` (a play with no frame is not a play)
 
 **Made on 2026-12-12.** The 13 tests failed first, with the bodies empty, then all 682 of `CoreTests` passed, and the 106 of `ConventionTests` passed. The part in Unity is still to be made.
+
+### TASK-102
+
+Put in on 2026-12-12, on the master's word ("go on with what I would say, and keep the true aim in mind"). The true aim: an LLM, from the chat, makes the levels of a game on `germio` by itself. For that, it needs to know, as numbers, how the master sees the ground in 3D and where the master jumps and turns. `TASK-101` and this task keep a play of the master and give it back the same way every time (step A), and take out the picture and the numbers at each moment of choice (step B). Step C (a new level checked by keys an LLM writes from what step B found) is laid out once step B has numbers.
+
+**Settled on the same day, by the master's word (each one as the chat put it first):**
+
+| No. | Point | Settled |
+| --- | --- | --- |
+| 1 | `InputMapper` while a game pad is joined | Stays as it is: it reads the pad, not the keys |
+| 2 | The files of the records | Go into the repository of the game (`stemic`), at `Assets/StreamingAssets/plays/` |
+| 3 | How many plays | `Level_1`, three times, first; more once the numbers are seen |
+| 4 | When pictures are taken | 60 frames, 30 frames and 0 frames before each moment of choice |
+
+**A fix of the first idea:** a frame is fixed at `1 / Env.FPS` seconds (`1/120`), not at the step of `FixedUpdate` (`0.02`). `GameSystem` sets `Application.targetFrameRate` to `Env.FPS`, and `Human` reads its height of 9 frames before (`isUpOrDown`, `isDown`), so a frame of another length would change the play. To give back a play the same way, only a frame of one fixed length is needed.
+
+**What is made, in `Scripts/Core/` (namespace `Germio.Core`):**
+
+| No. | Part | What it is |
+| --- | --- | --- |
+| 1 | `PlayRunLogic` | What the part in the scene does, with no Unity. `Mode` is `PlayMode.None`, `PlayMode.Record` or `PlayMode.Play`. `StartPlay(string json, string scene, double frame_seconds)` gives back `null` and starts, or gives back why it did not start: the first error of `PlayRecordReader`, or a text starting with `refused scene`, or with `refused frame_seconds` (when the two differ by more than `1e-9`). `StartRecord()` starts a record. `Step(bool ready, int device_held, out int held)` is called once a frame (see the table below). `Stop(string scene, double frame_seconds, string reason)` ends it: for a record it gives back the text of the file (`PlayRecordWriter.ToJSON`), or `null` when no frame was taken. `Frame` is the number of frames taken or given. `EndReason` is empty while it runs, and then holds the reason |
+| 2 | `PlayDecisions.Find(PlayRecord record)` | The moments of choice: a list of `PlayDecision` (`Frame`, `Button`, `Pressed`), one for each button that goes down or comes up at the first frame of a run. The buttons held in the first run go down at frame `0`. In the order of `Frame`, then of `ButtonSet.NAMES` |
+| 3 | `PlayShotFrames.Of(IReadOnlyList<PlayDecision> decisions, int[] before)` | The frames at which pictures are taken: for each choice, its frame less each number of `before`, no less than `0`; each frame once, from the first to the last. `PlayShotFrames.BEFORE` is `{ 60, 30, 0 }` |
+| 4 | `GroundProbe.Look(float x, float z, float dir_x, float dir_z, float foot_y, Func<float, float, float?> ground_y)` | The ground ahead, as numbers. It walks from the feet the way the body faces, `STEP` (`0.05`) at a time, as far as `REACH` (`6`), and asks `ground_y` how high the ground is there (`null` for no ground). Ground is "under the feet" when it is there and no lower than `foot_y - DROP` (`DROP` is `0.5`). It gives back a `GroundLook`: `EdgeDistance` (the first place with no ground under the feet, or `-1`), `GapLength` (from the edge to the next ground under the feet, or `-1`), `NextHeight` (that ground less `foot_y`, or `0`), `RiseDistance` (the first place where the ground is over `foot_y + RISE`, `RISE` being `0.25`, or `-1`), `RiseHeight` (that ground less `foot_y`, or `0`). A way of `0` gives `-1` and `0` for all |
+
+**Decision table of `PlayRunLogic.Step`:**
+
+| No. | `Mode` | `ready` | `held` given back | Returns | `Frame` |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `None` | any | `0` | `false` | no change |
+| 2 | `Record` or `Play` | `false` | `0` | `true` | no change |
+| 3 | `Record` | `true` | `device_held`, and it is added to the record | `true` | one more |
+| 4 | `Play` | `true`, a frame is left | the held value of that frame | `true` | one more |
+| 5 | `Play` | `true`, no frame is left | `0`; `Mode` goes to `None`, `EndReason` to `file_end` | `false` | no change |
+
+**How to check it — write these Red first, in `Tests~/CoreTests/PlayRunTests.cs` (namespace `Germio.Tests.Core`):**
+
+1. `StartPlay` of a good file, the same scene and the same `frame_seconds`: `null`, `Mode` is `Play`
+2. `StartPlay` of `not json`: starts with `P001`, `Mode` is `None`
+3. `StartPlay` with another scene: starts with `refused scene`
+4. `StartPlay` with another `frame_seconds`: starts with `refused frame_seconds`
+5. play of runs (2 frames, nothing) and (1 frame, `up`): two steps not `ready` give `0`, `true`, `Frame` `0`; then three `ready` steps give `0`, `0`, the bit of `up`; the next gives `0` and `false`, `EndReason` is `file_end`, `Mode` is `None`
+6. record: one step not `ready`, then `ready` steps with `0`, `0`, the bit of `up`; `Stop("Level_1", 1.0 / 120, "stopped")` read back gives runs (2 frames, nothing) and (1 frame, `up`); `EndReason` is `stopped`
+7. record with no `ready` step: `Stop` gives `null`
+8. `Mode` `None`: `Step` gives `0` and `false`
+9. 64 `ready` steps of play over a run of 100 frames make **0** bytes (the test's own thread)
+10. `PlayDecisions` of runs (2 frames, nothing), (3 frames, `up` and `y`), (1 frame, `up`): `(2, y, down)`, `(2, up, down)`, `(5, y, up)`
+11. `PlayDecisions` of a first run holding `b`: `(0, b, down)` first
+12. `PlayDecisions` of one run: only the buttons of that run, at frame `0`
+13. `PlayShotFrames.Of` of choices at frames `100` and `200`, `BEFORE`: `40, 70, 100, 140, 170, 200`
+14. `PlayShotFrames.Of` of a choice at frame `10`: `0, 10`
+15. `GroundProbe.Look` on flat ground up to `x = 2`, no ground to `x = 3`, flat ground after: `EdgeDistance` `2`, `GapLength` `1`, `NextHeight` `0` (each within `0.051`)
+16. the same, with the ground after the gap `0.25` lower: `NextHeight` `-0.25` (within `0.001`)
+17. flat ground all the way: `EdgeDistance` `-1`, `GapLength` `-1`
+18. a step up of `1` at `x = 1.5`: `RiseDistance` `1.5` (within `0.051`), `RiseHeight` `1`, `EdgeDistance` `-1`
+19. a way of `0`: all distances `-1`
+20. 64 calls of `Look`, with a `ground_y` made once, make **0** bytes
+
+**Made on 2026-12-12.** The 20 tests failed first, with the bodies empty, then all 702 of `CoreTests` passed, and the 106 of `ConventionTests` passed (two names were put right for the naming rule: `PlayDecisions`, and `GapLength`). The parts build with C# 9, the language of Unity.
+
+### TASK-103
+
+Put in on 2026-12-12, on the same word as `TASK-102`. It is made on the PC, as it needs a real Unity to check it.
+
+**What is made:**
+
+| No. | Part | Where | What it is |
+| --- | --- | --- | --- |
+| 1 | `PlayRunner` | `Scripts/PlayRunner.cs` | A part put in the scene. Two fields: what to do (`none`, `record`, `play`, `look`), and the name of the record. It runs `PlayRunLogic`, gives the held value to a `ButtonSet` and gives that set to every `InputMapper` of the scene. It runs before every `InputMapper` (`[DefaultExecutionOrder(-1000)]`), and stays when the scene is loaded again (`DontDestroyOnLoad`) |
+| 2 | The time of a frame | the same | `Time.captureDeltaTime` is `1 / Env.FPS` from the start to the end; then it is put back |
+| 3 | Ready | the same | `ready` is `GameSystem.IsReady`; frame `0` is the first frame it reads true |
+| 4 | `look` | the same | Plays back. At each frame of `PlayShotFrames`, it takes a picture of the game view (a PNG, kept as base64 text in a `.txt` file, so the tool that reads text can take it), and the numbers: the body (place, way faced, speed, ground under the feet), the camera (place and way), and `GroundProbe.Look` with lines cast down |
+| 5 | `InputMapper` | `Scripts/InputMapper.cs` | `UseButtonSet(ButtonSet? set, bool read_devices)`: with `read_devices`, `mapGamepad()` still points the device controls, so a record can read them. `HeldOfDevices()` gives the held value of the 19 device controls |
+| 6 | The log | the same | One line for each of start, end, saved and refused, starting with `[Germio Play]` |
+
+**Edge cases:** a record of another scene does not start (`refused scene`); a file with an error does not start (`refused P00x`); a scene left or a stop ends it, and a record keeps what was taken; the game stopped by `V`, or stopped at the clear, goes on counting frames; a record of a name that is there takes a new name with a number after it.
+
+**Checked on the PC:** a short record written by hand plays back (`pause toggle` in the log, and the body turns); the master records `Level_1` to the clear, at the speed of a normal play; that record played back two times ends the same way both times (`HomeReturned fired`, the same last place); `look` gives a picture and the numbers for each frame of `PlayShotFrames`.
