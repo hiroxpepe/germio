@@ -60,7 +60,6 @@
     <Compile Include="..\..\Scripts\Core\WorldNames.cs" />
     <Compile Include="..\..\Scripts\Core\IButtonState.cs" />
     <Compile Include="..\..\Scripts\Core\ComputedButtonState.cs" />
-    <Compile Include="..\..\Scripts\Core\ButtonSet.cs" />
     <Compile Include="..\..\Scripts\SpeechSize.cs" />
     <Compile Include="..\..\Scripts\Env.cs" />
     <Compile Include="..\..\Scripts\Utils.cs" />
@@ -80,7 +79,6 @@
     <Compile Include="BusActorTests.cs" />
     <Compile Include="BusClearTests.cs" />
     <Compile Include="BusTests.cs" />
-    <Compile Include="ButtonSetTests.cs" />
     <Compile Include="CallerCompatTests.cs" />
     <Compile Include="ComputedButtonStateTests.cs" />
     <Compile Include="CookbookDebugTests.cs" />
@@ -96,7 +94,6 @@
     <Compile Include="ExprParserTests.cs" />
     <Compile Include="GrapherActorTests.cs" />
     <Compile Include="GrapherTests.cs" />
-    <Compile Include="InputMapperSourceTests.cs" />
     <Compile Include="MermaidParserTests.cs" />
     <Compile Include="NeedRequestedTests.cs" />
     <Compile Include="PersistenceTests.cs" />

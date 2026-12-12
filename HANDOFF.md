@@ -20,13 +20,13 @@ State on 2026-11-07, checked against the code.
 | 1 | The tools | `Editor/` (a plain browser page, no Unity) edits `germio.json`; `Command.request_notify` is built and shipped; every event ends in a plain past word form (a rule of `ConventionRules.cs`) |
 | 2 | The newer parts | `WorldNames` and `Sight` (built 2026-09-22, tested; `TASK-067` stays in part: the scene-load edge in Unity) and `V037` (built, tested; the two holes left are `TASK-083` and `TASK-084`) |
 | 3 | The Package move | `stemic` and `flugi` take `germio` in through the Package Manager (checked on GitHub 2026-11-07); `tropika` names the package and still holds its submodule line (`TASK-005`, `TASK-064`) |
-| 4 | The tests | 554 in `Tests~/CoreTests` and 106 in `Tests~/ConventionTests`, all pass. The 11 files of `Tests~/ModelTests` (115 tests) run in `CoreTests.csproj` (all pass, 2026-12-12) |
-| 5 | Open work | 44 tasks in `TASKLIST.md` (42 open, 2 in part). An NPC that runs through the same `Human` code as a player: `TASK-070` and `TASK-100` (`InputMapper` reads every button through `IButtonState`) are built (2026-12-12); `TASK-071` to `075` are not |
+| 4 | The tests | 546 in `Tests~/CoreTests` and 106 in `Tests~/ConventionTests`, all pass. The 11 files of `Tests~/ModelTests` (115 tests) run in `CoreTests.csproj` (all pass, 2026-12-12) |
+| 5 | Open work | 44 tasks in `TASKLIST.md` (42 open, 2 in part). An NPC that runs through the same `Human` code as a player: `TASK-070` is built (2026-12-12); `TASK-071` to `075` are not |
 
 ## Next move
 
 See `TASKLIST.md` for the full list. The biggest open items right now are the Scene wiring checker (TASK-001) and the last step of moving germio into a Unity
-Package (TASK-005: `tropika`). Done 2026-11-15: `Tests~/ModelTests` is in `CoreTests.csproj` (115 tests, all pass). Done 2026-12-12: `TASK-070` (`IButtonState`, `ComputedButtonState`). Its three names stay as Unity has them, by the master's word, and stand only in `IButtonState` (see the note in `TASKLIST.md`). Done 2026-12-12: `TASK-100`, `InputMapper` reads every button through `IButtonState`, and `UseButtonSet` points the buttons at a `ButtonSet`. The check in a real Unity on the PC is still to be done.
+Package (TASK-005: `tropika`). Done 2026-11-15: `Tests~/ModelTests` is in `CoreTests.csproj` (115 tests, all pass). Done 2026-12-12: `TASK-070` (`IButtonState`, `ComputedButtonState`). Its three names stay as Unity has them, by the master's word, and stand only in `IButtonState` (see the note in `TASKLIST.md`). `InputMapper` does not use them yet.
 
 ## Giving a change to the master (the ask file)
 
