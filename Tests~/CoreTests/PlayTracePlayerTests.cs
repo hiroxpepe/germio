@@ -28,25 +28,38 @@ namespace Germio.Tests.Core {
             Assert.That(player.Done, Is.False);
             Assert.That(player.Step(time: 1.2), Is.EqualTo(bitOf("b") | bitOf("up")));
             Assert.That(player.Done, Is.True);
+            Assert.That(player.Step(time: 2), Is.EqualTo(0));
         }
 
-        [Test, Description("Lines with a stopped time go on by one line a step")]
-        public void Step_GoesOnByOneLineWhileTheTimeIsStopped() {
+        [Test, Description("A stopped time (the clear) ends the trace, and no button is given after it")]
+        public void Step_EndsWhereTheTimeIsStopped() {
             var player = new PlayTracePlayer(text: traceOf(("0", ""), ("1", "y"), ("1", ""), ("1", "a")));
             Assert.That(player.Step(time: 0), Is.EqualTo(0));
             Assert.That(player.Step(time: 1.5), Is.EqualTo(bitOf("y")));
-            Assert.That(player.Step(time: 1.5), Is.EqualTo(0));
-            Assert.That(player.Done, Is.False);
-            Assert.That(player.Step(time: 1.5), Is.EqualTo(bitOf("a")));
             Assert.That(player.Done, Is.True);
+            Assert.That(player.Step(time: 1.5), Is.EqualTo(0));
         }
 
-        [Test, Description("After the end, the last line is given again")]
-        public void Step_AfterTheEnd_GivesTheLastLine() {
-            var player = new PlayTracePlayer(text: traceOf(("0", ""), ("1", "a")));
-            player.Step(time: 2);
-            Assert.That(player.Step(time: 9), Is.EqualTo(bitOf("a")));
-            Assert.That(player.Done, Is.True);
+        [Test, Description("Lines at time 0 with the same time, as at the start of a level, are gone over")]
+        public void Step_GoesOverTheSameTimeAtTheStart() {
+            var player = new PlayTracePlayer(text: traceOf(("0", ""), ("0", ""), ("1", "up")));
+            Assert.That(player.Step(time: 0), Is.EqualTo(0));
+            Assert.That(player.Done, Is.False);
+            Assert.That(player.Step(time: 1), Is.EqualTo(bitOf("up")));
+        }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // One press at a time
+
+        [Test, Description("A beat is true on the first step, then once each time the given seconds are gone")]
+        public void Beat_IsTrueOnceEachTime() {
+            var beat = new ButtonBeat(every: 0.5);
+            Assert.That(beat.Step(time: 0), Is.True);
+            Assert.That(beat.Step(time: 0.1), Is.False);
+            Assert.That(beat.Step(time: 0.49), Is.False);
+            Assert.That(beat.Step(time: 0.5), Is.True);
+            Assert.That(beat.Step(time: 0.6), Is.False);
+            Assert.That(beat.Step(time: 1.0), Is.True);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////

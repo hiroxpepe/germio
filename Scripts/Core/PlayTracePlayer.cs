@@ -54,7 +54,7 @@ namespace Germio.Core {
         /// <summary>The number of lines.</summary>
         public int Count => _times.Length;
 
-        /// <summary>True once the last line is given.</summary>
+        /// <summary>True once the trace is at its end: the last line, or a stopped time.</summary>
         public bool Done { get; private set; }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -63,18 +63,17 @@ namespace Germio.Core {
         /// <summary>The held value for the time of the level now.</summary>
         /// <param name="time">The time of the level now, in seconds.</param>
         public int Step(double time) {
-            if (_times.Length == 0) {
+            if (Done || _times.Length == 0) {
                 Done = true;
                 return 0;
             }
-            if (_at + 1 < _times.Length && _times[_at + 1] == _times[_at]) {
-                // The time is stopped (as after the clear): one line a step.
-                _at++;
-            }
-            else {
-                while (_at + 1 < _times.Length && _times[_at + 1] > _times[_at] && _times[_at + 1] <= time) {
-                    _at++;
+            while (_at + 1 < _times.Length && _times[_at + 1] <= time) {
+                if (_times[_at + 1] == _times[_at] && _times[_at] > 0) {
+                    // The time of the level is stopped (the clear): the trace ends here.
+                    Done = true;
+                    break;
                 }
+                _at++;
             }
             if (_at == _times.Length - 1) {
                 Done = true;

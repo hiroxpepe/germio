@@ -68,6 +68,7 @@
     <Compile Include="..\..\Scripts\Core\PlayRunLogic.cs" />
     <Compile Include="..\..\Scripts\Core\PlayTraceLine.cs" />
     <Compile Include="..\..\Scripts\Core\PlayTracePlayer.cs" />
+    <Compile Include="..\..\Scripts\Core\ButtonBeat.cs" />
     <Compile Include="..\..\Scripts\Core\PlayDecisions.cs" />
     <Compile Include="..\..\Scripts\Core\PlayShotFrames.cs" />
     <Compile Include="..\..\Scripts\Core\PlayLook.cs" />

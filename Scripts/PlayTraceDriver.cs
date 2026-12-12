@@ -16,9 +16,10 @@ namespace Germio {
     // public Classes
 
     /// <summary>
-    /// Plays back a trace of the master in each scene, by the time of the level (TASK-111).
-    /// It reads `Logs/germio_master_&lt;scene&gt;.tsv` and gives its buttons to every InputMapper
-    /// of the scene, so the game plays by itself. With no file, it does nothing in that scene.
+    /// Plays the game by itself, from the title to the ending (TASK-111). In a level, it plays back
+    /// `Logs/germio_master_&lt;scene&gt;.tsv` by the time of the level; at the clear and in the first
+    /// scene (the title), it presses the a button every 0.5 seconds of the real time; in any other
+    /// scene (the ending), it does nothing, and the run ends.
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     [DefaultExecutionOrder(-100)]
@@ -29,6 +30,8 @@ namespace Germio {
         const string MARK = "[Germio Driver] ";
 
         const string CARRIER = "PlayTraceDriver";
+
+        const double BEAT_SECONDS = 0.5;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // static Fields
@@ -42,9 +45,13 @@ namespace Germio {
 
         ButtonSet? _set;
 
+        ButtonBeat? _beat;
+
         bool _begun;
 
         bool _done;
+
+        int _scenes;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // update Methods
@@ -70,13 +77,20 @@ namespace Germio {
             if (!_begun) {
                 begin(scene: SceneManager.GetActiveScene());
             }
-            if (_player == null || _set == null) {
+            if (_set == null) {
                 return;
             }
-            _set.Tick(held: _player.Step(time: Time.timeSinceLevelLoad));
-            if (_player.Done && !_done) {
-                Debug.Log(MARK + "done scene=" + SceneManager.GetActiveScene().name + " time=" + Time.timeSinceLevelLoad);
+            if (_player != null && !_player.Done) {
+                _set.Tick(held: _player.Step(time: Time.timeSinceLevelLoad));
+                return;
+            }
+            if (_player != null && !_done) {
+                Debug.Log(MARK + "done scene=" + SceneManager.GetActiveScene().name + " time=" + Time.timeSinceLevelLoad + "; pressing a");
                 _done = true;
+                _beat = new ButtonBeat(every: BEAT_SECONDS);
+            }
+            if (_beat != null) {
+                _set.Tick(held: _beat.Step(time: Time.unscaledTime) ? 1 << ButtonSet.IndexOf(name: "a") : 0);
             }
         }
 
@@ -99,19 +113,27 @@ namespace Germio {
             _begun = true;
             _player = null;
             _set = null;
+            _beat = null;
             _done = false;
+            _scenes++;
             string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "germio_master_" + scene.name + ".tsv"));
-            if (!File.Exists(path) || FindFirstObjectByType<Human>() == null) {
-                Debug.Log(MARK + "none scene=" + scene.name + " file=" + (File.Exists(path) ? "found" : "missing") + " " + path);
+            bool has_trace = File.Exists(path) && FindFirstObjectByType<Human>() != null;
+            if (!has_trace && _scenes > 1) {
+                Debug.Log(MARK + "end of the run scene=" + scene.name);
                 return;
             }
-            _player = new PlayTracePlayer(text: File.ReadAllText(path));
             _set = new ButtonSet();
             InputMapper[] mappers = FindObjectsByType<InputMapper>(FindObjectsSortMode.None);
             foreach (InputMapper mapper in mappers) {
                 mapper.UseButtonSet(set: _set);
             }
-            Debug.Log(MARK + "start scene=" + scene.name + " lines=" + _player.Count + " mappers=" + mappers.Length + " file=" + path);
+            if (has_trace) {
+                _player = new PlayTracePlayer(text: File.ReadAllText(path));
+                Debug.Log(MARK + "start scene=" + scene.name + " way=trace lines=" + _player.Count + " mappers=" + mappers.Length + " file=" + path);
+                return;
+            }
+            _beat = new ButtonBeat(every: BEAT_SECONDS);
+            Debug.Log(MARK + "start scene=" + scene.name + " way=press a mappers=" + mappers.Length);
         }
     }
 }
