@@ -285,5 +285,36 @@ namespace Germio.Tests.Core {
             var look = new GroundLook(edge_distance: 1f, gap_length: 1f, next_height: 0f, rise_distance: -1f, rise_height: 0f);
             Assert.That(look.DropHeight, Is.EqualTo(-1f));
         }
+
+        // ---- GroundProbe.NextLength (germio TASK-108) -------------------------
+
+        static float nextLengthOf(Func<float, float, float?> ground) {
+            return GroundProbe.Look(x: 0f, z: 0f, dir_x: 1f, dir_z: 0f, foot_y: 0f, ground_y: ground).NextLength;
+        }
+
+        [Test]
+        public void GroundProbeLook_GroundPastAGap_GivesItsLength() {
+            Assert.That(nextLengthOf(ground: (x, z) => x <= 2f ? 0f : x < 3f ? (float?) null : x <= 4.5f ? 0f : (float?) null), Is.EqualTo(1.5f).Within(0.051f));
+        }
+
+        [Test]
+        public void GroundProbeLook_GroundUnderAnEdge_GivesItsLength() {
+            Assert.That(nextLengthOf(ground: (x, z) => x <= 2f ? 0f : x <= 4.5f ? -2.25f : (float?) null), Is.EqualTo(2.5f).Within(0.051f));
+        }
+
+        [Test]
+        public void GroundProbeLook_GroundPastAGapToTheEnd_GivesWhatIsLeft() {
+            Assert.That(nextLengthOf(ground: (x, z) => x <= 2f ? 0f : x < 3f ? (float?) null : 0f), Is.EqualTo(3f).Within(0.051f));
+        }
+
+        [Test]
+        public void GroundProbeLook_ARiseFirst_GivesTheLengthOfTheRisenGround() {
+            Assert.That(nextLengthOf(ground: (x, z) => x < 1.5f ? 0f : x <= 2.5f ? 1f : 0f), Is.EqualTo(1f).Within(0.051f));
+        }
+
+        [Test]
+        public void GroundProbeLook_FlatGround_GivesNoLength() {
+            Assert.That(nextLengthOf(ground: (x, z) => 0f), Is.EqualTo(-1f));
+        }
     }
 }

@@ -30,6 +30,9 @@ namespace Germio.Core {
         /// <summary>The frames b is still to be held, of the jump started last.</summary>
         int _jump_left;
 
+        /// <summary>The buttons of the motion on the ground last given: up for a walk, up and y for a run, else none.</summary>
+        int _ground_held;
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private static Fields
 
@@ -64,22 +67,31 @@ namespace Germio.Core {
             switch (motion) {
                 case "walk":
                     held = UP;
+                    _ground_held = held;
                     break;
                 case "run":
                     held = UP | Y;
+                    _ground_held = held;
                     break;
                 case "backward":
                     held = DOWN;
+                    _ground_held = 0;
                     break;
                 case "jump":
-                    held = UP | Y | JUMP_BUTTON;
                     _jump_left = _jump_left > 0 ? _jump_left - 1 : JUMP_HOLD - 1;
-                    return held | turnOf(turn: turn);
+                    return _ground_held | JUMP_BUTTON | turnOf(turn: turn);
                 case "abort_jump":
                     _jump_left = 0;
-                    return UP | Y | turnOf(turn: turn);
+                    return _ground_held | turnOf(turn: turn);
+                case "idle":
+                    held = 0;
+                    if (_jump_left <= 0) {
+                        _ground_held = 0;
+                    }
+                    break;
                 default:
                     _jump_left = 0;
+                    _ground_held = 0;
                     return turnOf(turn: turn);
             }
             if (_jump_left > 0) {

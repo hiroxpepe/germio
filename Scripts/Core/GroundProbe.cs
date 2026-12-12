@@ -16,13 +16,14 @@ namespace Germio.Core {
         // Constructor
 
         /// <summary>Makes the numbers of the ground ahead.</summary>
-        public GroundLook(float edge_distance, float gap_length, float next_height, float rise_distance, float rise_height, float drop_height = -1f) {
+        public GroundLook(float edge_distance, float gap_length, float next_height, float rise_distance, float rise_height, float drop_height = -1f, float next_length = -1f) {
             EdgeDistance = edge_distance;
             GapLength = gap_length;
             NextHeight = next_height;
             RiseDistance = rise_distance;
             RiseHeight = rise_height;
             DropHeight = drop_height;
+            NextLength = next_length;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -45,6 +46,9 @@ namespace Germio.Core {
 
         /// <summary>At the edge, the height of the feet less the ground there, or -1 when there is no edge or no ground under it.</summary>
         public float DropHeight { get; }
+
+        /// <summary>How long the ground landed on goes on, from where it starts, or -1 (see TASK-108).</summary>
+        public float NextLength { get; }
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -120,7 +124,30 @@ namespace Germio.Core {
                     break;
                 }
             }
-            return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height, drop_height: drop);
+            float start;
+            float level;
+            if (rise >= 0f && (edge < 0f || rise < edge)) {
+                start = rise;
+                level = foot_y + rise_height;
+            } else if (edge >= 0f && gap >= 0f) {
+                start = edge + gap;
+                level = foot_y + next;
+            } else if (edge >= 0f && drop >= 0f) {
+                start = edge;
+                level = foot_y - drop;
+            } else {
+                return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height, drop_height: drop);
+            }
+            float land_length = REACH - start;
+            for (int i = (int) Math.Round(start / STEP); i <= steps; i++) {
+                float distance = i * STEP;
+                float? height = ground_y(x + (way_x * distance), z + (way_z * distance));
+                if (!height.HasValue || height.Value < level - DROP || height.Value > level + RISE) {
+                    land_length = distance - start;
+                    break;
+                }
+            }
+            return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height, drop_height: drop, next_length: land_length);
         }
     }
 }

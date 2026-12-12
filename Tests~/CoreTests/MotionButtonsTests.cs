@@ -64,6 +64,7 @@ namespace Germio.Tests.Core {
         [Test]
         public void Next_AbortJump_LetsBGo() {
             var buttons = new MotionButtons();
+            buttons.Next(motion: "run", turn: 0f);
             buttons.Next(motion: "jump", turn: 0f);
             Assert.That(buttons.Next(motion: "abort_jump", turn: 0f), Is.EqualTo(bits("up", "y")));
         }
@@ -77,6 +78,20 @@ namespace Germio.Tests.Core {
                 buttons.Next(motion: (i % 2 == 0) ? "run" : "jump", turn: (i % 3) - 1f);
             }
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Next_AJumpAfterAWalk_IsAWalkJump() {
+            var buttons = new MotionButtons();
+            buttons.Next(motion: "walk", turn: 0f);
+            Assert.That(buttons.Next(motion: "jump", turn: 0f), Is.EqualTo(bits("up", "b")));
+        }
+
+        [Test]
+        public void Next_IdleInAJump_KeepsB() {
+            var buttons = new MotionButtons();
+            buttons.Next(motion: "jump", turn: 0f);
+            Assert.That(buttons.Next(motion: "idle", turn: 0f), Is.EqualTo(bits("b")));
         }
     }
 }

@@ -103,6 +103,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-075 [PHASE-XX] [PLAN-07]: Add history to a rule's own top-level condition, still given as `null` today
 + [x] TASK-106 [PHASE-XX] [PLAN-07]: Add how far down the ground is past an edge, to GroundProbe
 + [x] TASK-107 [PHASE-XX] [PLAN-07]: Add MotionButtons, which turns a motion into the buttons held
++ [x] TASK-108 [PHASE-XX] [PLAN-07]: Add the length of the ground landed on, and jumps of each kind
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2592,3 +2593,48 @@ Then, for every row: `right` is held as well when `turn` is more than `TURN_NEAR
 7. 64 calls of `Next` make **0** bytes (the test's own thread)
 
 **Made on 2026-12-12.** The 7 tests failed first, with the body empty, then all 736 of `CoreTests` passed, and the 106 of `ConventionTests` passed (the bit of `b` is named `JUMP_BUTTON`, as a name of one letter is turned down). The part builds with C# 9.
+
+### TASK-108
+
+Put in on 2026-12-12, by the master's word ("go on"), for `modio`'s spec, §5.7 ("The length of a jump"). On the desk, the NPC jumped past small ground, as every jump was the longest one (`modio` TASK-043). Two changes make jumps of other lengths:
+
+**1. `GroundLook.NextLength`, in `Scripts/Core/GroundProbe.cs`:** how long the ground landed on goes on, from where it starts, as far as it stays from `DROP` under to `RISE` over its first height; `-1` when there is none; no longer than what is left of `REACH`. The ground landed on is:
+
+| No. | When | It starts at | Its first height |
+| --- | --- | --- | --- |
+| 1 | a rise comes first | `RiseDistance` | the feet and `RiseHeight` |
+| 2 | an edge comes first, with a gap | `EdgeDistance + GapLength` | the feet and `NextHeight` |
+| 3 | an edge comes first, with no gap and a drop | `EdgeDistance` | the feet less `DropHeight` |
+| 4 | none of these | — (`-1`) | — |
+
+The maker of `GroundLook` takes `next_length` after `drop_height`, `-1` when it is not given.
+
+**2. `MotionButtons`:** a jump takes the speed it had on the ground, as a person's jump does:
+
+| No. | `motion` | Held | After |
+| --- | --- | --- | --- |
+| 1 | `walk`, `run` | as before (`TASK-107`) | it is kept as the motion on the ground |
+| 2 | `idle`, `stop`, `backward` | as before | kept as the motion on the ground |
+| 3 | `jump` | the buttons of the motion on the ground (`walk`: `up`; `run`: `up`, `y`; any other: none), and `b` | as before |
+| 4 | `idle`, frames of a jump left | `b` | one frame less (a still jump goes on) |
+| 5 | `abort_jump` | the buttons of the motion on the ground | the frames of a jump left are set to `0` |
+
+With nothing on the ground before it, a jump is a still jump (`b` alone), which `Human` makes at `1.25` times its power.
+
+**How to check it — write these Red first:**
+
+In `Tests~/CoreTests/PlayRunTests.cs`, each `ground_y` made in the test, the body at `x = 0` facing `+x`, the feet at `0`:
+
+1. ground `0` up to `x = 2`, none to `x = 3`, ground `0` from `3` to `4.5`, none after: `NextLength` `1.5` (within `0.051`)
+2. ground `0` up to `x = 2`, ground `-2.25` from `2` to `4.5`, none after: `NextLength` `2.5` (within `0.051`)
+3. ground `0` up to `x = 2`, none to `x = 3`, ground `0` after: `NextLength` `3` (within `0.051`)
+4. ground `0` up to `x = 1.5`, ground `1` from `1.5` to `2.5`, ground `0` after: `NextLength` `1` (within `0.051`)
+5. ground `0` all the way: `NextLength` `-1`
+
+In `Tests~/CoreTests/MotionButtonsTests.cs`:
+
+1. `walk`, then `jump`: `up` and `b`
+2. `jump`, then `idle`: `b`
+3. `run`, `jump`, then `abort_jump`: `up` and `y` (the test of `TASK-107` for `abort_jump` is put right to this, as a jump with nothing before it is a still jump)
+
+**Made on 2026-12-12.** The 6 new tests failed first (the 4 of a length, and 6 and 7), then all 743 of `CoreTests` passed.
