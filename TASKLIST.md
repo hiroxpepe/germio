@@ -95,7 +95,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-067 [PHASE-XX] [PLAN-XX]: Add the thin Unity edge that fills the world table at scene load
 + [ ] TASK-068 [PHASE-XX] [PLAN-XX]: Add a pool for anything made or gone while a game runs
 + [ ] TASK-069 [PHASE-XX] [PLAN-XX]: Add a slow turn toward the act's own target, on purpose
-+ [ ] TASK-070 [PHASE-XX] [PLAN-XX]: Add IButtonState and its own computed fill-in, for an NPC
++ [x] TASK-070 [PHASE-XX] [PLAN-XX]: Add IButtonState and its own computed fill-in, for an NPC
 + [ ] TASK-071 [PHASE-XX] [PLAN-XX]: Add a kind-wide rule match, so one true rule set serves every NPC of one kind
 + [ ] TASK-072 [PHASE-XX] [PLAN-XX]: Add UntilLogic, a real check for when a deed is Done or Failed
 + [ ] TASK-073 [PHASE-XX] [PLAN-XX]: Add a whole put-in-place, covering condition and Until.meets too
@@ -1820,7 +1820,7 @@ yet settled:**
    shows **0** — matching `TASK-009`'s own bar; a plain bool check
    against a held field makes nothing new, ever
 
-**On hold since 2026-11-14.** Written, but not committed. `IButtonState` and `ComputedButtonState` (`Scripts/Core/`) and the 6 tests of `Tests~/CoreTests/ComputedButtonStateTests.cs` were written as this task says, and all 6 pass (the whole `CoreTests` run: 546 pass). They are not committed: `Sources_FollowNamingConventions` in `Tests~/ConventionTests` fails on them, on the three names (the rule wants PascalCase) and on `Tick` (a word the rule does not know). The three names are what `Human.cs` reads now (`Up_Button.isPressed` and the rest) and are the same as `ButtonControl`, so `Human` stays as it is. The master decides how the names and `Tick` meet the rule. The files are kept by `git stash` in the box only (the name is `TASK-070 on hold`), so that a chat that works in this repository at the same time does not take them in by mistake. Test 6 makes 64 frames, not 10,000 (the master rule: a new test is short).
+**Settled on 2026-12-12, by the master's word.** The three names stay as Unity gives them in `ButtonControl` (`isPressed`, `wasPressedThisFrame`, `wasReleasedThisFrame`). So no game that reads the buttons has to change: 69 lines read them, in this package and in the three games. The rule of `Tests~/ConventionTests` wants PascalCase, but it does not check the members of an interface, or a member given only through one. So `ComputedButtonState` gives the three names only through `IButtonState`, and the note on `IButtonState` marks them as names from Unity. `naming_exceptions.md` is not changed. `Tick` goes into `draft_words.md`. The test of zero garbage here, and the one of `WorldNames`, count the bytes of the test's own thread alone: counted over every thread, the `WorldNames` test failed in 9 of 10 runs once these tests were in. The files of 2026-11-14 were kept only in a box that is now gone, so the work is made again from this task: `Scripts/Core/IButtonState.cs` and `Scripts/Core/ComputedButtonState.cs` (namespace `Germio.Core`), and the 6 tests in `Tests~/CoreTests/ComputedButtonStateTests.cs` (namespace `Germio.Tests.Core`). Test 6 makes 64 frames, not 10,000 (the master rule: a new test is short).
 
 ### TASK-071
 

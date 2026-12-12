@@ -68,13 +68,13 @@ namespace Germio.Tests.Core {
             // warm up (JIT)
             table.NameOf(1);
 
-            long before = System.GC.GetTotalAllocatedBytes(precise: true);
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 10000; i++) {
                 table.NameOf(1);
                 table.NameOf(2);
                 table.NameOf(99);
             }
-            long after = System.GC.GetTotalAllocatedBytes(precise: true);
+            long after = System.GC.GetAllocatedBytesForCurrentThread();
 
             Assert.That(after - before, Is.EqualTo(0),
                 "NameOf is the true hot-path read; it must make nothing new at all.");

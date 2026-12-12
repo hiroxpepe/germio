@@ -58,6 +58,8 @@
     <Compile Include="..\..\Scripts\Core\Validator.cs" />
     <Compile Include="..\..\Scripts\Core\Grapher.cs" />
     <Compile Include="..\..\Scripts\Core\WorldNames.cs" />
+    <Compile Include="..\..\Scripts\Core\IButtonState.cs" />
+    <Compile Include="..\..\Scripts\Core\ComputedButtonState.cs" />
     <Compile Include="..\..\Scripts\SpeechSize.cs" />
     <Compile Include="..\..\Scripts\Env.cs" />
     <Compile Include="..\..\Scripts\Utils.cs" />
@@ -78,6 +80,7 @@
     <Compile Include="BusClearTests.cs" />
     <Compile Include="BusTests.cs" />
     <Compile Include="CallerCompatTests.cs" />
+    <Compile Include="ComputedButtonStateTests.cs" />
     <Compile Include="CookbookDebugTests.cs" />
     <Compile Include="CookbookExamplesTests.cs" />
     <Compile Include="DeedRequestedTests.cs" />
