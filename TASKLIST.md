@@ -106,6 +106,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-108 [PHASE-XX] [PLAN-07]: Add the length of the ground landed on, and jumps of each kind
 + [x] TASK-109 [PHASE-XX] [PLAN-07]: Add the room over the head on the way of a jump, to GroundProbe
 + [ ] TASK-110 [PHASE-02] [PLAN-06]: Add the trace of a play by the master, one line a frame
++ [ ] TASK-111 [PHASE-02] [PLAN-06]: Add the play back of a trace of the master, by the time of the level
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2682,3 +2683,24 @@ Put in on 2026-12-12, by the master's word ("I will clear Level 1 to 3; put out 
 3. `HEAD` has as many parts as a line, and starts with `frame`
 
 **Checked on the PC:** the master plays `Level_1`, `Level_2` and `Level_3` to the clear, with `PlayTrace` put in by the MCP tools; each scene gives its file, and the console has the `[Germio Trace]` lines with no error.
+
+### TASK-111
+
+Put in on 2026-12-12, by the master's word ("clear Level 1, 2 and 3 by itself, with no stop"). It is the play back half of `TASK-103`, with the trace of `TASK-110` as the record. The game plays the levels by itself; the MCP tools only start it and read the end.
+
+**What is made:**
+
+| No. | Part | Where | What it is |
+| --- | --- | --- | --- |
+| 1 | `PlayTracePlayer` | `Scripts/Core/PlayTracePlayer.cs` | made from the text of a trace file (`PlayTraceLine.HEAD` and its lines). `Step(double time)` gives the held value of the 19 buttons for the time of the level now. Rule: if the next line has the same time as the line now (the time is stopped, as after the clear), it goes on by one line; if not, it goes on over every line whose time is more than the time of the line before it and not more than `time`. `Done` is true once the last line is given; after that, the last line is given again |
+| 2 | `PlayTraceDriver` | `Scripts/PlayTraceDriver.cs` | a part put in the scene (`DontDestroyOnLoad`, run before other parts). In each scene, it reads `Logs/germio_master_<scene>.tsv` in the folder of the project, finds the `Human`, and gives it a `ButtonSet` (`UseButtonSet`). Each frame, it gives `Step(Time.timeSinceLevelLoad)` to the set (`Tick`). With no file or no `Human`, it does nothing in that scene. It puts lines in the console starting with `[Germio Driver]`: at the start of a scene (with the file and the number of lines), and when the trace is done |
+
+The time of the level, not the number of the frame, is used, because the frames in a second are not the same from one run to another.
+
+**How to check it — write these Red first, in `Tests~/CoreTests/PlayTracePlayerTests.cs`:**
+
+1. A trace with lines at time `0`, `0.5` and `1` with held `""`, `up` and `b+up`: `Step(0)` is `0`; `Step(0.6)` is the bit of `up`; `Step(1.2)` is the bits of `b` and `up`, and `Done` is true
+2. A trace with lines at time `0` (`""`), `1` (`y`), `1` (`""`) and `1` (`a`): `Step(0)` is `0`; then `Step(1.5)` three times gives the bit of `y`, then `0`, then the bit of `a`; `Done` is true only after the third
+3. After `Done`, `Step(9)` gives the last line again
+
+**Checked on the PC:** the three traces of the master are put in as `germio_master_Level_1.tsv`, `germio_master_Level_2.tsv` and `germio_master_Level_3.tsv`; with `PlayTraceDriver` put in by the MCP tools and the play started, Level 1, 2 and 3 are cleared with no hand on the keys.
