@@ -20,32 +20,39 @@ namespace Germio.Tests.Core {
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // The steps by time
 
-        [Test, Description("Each step gives the held buttons of the last line whose time is come")]
-        public void Step_GivesTheLineOfTheTime() {
-            var player = new PlayTracePlayer(text: traceOf(("0", ""), ("0.5", "up"), ("1", "b+up")));
-            Assert.That(player.Step(time: 0), Is.EqualTo(0));
-            Assert.That(player.Step(time: 0.6), Is.EqualTo(bitOf("up")));
+        [Test, Description("The line is taken by the place of the body, ahead of or behind the time")]
+        public void Step_TakesTheLineByThePlace() {
+            var player = new PlayTracePlayer(text: traceOf((0, 0, ""), (0.5, 1, "up"), (1, 2, "b+up")));
+            Assert.That(player.Step(time: 0, x: 0f, y: 0f, z: 0f), Is.EqualTo(0));
+            Assert.That(player.Step(time: 0.1, x: 0f, y: 0f, z: 1f), Is.EqualTo(bitOf("up")));
+            Assert.That(player.Step(time: 2, x: 0f, y: 0f, z: 1f), Is.EqualTo(bitOf("up")));
             Assert.That(player.Done, Is.False);
-            Assert.That(player.Step(time: 1.2), Is.EqualTo(bitOf("b") | bitOf("up")));
-            Assert.That(player.Done, Is.True);
-            Assert.That(player.Step(time: 2), Is.EqualTo(0));
         }
 
-        [Test, Description("A stopped time (the clear) ends the trace, and no button is given after it")]
-        public void Step_EndsWhereTheTimeIsStopped() {
-            var player = new PlayTracePlayer(text: traceOf(("0", ""), ("1", "y"), ("1", ""), ("1", "a")));
-            Assert.That(player.Step(time: 0), Is.EqualTo(0));
-            Assert.That(player.Step(time: 1.5), Is.EqualTo(bitOf("y")));
+        [Test, Description("Lines at the same place (a turn where the body stands) are taken by the time")]
+        public void Step_TakesTheLineByTheTimeAtTheSamePlace() {
+            var player = new PlayTracePlayer(text: traceOf((0, 0, ""), (0.5, 0, "left"), (1, 0, ""), (1.5, 1, "up")));
+            Assert.That(player.Step(time: 0.6, x: 0f, y: 0f, z: 0f), Is.EqualTo(bitOf("left")));
+            Assert.That(player.Step(time: 1.1, x: 0f, y: 0f, z: 0f), Is.EqualTo(0));
+            Assert.That(player.Step(time: 1.6, x: 0f, y: 0f, z: 1f), Is.EqualTo(bitOf("up")));
             Assert.That(player.Done, Is.True);
-            Assert.That(player.Step(time: 1.5), Is.EqualTo(0));
         }
 
-        [Test, Description("Lines at time 0 with the same time, as at the start of a level, are gone over")]
-        public void Step_GoesOverTheSameTimeAtTheStart() {
-            var player = new PlayTracePlayer(text: traceOf(("0", ""), ("0", ""), ("1", "up")));
-            Assert.That(player.Step(time: 0), Is.EqualTo(0));
-            Assert.That(player.Done, Is.False);
-            Assert.That(player.Step(time: 1), Is.EqualTo(bitOf("up")));
+        [Test, Description("The lines from where the time is stopped (the clear) are not taken")]
+        public void New_TakesNoLinesAfterTheTimeIsStopped() {
+            var player = new PlayTracePlayer(text: traceOf((0, 0, ""), (1, 1, "y+up"), (1, 1, ""), (1, 1, "a")));
+            Assert.That(player.Count, Is.EqualTo(2));
+            Assert.That(player.Step(time: 1, x: 0f, y: 0f, z: 1f), Is.EqualTo(bitOf("y") | bitOf("up")));
+            Assert.That(player.Done, Is.True);
+        }
+
+        [Test, Description("After the end, the last line with a way button is given")]
+        public void Step_AfterTheEnd_GivesTheLastWay() {
+            var player = new PlayTracePlayer(text: traceOf((0, 0, ""), (1, 1, "y+up"), (2, 2, "y")));
+            Assert.That(player.Step(time: 1, x: 0f, y: 0f, z: 1f), Is.EqualTo(bitOf("y") | bitOf("up")));
+            Assert.That(player.Step(time: 2, x: 0f, y: 0f, z: 2f), Is.EqualTo(bitOf("y")));
+            Assert.That(player.Done, Is.True);
+            Assert.That(player.Step(time: 3, x: 0f, y: 0f, z: 2f), Is.EqualTo(bitOf("y") | bitOf("up")));
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -69,12 +76,13 @@ namespace Germio.Tests.Core {
             return 1 << ButtonSet.IndexOf(name: name);
         }
 
-        static string traceOf(params (string time, string held)[] lines) {
+        static string traceOf(params (double time, double z, string held)[] lines) {
             var text = new System.Text.StringBuilder();
             text.Append(PlayTraceLine.HEAD).Append('\n');
             for (int i = 0; i < lines.Length; i++) {
-                text.Append(i).Append('\t').Append(lines[i].time).Append('\t').Append(lines[i].held)
-                    .Append("\t0.000\t0.000\t0.000\t0.000\t0.000\t0.000\t0.000\t1\t0\t0\t0\tGround_1\t0.000\n");
+                text.Append(i).Append('\t').Append(lines[i].time.ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\t').Append(lines[i].held)
+                    .Append("\t0.000\t0.000\t").Append(lines[i].z.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                    .Append("\t0.000\t0.000\t0.000\t0.000\t1\t0\t0\t0\tGround_1\t0.000\n");
             }
             return text.ToString();
         }

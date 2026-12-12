@@ -10,6 +10,7 @@ using UnityEngine.SceneManagement;
 using UnityScene = UnityEngine.SceneManagement.Scene;
 using Germio.Core;
 using Germio.Players;
+using Germio.Systems;
 
 namespace Germio {
     ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -17,9 +18,9 @@ namespace Germio {
 
     /// <summary>
     /// Plays the game by itself, from the title to the ending (TASK-111). In a level, it plays back
-    /// `Logs/germio_master_&lt;scene&gt;.tsv` by the time of the level; at the clear and in the first
-    /// scene (the title), it presses the a button every 0.5 seconds of the real time; in any other
-    /// scene (the ending), it does nothing, and the run ends.
+    /// `Logs/germio_master_&lt;scene&gt;.tsv` by the place of the Human; at the clear (HomeReturned of the
+    /// GameSystem) and in the first scene (the title), it presses the a button every 0.5 seconds of
+    /// the real time; in any other scene (the ending), it does nothing, and the run ends.
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     [DefaultExecutionOrder(-100)]
@@ -53,6 +54,12 @@ namespace Germio {
 
         int _scenes;
 
+        Human? _human;
+
+        GameSystem? _game;
+
+        bool _cleared;
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // update Methods
 
@@ -80,14 +87,14 @@ namespace Germio {
             if (_set == null) {
                 return;
             }
-            if (_player != null && !_player.Done) {
-                _set.Tick(held: _player.Step(time: Time.timeSinceLevelLoad));
+            if (_player != null && _human != null && !_cleared) {
+                Vector3 place = _human.transform.position;
+                _set.Tick(held: _player.Step(time: Time.timeSinceLevelLoad, x: place.x, y: place.y, z: place.z));
+                if (_player.Done && !_done) {
+                    Debug.Log(MARK + "trace done scene=" + SceneManager.GetActiveScene().name + " time=" + Time.timeSinceLevelLoad + " at " + place + "; going on with the last way");
+                    _done = true;
+                }
                 return;
-            }
-            if (_player != null && !_done) {
-                Debug.Log(MARK + "done scene=" + SceneManager.GetActiveScene().name + " time=" + Time.timeSinceLevelLoad + "; pressing a");
-                _done = true;
-                _beat = new ButtonBeat(every: BEAT_SECONDS);
             }
             if (_beat != null) {
                 _set.Tick(held: _beat.Step(time: Time.unscaledTime) ? 1 << ButtonSet.IndexOf(name: "a") : 0);
@@ -100,6 +107,9 @@ namespace Germio {
             }
             _one = null;
             SceneManager.sceneLoaded -= onLoaded;
+            if (_game != null) {
+                _game.HomeReturned -= onHome;
+            }
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -109,15 +119,33 @@ namespace Germio {
             begin(scene: scene);
         }
 
+        void onHome() {
+            if (_player == null || _cleared) {
+                return;
+            }
+            _cleared = true;
+            _beat = new ButtonBeat(every: BEAT_SECONDS);
+            Debug.Log(MARK + "clear scene=" + SceneManager.GetActiveScene().name + " time=" + Time.timeSinceLevelLoad + "; pressing a");
+        }
+
         void begin(UnityScene scene) {
             _begun = true;
             _player = null;
             _set = null;
             _beat = null;
             _done = false;
+            _cleared = false;
             _scenes++;
+            if (_game != null) {
+                _game.HomeReturned -= onHome;
+            }
+            _game = FindFirstObjectByType<GameSystem>();
+            if (_game != null) {
+                _game.HomeReturned += onHome;
+            }
+            _human = FindFirstObjectByType<Human>();
             string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "germio_master_" + scene.name + ".tsv"));
-            bool has_trace = File.Exists(path) && FindFirstObjectByType<Human>() != null;
+            bool has_trace = File.Exists(path) && _human != null;
             if (!has_trace && _scenes > 1) {
                 Debug.Log(MARK + "end of the run scene=" + scene.name);
                 return;
