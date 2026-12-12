@@ -137,6 +137,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-097 [PHASE-XX] [PLAN-04]: Put right the guid drift in `tropika`, on a real Windows Unity
 + [ ] TASK-098 [PHASE-XX] [PLAN-04]: Check whether `ShaderSetUp` is truly needed, with the guids right
 + [ ] TASK-099 [PHASE-XX] [PLAN-XX]: Settle how the line over a head is drawn, on the master's word
++ [x] TASK-100 [PHASE-XX] [PLAN-XX]: Update InputMapper to read every button through IButtonState
 
 ## Detail
 
@@ -2232,3 +2233,49 @@ Cut out of TASK-064 on 2026-11-21, so that each task is 8 hours or less. See TAS
 ### TASK-099
 
 Put in on 2026-11-21, before TASK-059: the shape of the drawing is not yet fixed (TASK-059 says it may change). The master settles the shape first. **Done, once**: the shape TASK-059 builds to is settled and written in TASK-059.
+
+### TASK-100
+
+Put in on 2026-12-12, by the master's word (GO, test first). It is the next step after `TASK-070`, and the one way in for both a played back game and an NPC: `InputMapper` reads every button through `IButtonState`, so a button may come from a real device or from a set worked out in code. With no set given, the game plays the same as before, to the frame.
+
+**What is made:**
+
+| No. | Part | Where | What it is |
+| --- | --- | --- | --- |
+| 1 | `ButtonSet` | `Scripts/Core/ButtonSet.cs`, namespace `Germio.Core` | Holds one `ComputedButtonState` for each of the 19 buttons of `InputMapper`, made once. `NAMES` holds their names in the order of the fields: `a`, `b`, `x`, `y`, `up`, `down`, `left`, `right`, `left1`, `right1`, `left2`, `right2`, `right_stick_up`, `right_stick_down`, `right_stick_left`, `right_stick_right`, `right_stick`, `start`, `select`. The place of a name is its bit. `IndexOf(string name)` gives back that place, or `-1`. `Count` is `19`. `Of(int index)` gives back the same `IButtonState` every time. `Tick(int held)` gives bit `n` of `held` to the button at place `n`, for all 19, once a frame. Bits over `18` are not read. The names are plain strings, not an `enum`: the naming rule does not take the one-letter names `A` and `B` |
+| 2 | `ControlButtonState` | `Scripts/ControlButtonState.cs`, namespace `Germio` | Holds one Unity `ButtonControl`. `Point(ButtonControl control)` changes which one. The three names of `IButtonState` read the held control at the time they are asked, and keep nothing |
+| 3 | `InputMapper` | `Scripts/InputMapper.cs` | The 19 fields are of type `IButtonState`. It holds one `ControlButtonState` for each. `UseButtonSet(ButtonSet? set)` points every field at the set, or back at the devices when `set` is `null` |
+
+**Decision table of `InputMapper`, each frame:**
+
+| No. | Set given | `mapGamepad()` | The 19 fields read | `VController` | Phone shake |
+| --- | --- | --- | --- | --- | --- |
+| 1 | none | runs as before, but points each `ControlButtonState` in place of putting a device control into a field | the devices, at the time asked | shown or hidden as before | as before |
+| 2 | a set | does nothing | the set | not touched | none |
+
+Whoever gives the set calls its `Tick` once a frame, before anything reads it. `InputMapper` never calls `Tick`.
+
+**Edge cases:**
+
+| No. | Case | What happens |
+| --- | --- | --- |
+| 1 | A field is read before `Start` | It is `null`, the same as before |
+| 2 | No device control is there (`Gamepad.current` is `null`) | The same error at the same line as before; `ControlButtonState` adds no guard |
+| 3 | `UseButtonSet(null)` before any set was given | The fields point at the devices, the same as after `Start` |
+| 4 | `Tick` given a bit over `18` | That bit is not read; the 19 buttons read their own bits |
+| 5 | Three parts of one scene (`Scene`, `CameraSystem`, `Human`) are given the same set | All three read the same 19 buttons |
+
+**How to check it — write these Red first, in `Tests~/CoreTests/ButtonSetTests.cs` and `Tests~/CoreTests/InputMapperSourceTests.cs` (namespace `Germio.Tests.Core`), no Unity needed at all:**
+
+1. `Tick` given the bit of `up` on a new set: the button `up` reads `isPressed` and `wasPressedThisFrame` true; the button `down` reads all three false
+2. the same `held` given twice: the button `up` reads `wasPressedThisFrame` false the second time, `isPressed` still true
+3. `Tick` with the bit of `up`, then `Tick(held: 0)`: the button `up` reads `wasReleasedThisFrame` true
+4. `Count` is `19`; the 19 names are all different; `IndexOf` gives `0` for `a`, `4` for `up`, `18` for `select`, and `-1` for `nothing`
+5. `Tick` given bit `19` and the bit of `a`: no error; the button `a` reads `isPressed` true, and no other button is held
+6. `Of` called twice for one name gives back the same object; 64 frames of `Tick` and reads make **0** bytes (the bytes of the test's own thread)
+7. the text of `Scripts/InputMapper.cs` holds no field of type `ButtonControl`, and its 19 fields are declared as `IButtonState`
+8. the text of `Scripts/InputMapper.cs` holds no line that puts a value into one of the 19 fields inside `mapGamepad()`, and holds `public void UseButtonSet(ButtonSet? set)`
+
+**Then, on the PC, through the editor tools:** `stemic` builds with no error in the console, and the same keys as the test of 2026-12-12 (`V` twice, the keys `Up`, `Right` and `Z`) give the same lines in the console as before.
+
+**Made on 2026-12-12.** The 8 tests failed first (the 6 of `ButtonSet` with an empty body, the 2 of the text with the old `InputMapper`), then all 669 of `CoreTests` passed, 5 runs out of 5, and the 106 of `ConventionTests` passed. A check by a program put the 46 lines of `mapGamepad()` side by side, before and after: each button gets the same device control as before, in the same order. `InputMapper.cs` and `ControlButtonState.cs` were built with C# 9 against small parts made to take the place of the Unity types, as was the old `InputMapper.cs`. The check in a real Unity on the PC is still to be done.
