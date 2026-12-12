@@ -141,6 +141,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-101 [PHASE-XX] [PLAN-XX]: Add the record of a play, read and written as data, with no Unity
 + [x] TASK-102 [PHASE-XX] [PLAN-XX]: Add the parts that run a record and find what to look at, with no Unity
 + [ ] TASK-103 [PHASE-XX] [PLAN-XX]: Add the part in the scene that records a play and plays it back
++ [x] TASK-104 [PHASE-XX] [PLAN-XX]: Add the numbers of each look, read and written as data, with no Unity
 
 ## Detail
 
@@ -2420,3 +2421,84 @@ Put in on 2026-12-12, on the same word as `TASK-102`. It is made on the PC, as i
 **Edge cases:** a record of another scene does not start (`refused scene`); a file with an error does not start (`refused P00x`); a scene left or a stop ends it, and a record keeps what was taken; the game stopped by `V`, or stopped at the clear, goes on counting frames; a record of a name that is there takes a new name with a number after it.
 
 **Checked on the PC:** a short record written by hand plays back (`pause toggle` in the log, and the body turns); the master records `Level_1` to the clear, at the speed of a normal play; that record played back two times ends the same way both times (`HomeReturned fired`, the same last place); `look` gives a picture and the numbers for each frame of `PlayShotFrames`.
+
+### TASK-104
+
+Put in on 2026-12-12, by the master's word ("TDD, go"), while the master is out. It is a part of row 4 of `TASK-103` (`look`), made first with no Unity: the shape of the file that keeps the numbers of each picture, the check of it, and the writing. With it, the work on the PC is only to fill the numbers from Unity. An LLM reads this file later, so its shape is the shape of what step B gives.
+
+**The file:** `Assets/StreamingAssets/plays/<name of the record>.look.json`. The pictures are at `Assets/StreamingAssets/plays/<picture>`, each a PNG kept as base64 text.
+
+    {
+      "schema_version": 1,
+      "scene": "Level_1",
+      "frame_seconds": 0.008333333333333333,
+      "shots": [
+        {
+          "frame": 40,
+          "picture": "level_1_a_000040.txt",
+          "place": [1.0, 0.5, 2.0],
+          "face": [0.0, 0.0, 1.0],
+          "speed": [0.0, 0.0, 3.0],
+          "on_ground": true,
+          "camera_place": [1.0, 3.0, -4.0],
+          "camera_face": [0.0, -0.5, 0.86],
+          "edge_distance": 2.0,
+          "gap_length": 1.0,
+          "next_height": 0.0,
+          "rise_distance": -1.0,
+          "rise_height": 0.0,
+          "ahead": [
+            { "frames_after": 60, "button": "y", "pressed": true }
+          ]
+        }
+      ]
+    }
+
+`face` and `camera_face` are the way the body and the camera face, as length `1`. The five ground numbers are those of `GroundLook` (`TASK-102`). `ahead` is the choices from this frame to `PlayLookShots.REACH` (`60`) frames after it, so a reader sees what the master did after seeing the picture.
+
+**What is made, in `Scripts/Core/` (namespace `Germio.Core`):**
+
+| No. | Part | File | What it is |
+| --- | --- | --- | --- |
+| 1 | `PlayLook`, `PlayLookShot`, `PlayLookChoice` | `PlayLook.cs` | The data of the file, with the names of the file (`[UnityEngine.Scripting.Preserve]`, as `PlayRecord`). The three numbers of `place` and the others are `List<float>`. `PlayLookShot.SetGround(GroundLook ground)` copies the five ground numbers |
+| 2 | `PlayLookShots` | `PlayLookShots.cs` | `REACH` is `60`. `Ahead(IReadOnlyList<PlayDecision> decisions, int frame)` gives a `PlayLookChoice` for each choice from `frame` to `frame + REACH`, both ends in, in the order of `decisions`. `PictureName(string record, int frame)` gives `record + "_" + frame` in six figures `+ ".txt"` |
+| 3 | `PlayLookReader` | `PlayLookReader.cs` | `Read(string json)` gives a `PlayLookCheck` (`Look`, and `Errors`: none, or the first error, starting with its mark) |
+| 4 | `PlayLookWriter` | `PlayLookWriter.cs` | `ToJSON(PlayLook look)` gives the text, one value to a line |
+
+**The marks of `PlayLookReader`:**
+
+| No. | Mark | Name | When |
+| --- | --- | --- | --- |
+| 1 | `L001` | `NOT_JSON` | the text is not a JSON object |
+| 2 | `L002` | `WRONG_SHAPE` | `schema_version` is not `1` |
+| 3 | `L003` | `NO_SCENE` | `scene` is not a name |
+| 4 | `L004` | `NO_FRAME_TIME` | `frame_seconds` is not over `0` |
+| 5 | `L005` | `NO_SHOT` | `shots` is not there, or holds no shot |
+| 6 | `L006` | `FRAME_OUT_OF_ORDER` | a `frame` is less than `0`, or not more than the one before |
+| 7 | `L007` | `NOT_THREE_NUMBERS` | `place`, `face`, `speed`, `camera_place` or `camera_face` is not three numbers |
+| 8 | `L008` | `NO_PICTURE` | `picture` is not a name |
+| 9 | `L009` | `NO_SUCH_BUTTON` | a `button` of `ahead` is not in `ButtonSet.NAMES` |
+| 10 | `L010` | `NO_GROUND` | `on_ground`, or `pressed` of `ahead`, is not true or false; or one of the five ground numbers is not a number; or `frames_after` of `ahead` is not a whole number of `0` or more |
+
+The text of an error is the mark, a space, where (`shots[1]`, or `shots[0] place`), and what is wrong.
+
+**How to check it — write these Red first, in `Tests~/CoreTests/PlayLookTests.cs` (namespace `Germio.Tests.Core`):**
+
+1. a look of one shot (all the numbers of the example), written by `ToJSON` and read back: no error, and every value the same (numbers within `0.0001`)
+2. `ToJSON` holds `"on_ground"` and `"edge_distance"`
+3. `not json`: the error starts with `L001`
+4. `schema_version` `2`: `L002`
+5. `scene` `""`: `L003`
+6. `frame_seconds` `0`: `L004`
+7. `shots` `[]`: `L005`
+8. two shots, both at frame `40`: starts with `L006 shots[1]`
+9. a shot at frame `-1`: starts with `L006 shots[0]`
+10. `place` of two numbers: starts with `L007 shots[0] place`
+11. `picture` `""`: `L008`
+12. a `button` `jump` in `ahead`: `L009`
+13. no `edge_distance`: `L010`
+14. `Ahead` of choices `(100, y, down)`, `(130, up, down)`, `(170, y, up)`: at frame `70`, `(30, y, down)` and `(60, up, down)`; at frame `100`, `(0, y, down)` and `(30, up, down)`; at frame `171`, none
+15. `PictureName("level_1_a", 40)`: `level_1_a_000040.txt`
+16. `SetGround` of a `GroundLook` (`2`, `1`, `-0.25`, `1.5`, `1`): the five numbers of the shot are the same
+
+**Made on 2026-12-12.** The 16 tests failed first, with the bodies empty, then all 718 of `CoreTests` passed, and the 106 of `ConventionTests` passed. The parts build with C# 9, the language of Unity.

@@ -405,3 +405,5 @@ person's own real input (an enemy or a friend, either one).
 
 **Script Execution Order** — Unity's own setting for which script's Update
 runs first, when more than one script needs a fixed, given order.
+
+**txt** — The last part of the name of a file that holds only plain text.
