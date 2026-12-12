@@ -142,7 +142,20 @@ Taken out of TASK-084 on 2026-11-21, as it is more than 8 hours: first find whic
 
 ### PLAN-06
 
-Put in on 2026-12-12, to bring the tasks of that day under one plan, for PHASE-02. The master plays a level; the play is kept and given back the same way every time (step A); a picture and the numbers are taken at each moment of choice (step B); then an LLM, from what step B found, writes keys to check a new level (step C, laid out once step B has numbers). Tasks: TASK-100 to TASK-105 (made), TASK-103 (the part in the scene, made on the PC).
+Put in on 2026-12-12, to bring the tasks of that day under one plan, for PHASE-02. The master plays a level; the play is kept and given back the same way every time (step A); a picture and the numbers are taken at each moment of choice (step B); then an LLM, from what step B found, writes keys to check a new level (step C, laid out once step B has numbers). Tasks: TASK-100 to TASK-105, all made but TASK-103 (the part in the scene, made on the PC).
+
+What step C starts from (read on 2026-12-12 from the scene files of `stemic` and from the code, not yet checked in a real play):
+
+| No. | Point | Found |
+| --- | --- | --- |
+| 1 | Parts | Each of `Level_1` to `Level_3` has the same 22 parts: ground of 10, 5 and 2.5 (2, 4 and 4 of them), 11 blocks of 1, and 1 block of 0.5. Only the color is different |
+| 2 | Place | Every part is on a grid of 0.25, and none is turned. The tops are on steps of 0.25 too |
+| 3 | Goal | `Home` is 28.8 ahead of the start in each level: at the same height, 5 lower (`Level_2`), or 5 higher (`Level_3`) |
+| 4 | Jump | Up at 4.8 a second when walking (to a height of 1.17), and at 6.0 when running or still (1.83): the power of `Pete.prefab` (10, or 1.25 times it) times 12 times 2, for one step of 0.02 (`Human.cs`, `Human_Acceleration.cs`) |
+| 5 | Ahead | The top speed is 1.5 walking and 3.25 running (`Pete.prefab`). The body turns 120 degrees a second |
+| 6 | The hardest jump | In `Level_3`, a gap of 2.75 up 1.5. By the numbers of rows 4 and 5, a running jump goes 2.84, only 0.09 more than it needs |
+
+Row 6 says the speed ahead in the air may be over 3.25, or the numbers of rows 4 and 5 are not right. The numbers of a look (`TASK-104`) of the master's play put this right: the speed and the distance to the edge at each jump.
 
 ### PLAN-07
 
