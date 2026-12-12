@@ -164,6 +164,51 @@ The `modio` NPC on 2026-12-12 jumped with `B` at this block, and did
 the same as No. 1: it stayed `0.12` up, at `-4.83`. It did not know of
 Climb.
 
-+ [ ] The size of the `RayBox`, and where it is from the body, are
-      not yet read. So how far back is far enough is not yet known;
-      `1.1` was enough.
++ [x] The size of the `RayBox`, and where it is from the body: read in
+      the scenes on 2026-12-12. It is a trigger child of the body at
+      `(0, 0.2, 0.225)`, `0.125` by `0.425` by `0.125`. It goes out
+      `0.2875` in front of the middle, and from `0.0425` to `0.4675`
+      over the feet. So going back `0.3` from a face is enough.
+
+**A small step.** Measured on 2026-12-12, at the step of `0.25` in
+`Level_1`: at a walk (up only) the body stops `0.17` from the side and
+`Freeze` moves it to the side; at a run (up and `y`) the `RayBox` goes
+in and Climb takes the body up at once. A body gets up any step higher
+than `0.0425` only by Climb.
+
+### Jumping, and taking hold in the air
+
+Climb has no need of the ground: its start is only the `RayBox` going
+into a ground or a block with `y` held (`Human_Climbable.cs`). So a body
+that jumps with `y` held takes hold of a face it meets in the air, and
+goes up it. This is how a body gets onto a ground with room under it,
+which it cannot step or climb onto from below.
+
+The numbers of a jump, from the code: `Human` gives one push up for one
+step of `FixedUpdate` (`0.02`, `TimeManager.asset` of `stemic`) of
+`JumpPower` times `12` times `2`. `JumpPower` is `10`, and `12.5` with
+`y` held or with neither up nor down held. So the body goes up at
+`6.0` a second with `y` (its feet up to `1.83`), and at `4.8` with up
+only (`1.17`). Letting `b` go stops the going up `0.05` seconds after
+(the abort jump).
+
+Measured on 2026-12-12, in `Level_3`: the body on the top of the block
+of `1` (x `-1` to `0`, z `2` to `3`), facing north west (`-42`),
+with `y` and up held, and `b` pressed and let go at once:
+
+| No. | Time | Feet | What happened |
+| --- | --- | --- | --- |
+| 1 | Before | `1.0` | on the block |
+| 2 | Just after | `1.34` | the jump was cut short by letting `b` go (it went up only `0.34`) |
+| 3 | Falling | `0.66` | it came to the south east corner of the ground with room under it (x `-7.25` to `-2.25`, z `4.5` to `9.5`, from `1.0` to `1.5`), under its top |
+| 4 | Then | `0.76` to `1.46` | the `RayBox` went into the corner, and Climb took the body up |
+| 5 | Last | `1.5` | on the top of that ground, running on |
+
+**This was a chance, not a way (the master's word: `it was luck; it
+was near`).** The jump was cut short, and the `RayBox` only just met the
+corner. A jump that takes hold in the air must keep `b` held, so the
+jump goes up all the way, and must be aimed at the middle of a face,
+not at a corner.
+
++ [ ] A jump with `b` held, from the same block to the middle of the
+      face of that ground, is not yet measured.
