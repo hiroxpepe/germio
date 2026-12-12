@@ -9,6 +9,7 @@ using UnityEngine.InputSystem.Controls;
 using static UnityEngine.GameObject;
 using UniRx;
 using UniRx.Triggers;
+using Germio.Core;
 
 namespace Germio {
     ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -32,6 +33,19 @@ namespace Germio {
         /// </summary>
         bool _use_virtual_controller;
 
+        /// <summary>
+        /// The buttons worked out in code, when they are given (TASK-100).
+        /// While a set is given, the 19 fields read it and not the devices.
+        /// </summary>
+        ButtonSet? _button_set;
+
+        /// <summary>
+        /// The controls of the devices, one for each of the 19 fields, made once,
+        /// in the order of `ButtonSet.NAMES`. `mapGamepad()` changes which device
+        /// control each one reads.
+        /// </summary>
+        readonly ControlButtonState[] _controls = makeControls();
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // protected Fields
 
@@ -43,22 +57,22 @@ namespace Germio {
         /// <summary>
         /// Holds the main gamepad button controls.
         /// </summary>
-        protected ButtonControl A_Button, B_Button, X_Button, Y_Button, Up_Button, Down_Button, Left_Button, Right_Button;
+        protected IButtonState A_Button, B_Button, X_Button, Y_Button, Up_Button, Down_Button, Left_Button, Right_Button;
 
         /// <summary>
         /// Holds the shoulder and trigger button controls.
         /// </summary>
-        protected ButtonControl Left1_Button, Right1_Button, Left2_Button, Right2_Button;
+        protected IButtonState Left1_Button, Right1_Button, Left2_Button, Right2_Button;
 
         /// <summary>
         /// Holds the right stick button controls.
         /// </summary>
-        protected ButtonControl RightStick_Up_Button, RightStick_Down_Button, RightStick_Left_Button, RightStick_Right_Button, RightStick_Button;
+        protected IButtonState RightStick_Up_Button, RightStick_Down_Button, RightStick_Left_Button, RightStick_Right_Button, RightStick_Button;
 
         /// <summary>
         /// Holds the start and select button controls.
         /// </summary>
-        protected ButtonControl Start_Button, Select_Button;
+        protected IButtonState Start_Button, Select_Button;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // protected static Fields
@@ -77,6 +91,43 @@ namespace Germio {
         public bool UseVirtualController { get => _use_virtual_controller; }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // public Methods [verb]
+
+        /// <summary>
+        /// Points every one of the 19 fields at the given set, or back at the
+        /// devices when the set is null. Whoever gives the set calls its Tick
+        /// once a frame, before anything reads it; this class never does.
+        /// See TASK-100 in TASKLIST.md.
+        /// </summary>
+        /// <param name="set">The buttons to read, or null to read the devices.</param>
+        public void UseButtonSet(ButtonSet? set) {
+            _button_set = set;
+            if (set is null) {
+                useControls();
+                return;
+            }
+            A_Button = set.Of(index: 0); // a
+            B_Button = set.Of(index: 1); // b
+            X_Button = set.Of(index: 2); // x
+            Y_Button = set.Of(index: 3); // y
+            Up_Button = set.Of(index: 4); // up
+            Down_Button = set.Of(index: 5); // down
+            Left_Button = set.Of(index: 6); // left
+            Right_Button = set.Of(index: 7); // right
+            Left1_Button = set.Of(index: 8); // left1
+            Right1_Button = set.Of(index: 9); // right1
+            Left2_Button = set.Of(index: 10); // left2
+            Right2_Button = set.Of(index: 11); // right2
+            RightStick_Up_Button = set.Of(index: 12); // right_stick_up
+            RightStick_Down_Button = set.Of(index: 13); // right_stick_down
+            RightStick_Left_Button = set.Of(index: 14); // right_stick_left
+            RightStick_Right_Button = set.Of(index: 15); // right_stick_right
+            RightStick_Button = set.Of(index: 16); // right_stick
+            Start_Button = set.Of(index: 17); // start
+            Select_Button = set.Of(index: 18); // select
+        }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // protected Methods [verb]
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -90,6 +141,11 @@ namespace Germio {
             // Gets virtual controller.
             VirtualControllerObject = Find(name: "VController");
 
+            // Points the 19 fields at the controls of the devices (TASK-100).
+            if (_button_set is null) {
+                useControls();
+            }
+
             // Update is called once per frame.
             this.UpdateAsObservable()
                 .Subscribe(onNext: _ => {
@@ -100,8 +156,8 @@ namespace Germio {
 
             // Gets vibration on button press.
             this.UpdateAsObservable()
-                .Where(predicate: _ => 
-                    VirtualControllerObject && _use_vibration &&
+                .Where(predicate: _ =>
+                    _button_set is null && VirtualControllerObject && _use_vibration &&
                     (A_Button.wasPressedThisFrame || B_Button.wasPressedThisFrame || X_Button.wasPressedThisFrame || Y_Button.wasPressedThisFrame ||
                     Up_Button.wasPressedThisFrame || Down_Button.wasPressedThisFrame || Left_Button.wasPressedThisFrame || Right_Button.wasPressedThisFrame ||
                     Left1_Button.wasPressedThisFrame || Right1_Button.wasPressedThisFrame || 
@@ -123,12 +179,55 @@ namespace Germio {
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // private static Methods [verb]
+
+        /// <summary>
+        /// Makes the controls of the devices, one for each of the 19 fields, once.
+        /// </summary>
+        static ControlButtonState[] makeControls() {
+            var controls = new ControlButtonState[ButtonSet.COUNT];
+            for (int i = 0; i < controls.Length; i++) {
+                controls[i] = new ControlButtonState();
+            }
+            return controls;
+        }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // private Methods [verb]
+
+        /// <summary>
+        /// Points the 19 fields at the controls of the devices (TASK-100).
+        /// </summary>
+        void useControls() {
+            A_Button = _controls[0]; // a
+            B_Button = _controls[1]; // b
+            X_Button = _controls[2]; // x
+            Y_Button = _controls[3]; // y
+            Up_Button = _controls[4]; // up
+            Down_Button = _controls[5]; // down
+            Left_Button = _controls[6]; // left
+            Right_Button = _controls[7]; // right
+            Left1_Button = _controls[8]; // left1
+            Right1_Button = _controls[9]; // right1
+            Left2_Button = _controls[10]; // left2
+            Right2_Button = _controls[11]; // right2
+            RightStick_Up_Button = _controls[12]; // right_stick_up
+            RightStick_Down_Button = _controls[13]; // right_stick_down
+            RightStick_Left_Button = _controls[14]; // right_stick_left
+            RightStick_Right_Button = _controls[15]; // right_stick_right
+            RightStick_Button = _controls[16]; // right_stick
+            Start_Button = _controls[17]; // start
+            Select_Button = _controls[18]; // select
+        }
 
         /// <summary>
         /// Maps physical and virtual gamepad inputs to button fields and sets up controller state.
         /// </summary>
         void mapGamepad() {
+            // While a set is given, the devices are not read (TASK-100).
+            if (_button_set is not null) {
+                return;
+            }
             // Checks if a physical gamepad is connected.
             string[] controller_names = Input.GetJoystickNames();
             if (controller_names.Length == 0 || controller_names[0] == "") {
@@ -136,25 +235,25 @@ namespace Germio {
                 if (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor) {
                     VirtualControllerObject.SetActive(value: false);
                     _use_virtual_controller = false;
-                    Up_Button = Keyboard.current.upArrowKey;
-                    Down_Button = Keyboard.current.downArrowKey;
-                    Left_Button = Keyboard.current.leftArrowKey;
-                    Right_Button = Keyboard.current.rightArrowKey;
-                    Y_Button = Keyboard.current.aKey;
-                    B_Button = Keyboard.current.zKey;
-                    X_Button = Keyboard.current.sKey;
-                    A_Button = Keyboard.current.xKey;
-                    Select_Button = Keyboard.current.cKey;
-                    Start_Button = Keyboard.current.vKey;
-                    Left1_Button = Keyboard.current.qKey; 
-                    Left2_Button = Keyboard.current.wKey;
-                    Right1_Button = Keyboard.current.eKey;  
-                    Right2_Button = Keyboard.current.rKey;
-                    RightStick_Up_Button = Keyboard.current.pageUpKey;
-                    RightStick_Down_Button = Keyboard.current.pageDownKey;
-                    RightStick_Left_Button = Keyboard.current.homeKey;
-                    RightStick_Right_Button = Keyboard.current.endKey;
-                    RightStick_Button = Keyboard.current.insertKey;
+                    _controls[4].Point(control: Keyboard.current.upArrowKey); // up
+                    _controls[5].Point(control: Keyboard.current.downArrowKey); // down
+                    _controls[6].Point(control: Keyboard.current.leftArrowKey); // left
+                    _controls[7].Point(control: Keyboard.current.rightArrowKey); // right
+                    _controls[3].Point(control: Keyboard.current.aKey); // y
+                    _controls[1].Point(control: Keyboard.current.zKey); // b
+                    _controls[2].Point(control: Keyboard.current.sKey); // x
+                    _controls[0].Point(control: Keyboard.current.xKey); // a
+                    _controls[18].Point(control: Keyboard.current.cKey); // select
+                    _controls[17].Point(control: Keyboard.current.vKey); // start
+                    _controls[8].Point(control: Keyboard.current.qKey); // left1 
+                    _controls[10].Point(control: Keyboard.current.wKey); // left2
+                    _controls[9].Point(control: Keyboard.current.eKey); // right1  
+                    _controls[11].Point(control: Keyboard.current.rKey); // right2
+                    _controls[12].Point(control: Keyboard.current.pageUpKey); // right_stick_up
+                    _controls[13].Point(control: Keyboard.current.pageDownKey); // right_stick_down
+                    _controls[14].Point(control: Keyboard.current.homeKey); // right_stick_left
+                    _controls[15].Point(control: Keyboard.current.endKey); // right_stick_right
+                    _controls[16].Point(control: Keyboard.current.insertKey); // right_stick
                     return;
                 }
                 VirtualControllerObject.SetActive(value: true);
@@ -164,43 +263,43 @@ namespace Germio {
                 _use_virtual_controller = false;
             }
             // Identifies the OS and sets button mappings accordingly.
-            Up_Button = Gamepad.current.dpad.up;
-            Down_Button = Gamepad.current.dpad.down;
-            Left_Button = Gamepad.current.dpad.left;
-            Right_Button = Gamepad.current.dpad.right;
-            Start_Button = Gamepad.current.startButton;
-            Select_Button = Gamepad.current.selectButton;
+            _controls[4].Point(control: Gamepad.current.dpad.up); // up
+            _controls[5].Point(control: Gamepad.current.dpad.down); // down
+            _controls[6].Point(control: Gamepad.current.dpad.left); // left
+            _controls[7].Point(control: Gamepad.current.dpad.right); // right
+            _controls[17].Point(control: Gamepad.current.startButton); // start
+            _controls[18].Point(control: Gamepad.current.selectButton); // select
             if (Application.platform == RuntimePlatform.Android) {
                 // For Android OS.
-                A_Button = Gamepad.current.aButton;
-                B_Button = Gamepad.current.bButton;
-                X_Button = Gamepad.current.xButton;
-                Y_Button = Gamepad.current.yButton;
+                _controls[0].Point(control: Gamepad.current.aButton); // a
+                _controls[1].Point(control: Gamepad.current.bButton); // b
+                _controls[2].Point(control: Gamepad.current.xButton); // x
+                _controls[3].Point(control: Gamepad.current.yButton); // y
             } else if (Application.platform == RuntimePlatform.WindowsPlayer) {
                 // For Windows OS.
-                A_Button = Gamepad.current.bButton;
-                B_Button = Gamepad.current.aButton;
-                X_Button = Gamepad.current.yButton;
-                Y_Button = Gamepad.current.xButton;
+                _controls[0].Point(control: Gamepad.current.bButton); // a
+                _controls[1].Point(control: Gamepad.current.aButton); // b
+                _controls[2].Point(control: Gamepad.current.yButton); // x
+                _controls[3].Point(control: Gamepad.current.xButton); // y
             } else {
                 // For other platforms (e.g., during Unity development).
                 // FIXME: Can't get correct mapping during Unity development.
-                A_Button = Gamepad.current.bButton;
-                B_Button = Gamepad.current.aButton;
-                X_Button = Gamepad.current.yButton;
-                Y_Button = Gamepad.current.xButton;
+                _controls[0].Point(control: Gamepad.current.bButton); // a
+                _controls[1].Point(control: Gamepad.current.aButton); // b
+                _controls[2].Point(control: Gamepad.current.yButton); // x
+                _controls[3].Point(control: Gamepad.current.xButton); // y
             }
             // Sets shoulder and trigger buttons for gamepad.
-            Left1_Button = Gamepad.current.leftShoulder;
-            Right1_Button = Gamepad.current.rightShoulder;
-            Left2_Button = Gamepad.current.leftTrigger;
-            Right2_Button = Gamepad.current.rightTrigger;
+            _controls[8].Point(control: Gamepad.current.leftShoulder); // left1
+            _controls[9].Point(control: Gamepad.current.rightShoulder); // right1
+            _controls[10].Point(control: Gamepad.current.leftTrigger); // left2
+            _controls[11].Point(control: Gamepad.current.rightTrigger); // right2
             // Sets right stick direction buttons.
-            RightStick_Up_Button = Gamepad.current.rightStick.up;
-            RightStick_Down_Button = Gamepad.current.rightStick.down;
-            RightStick_Left_Button = Gamepad.current.rightStick.left;
-            RightStick_Right_Button = Gamepad.current.rightStick.right;
-            RightStick_Button = Gamepad.current.rightStickButton;
+            _controls[12].Point(control: Gamepad.current.rightStick.up); // right_stick_up
+            _controls[13].Point(control: Gamepad.current.rightStick.down); // right_stick_down
+            _controls[14].Point(control: Gamepad.current.rightStick.left); // right_stick_left
+            _controls[15].Point(control: Gamepad.current.rightStick.right); // right_stick_right
+            _controls[16].Point(control: Gamepad.current.rightStickButton); // right_stick
         }
     }
 }

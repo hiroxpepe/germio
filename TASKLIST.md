@@ -137,7 +137,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-097 [PHASE-XX] [PLAN-04]: Put right the guid drift in `tropika`, on a real Windows Unity
 + [ ] TASK-098 [PHASE-XX] [PLAN-04]: Check whether `ShaderSetUp` is truly needed, with the guids right
 + [ ] TASK-099 [PHASE-XX] [PLAN-XX]: Settle how the line over a head is drawn, on the master's word
-+ [ ] TASK-100 [PHASE-XX] [PLAN-XX]: Update InputMapper to read every button through IButtonState
++ [x] TASK-100 [PHASE-XX] [PLAN-XX]: Update InputMapper to read every button through IButtonState
 
 ## Detail
 
@@ -2278,4 +2278,6 @@ Whoever gives the set calls its `Tick` once a frame, before anything reads it. `
 
 **Then, on the PC, through the editor tools:** `stemic` builds with no error in the console, and the same keys as the test of 2026-12-12 (`V` twice, the keys `Up`, `Right` and `Z`) give the same lines in the console as before.
 
-**Taken back on 2026-12-12.** It was made and pushed as written here, and every test passed. But in a real run of `stemic` on the PC, through the editor tools, no key reached the game: `V` did not stop the game, and `Right` did not turn the player, three runs out of three, one of them with the game view given the input first. The same keys worked at 02:12 the same day, before this change. So the change was taken back whole, to keep the games working, and the cause is to be found first. The next check: run the same keys on the old code, to see if the change is truly the cause.
+**Made on 2026-12-12.** The 8 tests failed first (the 6 of `ButtonSet` with an empty body, the 2 of the text with the old `InputMapper`), then all 669 of `CoreTests` passed, 5 runs out of 5, and the 106 of `ConventionTests` passed. A check by a program put the 46 lines of `mapGamepad()` side by side, before and after: each button gets the same device control as before, in the same order. `InputMapper.cs` and `ControlButtonState.cs` were built with C# 9 against small parts made to take the place of the Unity types, as was the old `InputMapper.cs`. The check in a real Unity on the PC is still to be done.
+
+**Taken back, then put back, on 2026-12-12.** In a real run of `stemic`, no key reached the game, so the change was taken back. The old code did the same, so the change was not the cause. The console of the editor had the cause: `Joystick connected ("Controller (8BitDo Ultimate 2C Wireless Controller)")`. While a game pad is joined, `InputMapper` reads the pad and not the keys (the same before and after this task). With the pad off, the keys `V` and `Right` worked again, and the change was put back. A test must read the whole console first, and must not clear it before that.
