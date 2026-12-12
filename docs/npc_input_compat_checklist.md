@@ -110,3 +110,60 @@ must change.
       one still calls `Find(name: "VController")` once, at its own
       start) — a one-time cost, not a tick cost, but not yet held
       true by a real number either.
+
+## How a body gets onto a block, and its odd ways
+
+Checked on 2026-12-12, in `stemic` `Level_2`, through the MCP tools. A
+block 1 high stands between the body and `Home`. The NPC of `modio`
+got stuck at this block, so these facts were read from the code and
+then measured. An NPC must know them to get onto a block.
+
+Two parts take a body onto a block: one is in `germio`, one in `stemic`.
+
+| No. | Part | Where | What it does |
+| --- | --- | --- | --- |
+| 1 | Freeze | `germio`, `Scripts/Players/Human.cs` (the `OnCollisionStay` of a ground or a block) and `Human_Extensions.cs` | The body is on the side of a block, up or down is held, and its speed is under `0.02` for two frames in a row |
+| 2 | Climb | `stemic`, `game/Assets/Scripts/Players/Abilities/Human_Climbable.cs` | The body goes up a block while `Y` and up are held. Not a part of `germio` |
+
+What Freeze does, by the reach (the height of the body over the
+block, as `GetReach` gives it):
+
+| No. | When | What the body does |
+| --- | --- | --- |
+| 1 | On the ground, and the reach is under `0.5` or `0.99` or more | It moves to the side, at `0.3` a second |
+| 2 | The reach is from `0.5` to under `0.99` | It is moved up, at `12` a second |
+| 3 | Any other case | It is moved down, at `6` a second |
+
+The speed of Freeze has the up and down speed in it, so a body in the
+middle of a jump is never frozen. Holding up also makes a jump lower:
+`JumpPower` is `1.25` times more when neither up nor down is held.
+
+What Climb does:
+
+| No. | Step | The condition, from the code |
+| --- | --- | --- |
+| 1 | Start | The `RayBox` goes into a ground or a block, at that one frame, while `Y` is held (or `VirtualControllerMode` is on). `useGravity` is made false |
+| 2 | Go up | While climbing, up is held: the body goes up `1.5` a second |
+| 3 | Stop | `Y` is let go, or the `RayBox` comes out of the ground or the block. `useGravity` is made true |
+
+**The odd way.** Climb starts only at the frame the `RayBox` goes into
+the block. If the `RayBox` is in the block already, holding `Y` does
+nothing. So the body must first go back, until the `RayBox` is out of
+the block, and then come to the block with `Y` and up held.
+
+The three ways measured (the floor at `-4.945`, the top of the block
+at `-3.945`, the body put against the face of the block):
+
+| No. | Keys | Highest point | What happened |
+| --- | --- | --- | --- |
+| 1 | Against the face: up held, then `B` | `-4.819` | Up alone made the body move to the side (Freeze, case 1). After `B` it stayed `0.12` up and went on moving to the side. Not on the block |
+| 2 | `0.8` back, then up and `B` at once | `-4.311` | It came against the face at `0.63` up, fell to the floor, and moved to the side. Not on the block |
+| 3 | `1.1` back, then `Y` held, then up held | `-3.945` | It went up the block, walked over it, came down the far side, and got to `Home` (`HomeReturned fired`) |
+
+The `modio` NPC on 2026-12-12 jumped with `B` at this block, and did
+the same as No. 1: it stayed `0.12` up, at `-4.83`. It did not know of
+Climb.
+
++ [ ] The size of the `RayBox`, and where it is from the body, are
+      not yet read. So how far back is far enough is not yet known;
+      `1.1` was enough.
