@@ -61,6 +61,10 @@
     <Compile Include="..\..\Scripts\Core\IButtonState.cs" />
     <Compile Include="..\..\Scripts\Core\ComputedButtonState.cs" />
     <Compile Include="..\..\Scripts\Core\ButtonSet.cs" />
+    <Compile Include="..\..\Scripts\Core\PlayRecord.cs" />
+    <Compile Include="..\..\Scripts\Core\PlayRecordReader.cs" />
+    <Compile Include="..\..\Scripts\Core\PlayRecordPlayer.cs" />
+    <Compile Include="..\..\Scripts\Core\PlayRecordWriter.cs" />
     <Compile Include="..\..\Scripts\SpeechSize.cs" />
     <Compile Include="..\..\Scripts\Env.cs" />
     <Compile Include="..\..\Scripts\Utils.cs" />
@@ -100,6 +104,7 @@
     <Compile Include="MermaidParserTests.cs" />
     <Compile Include="NeedRequestedTests.cs" />
     <Compile Include="PersistenceTests.cs" />
+    <Compile Include="PlayRecordTests.cs" />
     <Compile Include="Phase2EdgeCaseTests.cs" />
     <Compile Include="ScenarioNavigatorTests.cs" />
     <Compile Include="SceneCodeSyncerTests.cs" />

@@ -138,6 +138,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-098 [PHASE-XX] [PLAN-04]: Check whether `ShaderSetUp` is truly needed, with the guids right
 + [ ] TASK-099 [PHASE-XX] [PLAN-XX]: Settle how the line over a head is drawn, on the master's word
 + [x] TASK-100 [PHASE-XX] [PLAN-XX]: Update InputMapper to read every button through IButtonState
++ [x] TASK-101 [PHASE-XX] [PLAN-XX]: Add the record of a play, read and written as data, with no Unity
 
 ## Detail
 
@@ -2281,3 +2282,61 @@ Whoever gives the set calls its `Tick` once a frame, before anything reads it. `
 **Made on 2026-12-12.** The 8 tests failed first (the 6 of `ButtonSet` with an empty body, the 2 of the text with the old `InputMapper`), then all 669 of `CoreTests` passed, 5 runs out of 5, and the 106 of `ConventionTests` passed. A check by a program put the 46 lines of `mapGamepad()` side by side, before and after: each button gets the same device control as before, in the same order. `InputMapper.cs` and `ControlButtonState.cs` were built with C# 9 against small parts made to take the place of the Unity types, as was the old `InputMapper.cs`. The check in a real Unity on the PC is still to be done.
 
 **Taken back, then put back, on 2026-12-12.** In a real run of `stemic`, no key reached the game, so the change was taken back. The old code did the same, so the change was not the cause. The console of the editor had the cause: `Joystick connected ("Controller (8BitDo Ultimate 2C Wireless Controller)")`. While a game pad is joined, `InputMapper` reads the pad and not the keys (the same before and after this task). With the pad off, the keys `V` and `Right` worked again, and the change was put back. A test must read the whole console first, and must not clear it before that.
+
+### TASK-101
+
+Put in on 2026-12-12, by the master's word ("go on with the work that can be done while out"). The master plays a level once; the game keeps which of the 19 buttons were held, frame by frame; later the same play is given back to the game through `ButtonSet` (`TASK-100`), so it goes the same way every time. This task makes only the parts that need no Unity: the shape of the file, the check of it, the giving back frame by frame, and the writing. The part in Unity (the time of one frame fixed at the step of `FixedUpdate`, and the part in the scene that runs it) is a task of its own, later.
+
+**The file** (a plain JSON text, kept by the game at `Assets/StreamingAssets/plays/<name>.json`):
+
+    {
+      "schema_version": 1,
+      "scene": "Level_1",
+      "frame_seconds": 0.02,
+      "runs": [
+        { "frames": 50,  "held": [] },
+        { "frames": 120, "held": ["up", "y"] }
+      ]
+    }
+
+A run is a number of frames, one after the other, with the same buttons held. The names are those of `ButtonSet.NAMES`.
+
+**What is made, in `Scripts/Core/` (namespace `Germio.Core`):**
+
+| No. | Part | What it is |
+| --- | --- | --- |
+| 1 | `PlayRecord`, `PlayRun` | The data of the file. `PlayRecord`: `schema_version` (a whole number), `scene` (a string), `frame_seconds` (a number), `runs` (a list of `PlayRun`). `PlayRun`: `frames` (a whole number), `held` (a list of strings) |
+| 2 | `PlayRecordReader.Read(string json)` | Gives back a `PlayRecordCheck`: `Record` (`PlayRecord?`, given only when there is no error) and `Errors` (a list of strings, each one starting with its mark below, and then what is wrong) |
+| 3 | `PlayRecordPlayer` | Made from a good `PlayRecord`. `Next(out int held)` gives the held value of the next frame (bit `n` is the button at place `n` of `ButtonSet.NAMES`) and gives back `true`; after the last frame it gives `held = 0` and gives back `false`. `Frame` is the number of frames given so far. `FrameCount` is the number of all frames. The held value of each run is worked out once, when it is made |
+| 4 | `PlayRecordWriter` | `Add(int held)` takes one frame. Frames with the same value, one after the other, go into one run. `ToJSON(string scene, double frame_seconds)` gives the text of the file, with the names in the order of `ButtonSet.NAMES` |
+
+**Marks of the check (the first error found in the order below; every one is a `const string` of `PlayRecordReader`, named by words, as the naming rule does not take a name like `P001`):**
+
+| No. | Mark | When |
+| --- | --- | --- |
+| 1 | `P001` (`NOT_JSON`) | The text is not JSON, or not a JSON object |
+| 2 | `P002` (`WRONG_SHAPE`) | `schema_version` is not `1` |
+| 3 | `P003` (`NO_SCENE`) | `scene` is not there, or is empty |
+| 4 | `P004` (`NO_FRAME_TIME`) | `frame_seconds` is not there, or is `0` or less |
+| 5 | `P005` (`NO_RUN`) | `runs` is not there, or has no run |
+| 6 | `P006` (`RUN_TOO_SHORT`) | A run has `frames` under `1` (the error names the place of the run) |
+| 7 | `P007` (`NO_SUCH_BUTTON`) | A run holds a name that `ButtonSet.IndexOf` does not know |
+| 8 | `P008` (`BUTTON_TWO_TIMES`) | A run holds one name two times |
+
+**How to check it — write these Red first, in `Tests~/CoreTests/PlayRecordTests.cs` (namespace `Germio.Tests.Core`):**
+
+1. the file above: no error; `scene` is `Level_1`, `frame_seconds` is `0.02`, 2 runs, the second holds `up` and `y`
+2. the text `not json`: one error, starting with `P001`
+3. `schema_version` `2`: `P002`
+4. `scene` `""`: `P003`
+5. `frame_seconds` `0`: `P004`
+6. `runs` `[]`: `P005`
+7. the second run with `frames` `0`: `P006`, and the error holds `runs[1]`
+8. a run holding `jump`: `P007`, and the error holds `jump`
+9. a run holding `up` two times: `P008`
+10. `PlayRecordPlayer` of runs (2 frames, nothing held) and (3 frames, `up` and `y`): `Next` gives `0`, `0`, then three times the bit of `up` with the bit of `y`, all `true`; then `false` with `0`; `FrameCount` is `5`, and `Frame` is `5` at the end
+11. 64 frames of `Next` over one run of 100 frames make **0** bytes (the bytes of the test's own thread)
+12. `PlayRecordWriter`: `Add` three times `0`, then two times the bit of `up`; `ToJSON("Level_1", 0.02)` read by `PlayRecordReader.Read` gives no error and two runs: (3 frames, nothing held) and (2 frames, `up`)
+13. `PlayRecordWriter` with no frame: `ToJSON` read back gives `P005` (a play with no frame is not a play)
+
+**Made on 2026-12-12.** The 13 tests failed first, with the bodies empty, then all 682 of `CoreTests` passed, and the 106 of `ConventionTests` passed. The part in Unity is still to be made.
