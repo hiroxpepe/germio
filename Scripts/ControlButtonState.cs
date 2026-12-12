@@ -30,16 +30,17 @@ namespace Germio {
         // Properties [noun, adjective]
 
         // The three names come from Unity, so they are given only through
-        // IButtonState. See the note on IButtonState.
+        // IButtonState. See the note on IButtonState. Until Point is called,
+        // each gives false and does not throw (TASK-110).
 
         /// <summary>True while the control is held down.</summary>
-        bool IButtonState.isPressed => _control!.isPressed;
+        bool IButtonState.isPressed => _control is not null && _control.isPressed;
 
         /// <summary>True on the one frame the control goes down.</summary>
-        bool IButtonState.wasPressedThisFrame => _control!.wasPressedThisFrame;
+        bool IButtonState.wasPressedThisFrame => _control is not null && _control.wasPressedThisFrame;
 
         /// <summary>True on the one frame the control comes up.</summary>
-        bool IButtonState.wasReleasedThisFrame => _control!.wasReleasedThisFrame;
+        bool IButtonState.wasReleasedThisFrame => _control is not null && _control.wasReleasedThisFrame;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Methods [verb]
