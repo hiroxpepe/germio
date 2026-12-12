@@ -95,12 +95,12 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-067 [PHASE-XX] [PLAN-XX]: Add the thin Unity edge that fills the world table at scene load
 + [ ] TASK-068 [PHASE-XX] [PLAN-XX]: Add a pool for anything made or gone while a game runs
 + [ ] TASK-069 [PHASE-XX] [PLAN-XX]: Add a slow turn toward the act's own target, on purpose
-+ [x] TASK-070 [PHASE-XX] [PLAN-XX]: Add IButtonState and its own computed fill-in, for an NPC
-+ [ ] TASK-071 [PHASE-XX] [PLAN-XX]: Add a kind-wide rule match, so one true rule set serves every NPC of one kind
-+ [ ] TASK-072 [PHASE-XX] [PLAN-XX]: Add UntilLogic, a real check for when a deed is Done or Failed
-+ [ ] TASK-073 [PHASE-XX] [PLAN-XX]: Add a whole put-in-place, covering condition and Until.meets too
-+ [ ] TASK-074 [PHASE-XX] [PLAN-XX]: Add an actor tag to history, so one NPC's own memory never crosses into another's
-+ [ ] TASK-075 [PHASE-XX] [PLAN-XX]: Add history to a rule's own top-level condition, still given as `null` today
++ [x] TASK-070 [PHASE-XX] [PLAN-07]: Add IButtonState and its own computed fill-in, for an NPC
++ [ ] TASK-071 [PHASE-XX] [PLAN-07]: Add a kind-wide rule match, so one true rule set serves every NPC of one kind
++ [ ] TASK-072 [PHASE-XX] [PLAN-07]: Add UntilLogic, a real check for when a deed is Done or Failed
++ [ ] TASK-073 [PHASE-XX] [PLAN-07]: Add a whole put-in-place, covering condition and Until.meets too
++ [ ] TASK-074 [PHASE-XX] [PLAN-07]: Add an actor tag to history, so one NPC's own memory never crosses into another's
++ [ ] TASK-075 [PHASE-XX] [PLAN-07]: Add history to a rule's own top-level condition, still given as `null` today
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -137,11 +137,12 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-097 [PHASE-XX] [PLAN-04]: Put right the guid drift in `tropika`, on a real Windows Unity
 + [ ] TASK-098 [PHASE-XX] [PLAN-04]: Check whether `ShaderSetUp` is truly needed, with the guids right
 + [ ] TASK-099 [PHASE-XX] [PLAN-XX]: Settle how the line over a head is drawn, on the master's word
-+ [x] TASK-100 [PHASE-XX] [PLAN-XX]: Update InputMapper to read every button through IButtonState
-+ [x] TASK-101 [PHASE-XX] [PLAN-XX]: Add the record of a play, read and written as data, with no Unity
-+ [x] TASK-102 [PHASE-XX] [PLAN-XX]: Add the parts that run a record and find what to look at, with no Unity
-+ [ ] TASK-103 [PHASE-XX] [PLAN-XX]: Add the part in the scene that records a play and plays it back
-+ [x] TASK-104 [PHASE-XX] [PLAN-XX]: Add the numbers of each look, read and written as data, with no Unity
++ [x] TASK-100 [PHASE-02] [PLAN-06]: Update InputMapper to read every button through IButtonState
++ [x] TASK-101 [PHASE-02] [PLAN-06]: Add the record of a play, read and written as data, with no Unity
++ [x] TASK-102 [PHASE-02] [PLAN-06]: Add the parts that run a record and find what to look at, with no Unity
++ [ ] TASK-103 [PHASE-02] [PLAN-06]: Add the part in the scene that records a play and plays it back
++ [x] TASK-104 [PHASE-02] [PLAN-06]: Add the numbers of each look, read and written as data, with no Unity
++ [x] TASK-105 [PHASE-02] [PLAN-06]: Add the meter of how fast a record runs against the real time
 
 ## Detail
 
@@ -2416,7 +2417,7 @@ Put in on 2026-12-12, on the same word as `TASK-102`. It is made on the PC, as i
 | 3 | Ready | the same | `ready` is `GameSystem.IsReady`; frame `0` is the first frame it reads true |
 | 4 | `look` | the same | Plays back. At each frame of `PlayShotFrames`, it takes a picture of the game view (a PNG, kept as base64 text in a `.txt` file, so the tool that reads text can take it), and the numbers: the body (place, way faced, speed, ground under the feet), the camera (place and way), and `GroundProbe.Look` with lines cast down |
 | 5 | `InputMapper` | `Scripts/InputMapper.cs` | `UseButtonSet(ButtonSet? set, bool read_devices)`: with `read_devices`, `mapGamepad()` still points the device controls, so a record can read them. `HeldOfDevices()` gives the held value of the 19 device controls |
-| 6 | The log | the same | One line for each of start, end, saved and refused, starting with `[Germio Play]` |
+| 6 | The log | the same | One line for each of start, end, saved and refused, starting with `[Germio Play]`. The end line of a record and of a play has `PlaySpeedMeter.ToLine()` (`TASK-105`), with the real time of each frame from `Time.unscaledDeltaTime` |
 
 **Edge cases:** a record of another scene does not start (`refused scene`); a file with an error does not start (`refused P00x`); a scene left or a stop ends it, and a record keeps what was taken; the game stopped by `V`, or stopped at the clear, goes on counting frames; a record of a name that is there takes a new name with a number after it.
 
@@ -2502,3 +2503,30 @@ The text of an error is the mark, a space, where (`shots[1]`, or `shots[0] place
 16. `SetGround` of a `GroundLook` (`2`, `1`, `-0.25`, `1.5`, `1`): the five numbers of the shot are the same
 
 **Made on 2026-12-12.** The 16 tests failed first, with the bodies empty, then all 718 of `CoreTests` passed, and the 106 of `ConventionTests` passed. The parts build with C# 9, the language of Unity.
+
+### TASK-105
+
+Put in on 2026-12-12, by the master's word ("go on with both"), while the master is out. A frame of a record is fixed at `1 / Env.FPS` seconds of game time (`TASK-102`). When the PC takes longer than that to make a frame, the game goes slower than the real time; when it takes less, faster. The master's play is only a good model at the normal speed, so the end line of a record says how fast it ran.
+
+**What is made, in `Scripts/Core/PlaySpeedMeter.cs` (namespace `Germio.Core`):**
+
+| No. | Member | What it is |
+| --- | --- | --- |
+| 1 | `PlaySpeedMeter(double frame_seconds)` | Makes a meter for frames of `frame_seconds` of game time |
+| 2 | `SLOW` | `1.5`. A frame is slow when its real time is over `SLOW` times `frame_seconds` |
+| 3 | `Add(double real_seconds)` | Takes the real time of one frame. It makes no bytes |
+| 4 | `Frames`, `RealSeconds`, `SlowFrames` | How many frames, all their real time, and how many were slow |
+| 5 | `Speed` | `Frames` times `frame_seconds`, over `RealSeconds`: `1` is the normal speed, `0.5` half of it. `0` while `RealSeconds` is `0` |
+| 6 | `ToLine()` | `frames=<Frames> real_seconds=<RealSeconds, three figures after the point> speed=<Speed, two figures after the point> slow_frames=<SlowFrames>`, with a point, not a comma, on every PC |
+
+**How to check it — write these Red first, in `Tests~/CoreTests/PlaySpeedTests.cs` (namespace `Germio.Tests.Core`):**
+
+1. a new meter of `1/120`: `Frames` `0`, `RealSeconds` `0`, `SlowFrames` `0`, `Speed` `0`
+2. 120 frames of `1/120` real seconds: `Speed` `1` (within `1e-9`), `SlowFrames` `0`
+3. 120 frames of `1/60`: `Speed` `0.5` (within `1e-9`), `SlowFrames` `120`
+4. 120 frames of `1/240`: `Speed` `2` (within `1e-9`), `SlowFrames` `0`
+5. frames of `1/120`, of `1/120` times `SLOW`, and of `1/120` times `1.6`: `SlowFrames` `1`
+6. frames of `0.01` and `0.04`: `ToLine()` is `frames=2 real_seconds=0.050 speed=0.33 slow_frames=1`
+7. 64 calls of `Add` make **0** bytes (the test's own thread)
+
+**Made on 2026-12-12.** The 7 tests failed first, with the bodies empty, then all 725 of `CoreTests` passed, and the 106 of `ConventionTests` passed. The part builds with C# 9, the language of Unity.

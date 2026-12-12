@@ -11,6 +11,8 @@
 + [ ] PLAN-03 [PHASE-XX]: Bring the long roadmap up to the real code
 + [ ] PLAN-04 [PHASE-XX]: Put right the Windows guid drift in every game
 + [ ] PLAN-05 [PHASE-XX]: Run the check on save in every DSL of the family
++ [~] PLAN-06 [PHASE-02]: Keep the play of the master and take out what an LLM needs to make levels
++ [~] PLAN-07 [PHASE-XX]: Move an NPC through the same Human code as a player
 
 ## Detail
 
@@ -30,6 +32,8 @@ given, and see it build a real, playable game through `germio.json`,
 fixed up round after round from the Validator's own error messages.
 Every `DoD` line for this phase still reads `[ ]` in the older,
 detailed plan; none of it has begun.
+
+The way was set on 2026-12-12: the LLM works on the Unity editor through MCP, from the chat, by the asks of Webio (`opinio`, `docs/webio_bridge.md`, sections 17.16 to 17.19). It made a scene, put things in it, saved it, played a level and read the log that way. To make levels that a person can play, it also needs numbers on how the master plays: that is PLAN-06.
 
 ### PHASE-03
 
@@ -135,3 +139,11 @@ Taken out of TASK-064 on 2026-11-21, as it is more than 8 hours: `flugi` and `tr
 ### PLAN-05
 
 Taken out of TASK-084 on 2026-11-21, as it is more than 8 hours: first find which other `DSL` needs it, then one task for each. Tasks: TASK-084, and the tasks that come from it.
+
+### PLAN-06
+
+Put in on 2026-12-12, to bring the tasks of that day under one plan, for PHASE-02. The master plays a level; the play is kept and given back the same way every time (step A); a picture and the numbers are taken at each moment of choice (step B); then an LLM, from what step B found, writes keys to check a new level (step C, laid out once step B has numbers). Tasks: TASK-100 to TASK-105 (made), TASK-103 (the part in the scene, made on the PC).
+
+### PLAN-07
+
+Put in on 2026-12-12, to bring the NPC tasks under one plan: an NPC is moved through the same `Human` code as a player, by buttons that are worked out and not read from a device. Tasks: TASK-070 (made), TASK-071 to TASK-075.
