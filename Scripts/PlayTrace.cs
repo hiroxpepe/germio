@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityScene = UnityEngine.SceneManagement.Scene;
 using Germio.Core;
 using Germio.Players;
 
@@ -128,12 +129,12 @@ namespace Germio {
         // private Methods [verb]
 
         /// <summary>A new scene: the old file ends, and a new one starts.</summary>
-        void onLoaded(Scene scene, LoadSceneMode mode) {
+        void onLoaded(UnityScene scene, LoadSceneMode mode) {
             begin(scene: scene);
         }
 
         /// <summary>Starts the file of a scene, with the Human of the scene.</summary>
-        void begin(Scene scene) {
+        void begin(UnityScene scene) {
             end();
             _human = FindFirstObjectByType<Human>();
             _body = _human != null ? _human.GetComponent<Rigidbody>() : null;
