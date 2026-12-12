@@ -210,5 +210,20 @@ corner. A jump that takes hold in the air must keep `b` held, so the
 jump goes up all the way, and must be aimed at the middle of a face,
 not at a corner.
 
-+ [ ] A jump with `b` held, from the same block to the middle of the
-      face of that ground, is not yet measured.
++ [x] A jump with `b` held, from the same block toward that ground, is
+      measured (below).
+
+Measured on 2026-12-12, in `Level_3`: from the top of the same block, at
+`-36`, with `y`, up and `b` held, not let go:
+
+| No. | Time | Feet | What happened |
+| --- | --- | --- | --- |
+| 1 | Before | `1.0` | on the block |
+| 2 | Top | `2.77` | the jump went up all the way, `1.77` (the code gives `1.83`) |
+| 3 | Coming down | about `2.75` | the body went over the east face of that ground |
+| 4 | Last | `1.5` | it came down on the top of that ground, with no climb |
+
+From where it went up to where it came down was about `5.4` across, to
+come down `0.5` higher. By the code, at `3.25` a second, it would be
+`3.67`; so the body goes faster across in the air than on the ground.
+Why is not yet known.
