@@ -26,7 +26,7 @@ State on 2026-11-07, checked against the code.
 ## Next move
 
 See `TASKLIST.md` for the full list. The biggest open items right now are the Scene wiring checker (TASK-001) and the last step of moving germio into a Unity
-Package (TASK-005: `tropika`). Done 2026-11-15: `Tests~/ModelTests` is in `CoreTests.csproj` (115 tests, all pass). Done 2026-12-12: `TASK-070` (`IButtonState`, `ComputedButtonState`). Its three names stay as Unity has them, by the master's word, and stand only in `IButtonState` (see the note in `TASKLIST.md`). Done 2026-12-12: `TASK-100`, `InputMapper` reads every button through `IButtonState`, and `UseButtonSet` points the buttons at a `ButtonSet`. The check in a real Unity on the PC is still to be done.
+Package (TASK-005: `tropika`). Done 2026-11-15: `Tests~/ModelTests` is in `CoreTests.csproj` (115 tests, all pass). Done 2026-12-12: `TASK-070` (`IButtonState`, `ComputedButtonState`). Its three names stay as Unity has them, by the master's word, and stand only in `IButtonState` (see the note in `TASKLIST.md`). Done 2026-12-12: `TASK-100`, `InputMapper` reads every button through `IButtonState`, and `UseButtonSet` points the buttons at a `ButtonSet`. It was checked in a real run of `stemic` on the PC (see the note in `TASKLIST.md`). Next, when the master says so: a record of a play by the master, played back the same way, frame by frame, on top of `ButtonSet`; it was laid out in the chat of 2026-12-12 and is not yet written here. While a game pad is joined, `InputMapper` reads the pad and not the keys.
 
 ## Giving a change to the master (the ask file)
 
