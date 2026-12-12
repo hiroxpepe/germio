@@ -55,6 +55,21 @@ namespace Germio.Core {
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public static Methods [verb]
 
+        /// <summary>The names of the held buttons, in the order of NAMES, with + between them (TASK-110); "" when none is held.</summary>
+        public static string NamesOf(int held) {
+            var names = new System.Text.StringBuilder();
+            for (int i = 0; i < NAMES.Length; i++) {
+                if ((held & (1 << i)) == 0) {
+                    continue;
+                }
+                if (names.Length > 0) {
+                    names.Append(value: '+');
+                }
+                names.Append(value: NAMES[i]);
+            }
+            return names.ToString();
+        }
+
         /// <summary>Gives back the place of a name in `NAMES`, or -1 for a name that is not there.</summary>
         /// <param name="name">The name of the button.</param>
         /// <returns>The place, from 0 to 18, or -1.</returns>

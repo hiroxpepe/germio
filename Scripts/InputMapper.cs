@@ -94,6 +94,27 @@ namespace Germio {
         // public Methods [verb]
 
         /// <summary>
+        /// The held value of the 19 buttons, as the body reads them now: bit n is
+        /// the button at place n of `ButtonSet.NAMES`. For the trace of a play
+        /// (TASK-110); it changes nothing.
+        /// </summary>
+        public int Held() {
+            IButtonState?[] buttons = {
+                A_Button, B_Button, X_Button, Y_Button, Up_Button, Down_Button, Left_Button, Right_Button,
+                Left1_Button, Right1_Button, Left2_Button, Right2_Button,
+                RightStick_Up_Button, RightStick_Down_Button, RightStick_Left_Button, RightStick_Right_Button, RightStick_Button,
+                Start_Button, Select_Button
+            };
+            int held = 0;
+            for (int i = 0; i < buttons.Length; i++) {
+                if (buttons[i] is { isPressed: true }) {
+                    held |= 1 << i;
+                }
+            }
+            return held;
+        }
+
+        /// <summary>
         /// Points every one of the 19 fields at the given set, or back at the
         /// devices when the set is null. Whoever gives the set calls its Tick
         /// once a frame, before anything reads it; this class never does.

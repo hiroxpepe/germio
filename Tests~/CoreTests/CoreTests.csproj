@@ -66,6 +66,7 @@
     <Compile Include="..\..\Scripts\Core\PlayRecordPlayer.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRecordWriter.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRunLogic.cs" />
+    <Compile Include="..\..\Scripts\Core\PlayTraceLine.cs" />
     <Compile Include="..\..\Scripts\Core\PlayDecisions.cs" />
     <Compile Include="..\..\Scripts\Core\PlayShotFrames.cs" />
     <Compile Include="..\..\Scripts\Core\PlayLook.cs" />
@@ -116,6 +117,7 @@
     <Compile Include="PersistenceTests.cs" />
     <Compile Include="PlayRecordTests.cs" />
     <Compile Include="PlayRunTests.cs" />
+    <Compile Include="PlayTraceTests.cs" />
     <Compile Include="PlayLookTests.cs" />
     <Compile Include="PlaySpeedTests.cs" />
     <Compile Include="MotionButtonsTests.cs" />

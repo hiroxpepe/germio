@@ -20,6 +20,13 @@ namespace Germio.Tests.Core {
 
         static int bitOf(string name) => 1 << placeOf(name: name);
 
+        [Test, Description("The names of the held buttons, in the order of NAMES, with + between them")]
+        public void NamesOf_GivesTheHeldNamesInOrder() {
+            Assert.That(ButtonSet.NamesOf(held: 0), Is.EqualTo(""));
+            int held = (1 << ButtonSet.IndexOf(name: "up")) | (1 << ButtonSet.IndexOf(name: "y")) | (1 << ButtonSet.IndexOf(name: "b"));
+            Assert.That(ButtonSet.NamesOf(held: held), Is.EqualTo("b+y+up"));
+        }
+
         [Test, Description("The bit of up given: up reads held and pressed on this frame; down reads all three false")]
         public void Tick_BitOfUp_ReadsUpPressedAndDownFree() {
             var set = new ButtonSet();

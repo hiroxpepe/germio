@@ -105,6 +105,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-107 [PHASE-XX] [PLAN-07]: Add MotionButtons, which turns a motion into the buttons held
 + [x] TASK-108 [PHASE-XX] [PLAN-07]: Add the length of the ground landed on, and jumps of each kind
 + [x] TASK-109 [PHASE-XX] [PLAN-07]: Add the room over the head on the way of a jump, to GroundProbe
++ [ ] TASK-110 [PHASE-02] [PLAN-06]: Add the trace of a play by the master, one line a frame
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2658,3 +2659,25 @@ Put in on 2026-12-12, by the master's word ("go on"), for `modio`'s spec, §5.7.
 3. ground `0` up to `x = 2`, none to `x = 3`, ground `0` from `3` to `4`, none after, something over the head at `1` from `x = 5` to `x = 6`: `HeadRoom` `-1` (it is past the ground landed on)
 
 **Made on 2026-12-12.** Test 1 failed first (tests 2 and 3 hold with the empty body, as they should), then all 746 of `CoreTests` passed, and the 106 of `ConventionTests` passed. It builds with C# 9.
+
+### TASK-110
+
+Put in on 2026-12-12, by the master's word ("I will clear Level 1 to 3; put out what is done, all of it, in a trace log"). It is the first step of `PLAN-06`: the NPC is made from the play of the master, not from rules on the form of the pieces.
+
+**What is made:**
+
+| No. | Part | Where | What it is |
+| --- | --- | --- | --- |
+| 1 | `ButtonSet.NamesOf(int held)` | `Scripts/Core/ButtonSet.cs` | the names of the held buttons, in the order of `NAMES`, with `+` between them; `""` when none is held |
+| 2 | `PlayTraceLine` | `Scripts/Core/PlayTraceLine.cs` | `HEAD`, the first line of the file, and `Of(...)`, one line of a frame: the frame, the time, the held names, the place (x, y, z), the way faced, the speed (x, y, z), the states of the body (grounded, climbing, pushing, facing, as `1` or `0`), the name of what is under the feet, and the way the camera faces; the parts are kept apart by a tab, and the numbers have 3 places after the point |
+| 3 | `InputMapper.Held()` | `Scripts/InputMapper.cs` | the held value of the 19 buttons as the body reads them now (bit n is the button at place n of `NAMES`) |
+| 4 | `Human.TraceState` | `Scripts/Players/Human.cs` | the four states of the body, for the trace, read only |
+| 5 | `PlayTrace` | `Scripts/PlayTrace.cs` | a part put in the scene (`DontDestroyOnLoad`). In each scene, it finds the `Human`, and makes a file `Logs/germio_trace_<scene>_<date>-<time>.tsv` in the folder of the project. Each frame (`Update`), it puts in one line. It puts one line in the console, starting with `[Germio Trace]`, at the start (with the file), at each change of the held buttons, of grounded, of climbing, and of what is under the feet, and at the end of the scene. It makes no choice, and changes nothing in the play |
+
+**How to check it — write these Red first, in `Tests~/CoreTests/ButtonSetTests.cs` and `Tests~/CoreTests/PlayTraceTests.cs`:**
+
+1. `NamesOf` of `0` is `""`; of the bits of `up`, `y` and `b` is `b+y+up`
+2. `PlayTraceLine.Of` of frame `12`, time `0.2`, the held value of `up`, place `(1, 0.5, -2)`, way `90`, speed `(0, 0, 3.25)`, grounded, not climbing, not pushing, not facing, under `Ground_1`, camera way `45`: the parts, kept apart by a tab, are `12`, `0.200`, `up`, `1.000`, `0.500`, `-2.000`, `90.000`, `0.000`, `0.000`, `3.250`, `1`, `0`, `0`, `0`, `Ground_1`, `45.000`
+3. `HEAD` has as many parts as a line, and starts with `frame`
+
+**Checked on the PC:** the master plays `Level_1`, `Level_2` and `Level_3` to the clear, with `PlayTrace` put in by the MCP tools; each scene gives its file, and the console has the `[Germio Trace]` lines with no error.

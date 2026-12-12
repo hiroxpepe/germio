@@ -138,6 +138,11 @@ namespace Germio.Players {
         /// </summary>
         public bool Facing { get => DoUpdate.Facing; }
 
+        /// <summary>
+        /// The four states of the body, for the trace of a play (TASK-110), read only.
+        /// </summary>
+        public (bool Grounded, bool Climbing, bool Pushing, bool Facing) TraceState { get => (DoUpdate.Grounded, DoUpdate.Climbing, DoUpdate.Pushing, DoUpdate.Facing); }
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // protected Properties [noun, adjective]
 
