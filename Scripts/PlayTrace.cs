@@ -9,6 +9,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Germio.Core;
+using Germio.Players;
 
 namespace Germio {
     ///////////////////////////////////////////////////////////////////////////////////////////////////
