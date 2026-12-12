@@ -256,5 +256,34 @@ namespace Germio.Tests.Core {
             Assert.That(after - before, Is.EqualTo(0), "Look is called at each picture; it must make nothing new.");
             Assert.That(sum, Is.Not.NaN);
         }
+
+        // ---- GroundProbe.DropHeight (germio TASK-106) -------------------------
+
+        [Test]
+        public void GroundProbeLook_LowerGroundAfterTheEdge_GivesTheDrop() {
+            Func<float, float, float?> lower = (x, z) => x <= 2f ? 0f : -2.25f;
+            GroundLook look = GroundProbe.Look(x: 0f, z: 0f, dir_x: 1f, dir_z: 0f, foot_y: 0f, ground_y: lower);
+            Assert.That(look.EdgeDistance, Is.EqualTo(2f).Within(0.051f));
+            Assert.That(look.DropHeight, Is.EqualTo(2.25f).Within(0.001f));
+            Assert.That(look.GapLength, Is.EqualTo(-1f));
+        }
+
+        [Test]
+        public void GroundProbeLook_NoGroundAfterTheEdge_GivesNoDrop() {
+            Func<float, float, float?> none = (x, z) => x <= 2f ? 0f : (float?) null;
+            Assert.That(GroundProbe.Look(x: 0f, z: 0f, dir_x: 1f, dir_z: 0f, foot_y: 0f, ground_y: none).DropHeight, Is.EqualTo(-1f));
+        }
+
+        [Test]
+        public void GroundProbeLook_FlatGround_GivesNoDrop() {
+            Func<float, float, float?> flat = (x, z) => 0f;
+            Assert.That(GroundProbe.Look(x: 0f, z: 0f, dir_x: 1f, dir_z: 0f, foot_y: 0f, ground_y: flat).DropHeight, Is.EqualTo(-1f));
+        }
+
+        [Test]
+        public void GroundLook_MadeWithFiveValues_GivesNoDrop() {
+            var look = new GroundLook(edge_distance: 1f, gap_length: 1f, next_height: 0f, rise_distance: -1f, rise_height: 0f);
+            Assert.That(look.DropHeight, Is.EqualTo(-1f));
+        }
     }
 }

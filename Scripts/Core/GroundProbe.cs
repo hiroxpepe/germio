@@ -16,12 +16,13 @@ namespace Germio.Core {
         // Constructor
 
         /// <summary>Makes the numbers of the ground ahead.</summary>
-        public GroundLook(float edge_distance, float gap_length, float next_height, float rise_distance, float rise_height) {
+        public GroundLook(float edge_distance, float gap_length, float next_height, float rise_distance, float rise_height, float drop_height = -1f) {
             EdgeDistance = edge_distance;
             GapLength = gap_length;
             NextHeight = next_height;
             RiseDistance = rise_distance;
             RiseHeight = rise_height;
+            DropHeight = drop_height;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -41,6 +42,9 @@ namespace Germio.Core {
 
         /// <summary>That ground less the height of the feet, or 0.</summary>
         public float RiseHeight { get; }
+
+        /// <summary>At the edge, the height of the feet less the ground there, or -1 when there is no edge or no ground under it.</summary>
+        public float DropHeight { get; }
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -93,6 +97,7 @@ namespace Germio.Core {
             float next = 0f;
             float rise = -1f;
             float rise_height = 0f;
+            float drop = -1f;
             int steps = (int) Math.Round(REACH / STEP);
             for (int i = 0; i <= steps; i++) {
                 float distance = i * STEP;
@@ -105,6 +110,7 @@ namespace Germio.Core {
                 if (edge < 0f) {
                     if (!under) {
                         edge = distance;
+                        drop = height.HasValue ? foot_y - height.Value : -1f;
                     }
                     continue;
                 }
@@ -114,7 +120,7 @@ namespace Germio.Core {
                     break;
                 }
             }
-            return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height);
+            return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height, drop_height: drop);
         }
     }
 }

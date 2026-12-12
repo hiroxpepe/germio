@@ -101,6 +101,8 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-073 [PHASE-XX] [PLAN-07]: Add a whole put-in-place, covering condition and Until.meets too
 + [ ] TASK-074 [PHASE-XX] [PLAN-07]: Add an actor tag to history, so one NPC's own memory never crosses into another's
 + [ ] TASK-075 [PHASE-XX] [PLAN-07]: Add history to a rule's own top-level condition, still given as `null` today
++ [x] TASK-106 [PHASE-XX] [PLAN-07]: Add how far down the ground is past an edge, to GroundProbe
++ [x] TASK-107 [PHASE-XX] [PLAN-07]: Add MotionButtons, which turns a motion into the buttons held
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2530,3 +2532,63 @@ Put in on 2026-12-12, by the master's word ("go on with both"), while the master
 7. 64 calls of `Add` make **0** bytes (the test's own thread)
 
 **Made on 2026-12-12.** The 7 tests failed first, with the bodies empty, then all 725 of `CoreTests` passed, and the 106 of `ConventionTests` passed. The part builds with C# 9, the language of Unity.
+
+### TASK-106
+
+Put in on 2026-12-12, by the master's word ("go on, TDD"), for `modio`'s spec, §5.7 (Crossing). A body at an edge must know if it can go down off it: `Level_2` of `stemic` goes down `2.25` at one edge. `GroundLook` gives one more number for that.
+
+**What is made, in `Scripts/Core/GroundProbe.cs` (namespace `Germio.Core`):**
+
+| No. | Member | What it is |
+| --- | --- | --- |
+| 1 | `GroundLook.DropHeight` | At the edge (`EdgeDistance`), how far down the ground is: the height of the feet less `ground_y` there. `-1` when there is no edge, or no ground under the edge |
+| 2 | The `GroundLook` maker | takes `drop_height` as one more value, `-1` when it is not given, so the makers of today stay as they are |
+| 3 | `GroundProbe.Look` | fills `DropHeight` at the first place it finds the edge |
+
+**How to check it — write these Red first, in `Tests~/CoreTests/PlayRunTests.cs`:**
+
+1. flat ground up to `x = 2`, ground `2.25` lower after it: `EdgeDistance` `2` (within `0.051`), `DropHeight` `2.25` (within `0.001`), `GapLength` `-1`
+2. flat ground up to `x = 2`, no ground after it: `DropHeight` `-1`
+3. flat ground all the way: `DropHeight` `-1`
+4. a `GroundLook` made with five values: `DropHeight` `-1`
+
+**Made on 2026-12-12.** Test 1 failed first (tests 2 to 4 hold with the empty body, as they should), then all 736 of `CoreTests` passed.
+
+### TASK-107
+
+Put in on 2026-12-12, by the master's word ("go on, TDD"), for `modio`'s spec, §5.7. `modio` names a `motion`, one of the seven doing-states of `germio`, and never moves a body itself (its spec, §8). This part turns the `motion` of each frame into the buttons held, for a `ButtonSet` (`TASK-100`), so `Human` moves as if a person held them.
+
+**What is made, in `Scripts/Core/MotionButtons.cs` (namespace `Germio.Core`), a `sealed class`:**
+
+| No. | Member | What it is |
+| --- | --- | --- |
+| 1 | `JUMP_HOLD` | `60`: the frames `b` is held after a jump starts, for a full jump |
+| 2 | `TURN_NEAR` | `5`: a turn of no more than this many degrees is not made |
+| 3 | `Next(string motion, float turn)` | the held value of one frame, bit `n` for the button at place `n` of `ButtonSet.NAMES`. `turn` is the turn still to make, in degrees; more than `0` is to the right |
+
+**Decision table of `Next`:**
+
+| No. | `motion` | Held | After |
+| --- | --- | --- | --- |
+| 1 | `idle`, `stop`, or a name not known | nothing | the frames of a jump left are set to `0` |
+| 2 | `walk` | `up` | — |
+| 3 | `run` | `up`, `y` | — |
+| 4 | `backward` | `down` | — |
+| 5 | `jump`, no frames of a jump left | `up`, `y`, `b` | the frames of a jump left are set to `JUMP_HOLD - 1` |
+| 6 | `jump`, frames of a jump left | `up`, `y`, `b` | one frame less |
+| 7 | `walk`, `run` or `backward`, frames of a jump left | as rows 2 to 4, and `b` | one frame less |
+| 8 | `abort_jump` | `up`, `y` | the frames of a jump left are set to `0` |
+
+Then, for every row: `right` is held as well when `turn` is more than `TURN_NEAR`, and `left` when `turn` is less than `-TURN_NEAR`.
+
+**How to check it — write these Red first, in `Tests~/CoreTests/MotionButtonsTests.cs` (namespace `Germio.Tests.Core`):**
+
+1. `run` with a turn of `0`: `up` and `y`, and nothing more
+2. `walk`: `up`; `backward`: `down`; `idle`: `0`; `fly`: `0`
+3. `run` with a turn of `20`: `up`, `y`, `right`; with `-20`: `up`, `y`, `left`; with `4`: `up`, `y`
+4. `jump`, then `run` for 59 frames: `b` in all 60 held values; the next `run`: no `b`
+5. `jump`, then `stop`: the second has no `b`, and is `0`
+6. `jump`, then `abort_jump`: the second is `up` and `y`
+7. 64 calls of `Next` make **0** bytes (the test's own thread)
+
+**Made on 2026-12-12.** The 7 tests failed first, with the body empty, then all 736 of `CoreTests` passed, and the 106 of `ConventionTests` passed (the bit of `b` is named `JUMP_BUTTON`, as a name of one letter is turned down). The part builds with C# 9.
