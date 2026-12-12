@@ -316,5 +316,24 @@ namespace Germio.Tests.Core {
         public void GroundProbeLook_FlatGround_GivesNoLength() {
             Assert.That(nextLengthOf(ground: (x, z) => 0f), Is.EqualTo(-1f));
         }
+
+        // ---- GroundProbe.HeadRoom (germio TASK-109) ---------------------------
+
+        [Test]
+        public void GroundProbeLook_SomethingOverTheHead_GivesTheRoom() {
+            GroundLook look = GroundProbe.Look(x: 0f, z: 0f, dir_x: 1f, dir_z: 0f, foot_y: 0f, ground_y: (x, z) => 0f, over_y: (x, z) => x >= 1f && x <= 3f ? 2.25f : (float?) null);
+            Assert.That(look.HeadRoom, Is.EqualTo(2.25f).Within(0.001f));
+        }
+
+        [Test]
+        public void GroundProbeLook_NoOverY_GivesNoRoom() {
+            Assert.That(GroundProbe.Look(x: 0f, z: 0f, dir_x: 1f, dir_z: 0f, foot_y: 0f, ground_y: (x, z) => 0f).HeadRoom, Is.EqualTo(-1f));
+        }
+
+        [Test]
+        public void GroundProbeLook_SomethingOverPastTheGroundLandedOn_GivesNoRoom() {
+            GroundLook look = GroundProbe.Look(x: 0f, z: 0f, dir_x: 1f, dir_z: 0f, foot_y: 0f, ground_y: (x, z) => x <= 2f ? 0f : x < 3f ? (float?) null : x <= 4f ? 0f : (float?) null, over_y: (x, z) => x >= 5f && x <= 6f ? 1f : (float?) null);
+            Assert.That(look.HeadRoom, Is.EqualTo(-1f));
+        }
     }
 }

@@ -16,7 +16,7 @@ namespace Germio.Core {
         // Constructor
 
         /// <summary>Makes the numbers of the ground ahead.</summary>
-        public GroundLook(float edge_distance, float gap_length, float next_height, float rise_distance, float rise_height, float drop_height = -1f, float next_length = -1f) {
+        public GroundLook(float edge_distance, float gap_length, float next_height, float rise_distance, float rise_height, float drop_height = -1f, float next_length = -1f, float head_room = -1f) {
             EdgeDistance = edge_distance;
             GapLength = gap_length;
             NextHeight = next_height;
@@ -24,6 +24,7 @@ namespace Germio.Core {
             RiseHeight = rise_height;
             DropHeight = drop_height;
             NextLength = next_length;
+            HeadRoom = head_room;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -49,6 +50,9 @@ namespace Germio.Core {
 
         /// <summary>How long the ground landed on goes on, from where it starts, or -1 (see TASK-108).</summary>
         public float NextLength { get; }
+
+        /// <summary>The least room over the feet on the way of a jump, or -1 when nothing is over the head (see TASK-109).</summary>
+        public float HeadRoom { get; }
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -89,7 +93,7 @@ namespace Germio.Core {
         /// <param name="foot_y">How high the feet are.</param>
         /// <param name="ground_y">How high the ground is at a place, or null for no ground.</param>
         /// <returns>The numbers of the ground ahead.</returns>
-        public static GroundLook Look(float x, float z, float dir_x, float dir_z, float foot_y, Func<float, float, float?> ground_y) {
+        public static GroundLook Look(float x, float z, float dir_x, float dir_z, float foot_y, Func<float, float, float?> ground_y, Func<float, float, float?>? over_y = null) {
             float length = (float) Math.Sqrt((dir_x * dir_x) + (dir_z * dir_z));
             if (length <= 0f) {
                 return new GroundLook(edge_distance: -1f, gap_length: -1f, next_height: 0f, rise_distance: -1f, rise_height: 0f);
@@ -136,7 +140,7 @@ namespace Germio.Core {
                 start = edge;
                 level = foot_y - drop;
             } else {
-                return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height, drop_height: drop);
+                return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height, drop_height: drop, head_room: roomOver(x: x, z: z, way_x: way_x, way_z: way_z, foot_y: foot_y, end: REACH, over_y: over_y));
             }
             float land_length = REACH - start;
             for (int i = (int) Math.Round(start / STEP); i <= steps; i++) {
@@ -147,7 +151,27 @@ namespace Germio.Core {
                     break;
                 }
             }
-            return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height, drop_height: drop, next_length: land_length);
+            return new GroundLook(edge_distance: edge, gap_length: gap, next_height: next, rise_distance: rise, rise_height: rise_height, drop_height: drop, next_length: land_length, head_room: roomOver(x: x, z: z, way_x: way_x, way_z: way_z, foot_y: foot_y, end: start + land_length, over_y: over_y));
+        }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // private static Methods [verb]
+
+        /// <summary>The least room over the feet from the feet to end, or -1 when nothing is over the head.</summary>
+        static float roomOver(float x, float z, float way_x, float way_z, float foot_y, float end, Func<float, float, float?>? over_y) {
+            if (over_y is null) {
+                return -1f;
+            }
+            float room = -1f;
+            int steps = (int) Math.Round(end / STEP);
+            for (int i = 0; i <= steps; i++) {
+                float distance = i * STEP;
+                float? over = over_y(x + (way_x * distance), z + (way_z * distance));
+                if (over.HasValue && (room < 0f || over.Value - foot_y < room)) {
+                    room = over.Value - foot_y;
+                }
+            }
+            return room;
         }
     }
 }

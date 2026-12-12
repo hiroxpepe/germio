@@ -104,6 +104,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-106 [PHASE-XX] [PLAN-07]: Add how far down the ground is past an edge, to GroundProbe
 + [x] TASK-107 [PHASE-XX] [PLAN-07]: Add MotionButtons, which turns a motion into the buttons held
 + [x] TASK-108 [PHASE-XX] [PLAN-07]: Add the length of the ground landed on, and jumps of each kind
++ [x] TASK-109 [PHASE-XX] [PLAN-07]: Add the room over the head on the way of a jump, to GroundProbe
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2638,3 +2639,22 @@ In `Tests~/CoreTests/MotionButtonsTests.cs`:
 3. `run`, `jump`, then `abort_jump`: `up` and `y` (the test of `TASK-107` for `abort_jump` is put right to this, as a jump with nothing before it is a still jump)
 
 **Made on 2026-12-12.** The 6 new tests failed first (the 4 of a length, and 6 and 7), then all 743 of `CoreTests` passed.
+
+### TASK-109
+
+Put in on 2026-12-12, by the master's word ("go on"), for `modio`'s spec, §5.7. On the desk, in `Level_3` of `stemic`, the NPC jumped from a box at a height of 3.75 under ground that lies over it (its base at 6, 2.25 over the feet); its head met that ground, and it fell (`modio` TASK-044). A jump must know the room over the head.
+
+**What is made, in `Scripts/Core/GroundProbe.cs`:**
+
+| No. | Member | What it is |
+| --- | --- | --- |
+| 1 | `GroundProbe.Look(..., Func<float, float, float?> ground_y, Func<float, float, float?>? over_y = null)` | `over_y` gives the base of the lowest thing over a place that is not ground the body may land on, or `null`. With no `over_y`, nothing is over the head |
+| 2 | `GroundLook.HeadRoom` | the least of `over_y` less the feet, at each step from the feet to the end of the ground landed on (`NextLength` past where it starts), or to `REACH` when there is no ground landed on; `-1` when nothing is over the head there. The maker takes `head_room` after `next_length`, `-1` when not given |
+
+**How to check it — write these Red first, in `Tests~/CoreTests/PlayRunTests.cs`** (the body at `x = 0` facing `+x`, the feet at `0`):
+
+1. flat ground, something over the head at `2.25` from `x = 1` to `x = 3`: `HeadRoom` `2.25` (within `0.001`)
+2. flat ground, no `over_y`: `HeadRoom` `-1`
+3. ground `0` up to `x = 2`, none to `x = 3`, ground `0` from `3` to `4`, none after, something over the head at `1` from `x = 5` to `x = 6`: `HeadRoom` `-1` (it is past the ground landed on)
+
+**Made on 2026-12-12.** Test 1 failed first (tests 2 and 3 hold with the empty body, as they should), then all 746 of `CoreTests` passed, and the 106 of `ConventionTests` passed. It builds with C# 9.
