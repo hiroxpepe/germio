@@ -34,6 +34,11 @@ namespace Germio {
         bool _use_virtual_controller;
 
         /// <summary>
+        /// True after the one warning for a pad name with no usable pad was written (TASK-112).
+        /// </summary>
+        bool _pad_missing_noted;
+
+        /// <summary>
         /// The buttons worked out in code, when they are given (TASK-100).
         /// While a set is given, the 19 fields read it and not the devices.
         /// </summary>
@@ -251,11 +256,19 @@ namespace Germio {
             }
             // Checks if a physical gamepad is connected, and picks what is read (TASK-112).
             string[] controller_names = Input.GetJoystickNames();
+            Gamepad? pad = Gamepad.current;
+            bool pad_named = controller_names.Length > 0 && controller_names[0] != "";
+            bool pad_present = pad is not null && pad.dpad is not null && pad.rightStick is not null;
             PadSource source = PadPick.Of(
-                pad_named: controller_names.Length > 0 && controller_names[0] != "",
-                pad_present: Gamepad.current != null,
+                pad_named: pad_named,
+                pad_present: pad_present,
                 on_windows: Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor
             );
+            // A name is given but no usable pad: the facts are written one time only.
+            if (pad_named && !pad_present && !_pad_missing_noted) {
+                _pad_missing_noted = true;
+                Debug.LogWarning($"InputMapper: a pad name is given but the pad is not usable (the device is null: {pad is null}, dpad is null: {pad?.dpad is null}, rightStick is null: {pad?.rightStick is null})");
+            }
             // Uses PC keyboard if no gamepad is connected.
             if (source == PadSource.Keys) {
                 VirtualControllerObject.SetActive(value: false);
@@ -288,44 +301,48 @@ namespace Germio {
             if (source == PadSource.VirtualOnly) {
                 return;
             }
+            // It cannot come here with no pad; this is for the compiler.
+            if (pad is null) {
+                return;
+            }
             // Identifies the OS and sets button mappings accordingly.
-            _controls[4].Point(control: Gamepad.current.dpad.up); // up
-            _controls[5].Point(control: Gamepad.current.dpad.down); // down
-            _controls[6].Point(control: Gamepad.current.dpad.left); // left
-            _controls[7].Point(control: Gamepad.current.dpad.right); // right
-            _controls[17].Point(control: Gamepad.current.startButton); // start
-            _controls[18].Point(control: Gamepad.current.selectButton); // select
+            _controls[4].Point(control: pad.dpad.up); // up
+            _controls[5].Point(control: pad.dpad.down); // down
+            _controls[6].Point(control: pad.dpad.left); // left
+            _controls[7].Point(control: pad.dpad.right); // right
+            _controls[17].Point(control: pad.startButton); // start
+            _controls[18].Point(control: pad.selectButton); // select
             if (Application.platform == RuntimePlatform.Android) {
                 // For Android OS.
-                _controls[0].Point(control: Gamepad.current.aButton); // a
-                _controls[1].Point(control: Gamepad.current.bButton); // b
-                _controls[2].Point(control: Gamepad.current.xButton); // x
-                _controls[3].Point(control: Gamepad.current.yButton); // y
+                _controls[0].Point(control: pad.aButton); // a
+                _controls[1].Point(control: pad.bButton); // b
+                _controls[2].Point(control: pad.xButton); // x
+                _controls[3].Point(control: pad.yButton); // y
             } else if (Application.platform == RuntimePlatform.WindowsPlayer) {
                 // For Windows OS.
-                _controls[0].Point(control: Gamepad.current.bButton); // a
-                _controls[1].Point(control: Gamepad.current.aButton); // b
-                _controls[2].Point(control: Gamepad.current.yButton); // x
-                _controls[3].Point(control: Gamepad.current.xButton); // y
+                _controls[0].Point(control: pad.bButton); // a
+                _controls[1].Point(control: pad.aButton); // b
+                _controls[2].Point(control: pad.yButton); // x
+                _controls[3].Point(control: pad.xButton); // y
             } else {
                 // For other platforms (e.g., during Unity development).
                 // FIXME: Can't get correct mapping during Unity development.
-                _controls[0].Point(control: Gamepad.current.bButton); // a
-                _controls[1].Point(control: Gamepad.current.aButton); // b
-                _controls[2].Point(control: Gamepad.current.yButton); // x
-                _controls[3].Point(control: Gamepad.current.xButton); // y
+                _controls[0].Point(control: pad.bButton); // a
+                _controls[1].Point(control: pad.aButton); // b
+                _controls[2].Point(control: pad.yButton); // x
+                _controls[3].Point(control: pad.xButton); // y
             }
             // Sets shoulder and trigger buttons for gamepad.
-            _controls[8].Point(control: Gamepad.current.leftShoulder); // left1
-            _controls[9].Point(control: Gamepad.current.rightShoulder); // right1
-            _controls[10].Point(control: Gamepad.current.leftTrigger); // left2
-            _controls[11].Point(control: Gamepad.current.rightTrigger); // right2
+            _controls[8].Point(control: pad.leftShoulder); // left1
+            _controls[9].Point(control: pad.rightShoulder); // right1
+            _controls[10].Point(control: pad.leftTrigger); // left2
+            _controls[11].Point(control: pad.rightTrigger); // right2
             // Sets right stick direction buttons.
-            _controls[12].Point(control: Gamepad.current.rightStick.up); // right_stick_up
-            _controls[13].Point(control: Gamepad.current.rightStick.down); // right_stick_down
-            _controls[14].Point(control: Gamepad.current.rightStick.left); // right_stick_left
-            _controls[15].Point(control: Gamepad.current.rightStick.right); // right_stick_right
-            _controls[16].Point(control: Gamepad.current.rightStickButton); // right_stick
+            _controls[12].Point(control: pad.rightStick.up); // right_stick_up
+            _controls[13].Point(control: pad.rightStick.down); // right_stick_down
+            _controls[14].Point(control: pad.rightStick.left); // right_stick_left
+            _controls[15].Point(control: pad.rightStick.right); // right_stick_right
+            _controls[16].Point(control: pad.rightStickButton); // right_stick
         }
     }
 }

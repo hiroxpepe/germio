@@ -71,20 +71,41 @@ namespace Germio.Tests.Core {
             Assert.That(mapGamepadBody().Contains("PadPick.Of("), Is.True, "mapGamepad() does not call PadPick.Of(");
         }
 
-        [Test, Description("mapGamepad() asks PadPick.Of before the first read of Gamepad.current (TASK-112)")]
+        [Test, Description("mapGamepad() asks PadPick.Of before the first read of the pad (TASK-112)")]
         public void MapGamepad_AsksPadPickBeforeTheFirstReadOfThePad() {
             string body = mapGamepadBody();
             int pick = body.IndexOf("PadPick.Of(");
-            int read = body.IndexOf("Gamepad.current.");
+            int read = body.IndexOf("pad.dpad.up");
             Assert.That(pick, Is.GreaterThanOrEqualTo(0), "PadPick.Of( is not found");
-            Assert.That(read, Is.GreaterThanOrEqualTo(0), "Gamepad.current. is not found");
-            Assert.That(pick, Is.LessThan(read), "Gamepad.current. is read before PadPick.Of(");
+            Assert.That(read, Is.GreaterThanOrEqualTo(0), "pad.dpad.up is not found");
+            Assert.That(pick, Is.LessThan(read), "the pad is read before PadPick.Of(");
         }
 
         [Test, Description("mapGamepad() stops before the first read of the pad when the source is VirtualOnly (TASK-112)")]
         public void MapGamepad_StopsBeforeThePadReads_WhenVirtualOnly() {
-            Assert.That(Regex.IsMatch(mapGamepadBody(), @"PadSource\.VirtualOnly[\s\S]*?return;[\s\S]*?Gamepad\.current\."), Is.True,
+            Assert.That(Regex.IsMatch(mapGamepadBody(), @"PadSource\.VirtualOnly[\s\S]*?return;[\s\S]*?pad\.dpad\.up"), Is.True,
                 "mapGamepad() does not stop on VirtualOnly before the first read of the pad");
+        }
+
+        [Test, Description("mapGamepad() reads Gamepad.current one time only, and no member of it (TASK-112)")]
+        public void MapGamepad_ReadsTheDeviceOneTime() {
+            string body = mapGamepadBody();
+            Assert.That(Regex.Matches(body, @"Gamepad\.current").Count, Is.EqualTo(1), "Gamepad.current is not read one time only");
+            Assert.That(body.Contains("Gamepad.current."), Is.False, "a member of Gamepad.current is read");
+        }
+
+        [Test, Description("mapGamepad() checks every object the pad lines go through (TASK-112)")]
+        public void MapGamepad_ChecksEveryObjectTheLinesGoThrough() {
+            string body = mapGamepadBody();
+            Assert.That(body.Contains("pad.dpad is not null"), Is.True, "pad.dpad is not checked");
+            Assert.That(body.Contains("pad.rightStick is not null"), Is.True, "pad.rightStick is not checked");
+        }
+
+        [Test, Description("mapGamepad() writes the facts one time in the log (TASK-112)")]
+        public void MapGamepad_WritesTheFactsOneTime() {
+            string body = mapGamepadBody();
+            Assert.That(body.Contains("Debug.LogWarning("), Is.True, "no Debug.LogWarning(");
+            Assert.That(body.Contains("_pad_missing_noted"), Is.True, "no _pad_missing_noted");
         }
     }
 }

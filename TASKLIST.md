@@ -107,7 +107,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-109 [PHASE-XX] [PLAN-07]: Add the room over the head on the way of a jump, to GroundProbe
 + [ ] TASK-110 [PHASE-02] [PLAN-06]: Add the trace of a play by the master, one line a frame
 + [ ] TASK-111 [PHASE-02] [PLAN-06]: Add the play back of a trace of the master, by the time of the level
-+ [x] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
++ [ ] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2763,4 +2763,26 @@ For the files: `Scripts/Core/PadPick.cs` is put in `Tests~/CoreTests/CoreTests.c
 
 **Checked on the PC (after the build):** with opinio at `4a28e89` or later, the title scene is opened and the play is started; the answer of the group ask ends with the tail of the log of the editor, and `webio read-answer` says `CAUGHT none` (no `InputMapper.cs:287`). The key `V` then takes the game to Level 1.
 
-Done on 2026-12-13. `PadPick` and `PadSource` are in `Scripts/Core/PadPick.cs`, and `mapGamepad()` asks `PadPick.Of(` once, before any read of `Gamepad.current.`. The names in the words of this paper were put into the words that the naming rule allows: `PadSource.Keys` (not `Keyboard`) and `pad_named` (not `joystick_named`). The tests of the core pass (765 in all, 11 of them new), and the convention tests pass (106). `InputMapper.cs` was checked for the form of its lines only (no errors); it is not built on this machine. Still to do on the PC: the check in "Checked on the PC" above, which is the answer to the error of 2026-12-13.
+First step, done on 2026-12-13. `PadPick` and `PadSource` are in `Scripts/Core/PadPick.cs`, and `mapGamepad()` asks `PadPick.Of(` once, before any read of `Gamepad.current.`. The names in the words of this paper were put into the words that the naming rule allows: `PadSource.Keys` (not `Keyboard`) and `pad_named` (not `joystick_named`). The tests of the core pass (765 in all, 11 of them new), and the convention tests pass (106). `InputMapper.cs` was checked for the form of its lines only (no errors); it is not built on this machine. The check on the PC was done (see the second step).
+
+**Second step (2026-12-13, same day): the first step was not enough on the PC.** With `germio` at `c414d1a`, the play of the title scene gave the same `NullReferenceException` at 07:35:43, now at `InputMapper.cs:292` (the same line of code, moved by the change). `PadPick` gave neither `Keys` nor `VirtualOnly` there (on Windows, `Keys` is given for any missing pad, and it never reads the pad), so `Gamepad.current` was **not** `null` when the line ran. The first account of the cause (`Gamepad.current` is `null`) was therefore wrong or not the whole cause. The line goes through `Gamepad.current`, `.dpad` and `.up`, and `_controls[4]` is made at once in `makeControls()` and cannot be `null`, so what is `null` is `dpad` (or a member of it). The PC gave no more than this, so the check below does not guess which one: it guards each object that the lines go through, and it writes the facts once in the log.
+
+**What changes in `mapGamepad()` (second step):**
+
+| No. | What | Rule |
+| --- | --- | --- |
+| 1 | One read of the device | `Gamepad? pad = Gamepad.current;` is the only read of `Gamepad.current` in `mapGamepad()`. The reads of the pad below use `pad`, never `Gamepad.current.` |
+| 2 | What a pad that works is | `pad_present` given to `PadPick.Of` is `pad is not null && pad.dpad is not null && pad.rightStick is not null` (the two controls that the lines go through; `PadPick` is not changed) |
+| 3 | For the build | After the stop for `VirtualOnly`, `if (pad is null) { return; }` (it cannot come; it lets the build know that `pad` is not `null` below, and takes away the warning `CS8602` of that line) |
+| 4 | The facts, once | When `pad_named` is true and `pad_present` is false, one `Debug.LogWarning` is written the first time only (a field `_pad_missing_noted` of type `bool`): the text names which of `Gamepad.current`, `dpad` and `rightStick` is `null`. It makes a text one time and none in the other frames |
+
+**Tests of the second step (Red first, at the end of `Tests~/CoreTests/InputMapperSourceTests.cs`; the tests 10 and 11 above are changed to read `pad.dpad.up` in place of `Gamepad.current.`):**
+
+1. (changed 10) in the body of `mapGamepad()`, the first `PadPick.Of(` is before the first `pad.dpad.up`
+2. (changed 11) the body matches `PadSource\.VirtualOnly[\s\S]*?return;[\s\S]*?pad\.dpad\.up`
+3. the text `Gamepad.current` is in the body of `mapGamepad()` one time only
+4. the body holds no `Gamepad.current.` (a read of a member of the device)
+5. the body holds `pad.dpad is not null` and `pad.rightStick is not null`
+6. the body holds `Debug.LogWarning(` and `_pad_missing_noted`
+
+**Checked on the PC (second step):** the same check as above. The answer ends with `CAUGHT none`, and the log of the editor holds the one warning of row 4 if the pad is not working, or none if it is.
