@@ -61,6 +61,7 @@
     <Compile Include="..\..\Scripts\Core\IButtonState.cs" />
     <Compile Include="..\..\Scripts\Core\ComputedButtonState.cs" />
     <Compile Include="..\..\Scripts\Core\ButtonSet.cs" />
+    <Compile Include="..\..\Scripts\Core\PadPick.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRecord.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRecordReader.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRecordPlayer.cs" />
@@ -98,6 +99,7 @@
     <Compile Include="BusClearTests.cs" />
     <Compile Include="BusTests.cs" />
     <Compile Include="ButtonSetTests.cs" />
+    <Compile Include="PadPickTests.cs" />
     <Compile Include="CallerCompatTests.cs" />
     <Compile Include="ComputedButtonStateTests.cs" />
     <Compile Include="CookbookDebugTests.cs" />

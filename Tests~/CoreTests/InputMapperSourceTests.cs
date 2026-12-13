@@ -65,5 +65,26 @@ namespace Germio.Tests.Core {
             Assert.That(_text.Contains("public void UseButtonSet(ButtonSet? set)"), Is.True,
                 "UseButtonSet(ButtonSet? set) is not found");
         }
+
+        [Test, Description("mapGamepad() asks PadPick.Of for the source (TASK-112)")]
+        public void MapGamepad_AsksPadPick() {
+            Assert.That(mapGamepadBody().Contains("PadPick.Of("), Is.True, "mapGamepad() does not call PadPick.Of(");
+        }
+
+        [Test, Description("mapGamepad() asks PadPick.Of before the first read of Gamepad.current (TASK-112)")]
+        public void MapGamepad_AsksPadPickBeforeTheFirstReadOfThePad() {
+            string body = mapGamepadBody();
+            int pick = body.IndexOf("PadPick.Of(");
+            int read = body.IndexOf("Gamepad.current.");
+            Assert.That(pick, Is.GreaterThanOrEqualTo(0), "PadPick.Of( is not found");
+            Assert.That(read, Is.GreaterThanOrEqualTo(0), "Gamepad.current. is not found");
+            Assert.That(pick, Is.LessThan(read), "Gamepad.current. is read before PadPick.Of(");
+        }
+
+        [Test, Description("mapGamepad() stops before the first read of the pad when the source is VirtualOnly (TASK-112)")]
+        public void MapGamepad_StopsBeforeThePadReads_WhenVirtualOnly() {
+            Assert.That(Regex.IsMatch(mapGamepadBody(), @"PadSource\.VirtualOnly[\s\S]*?return;[\s\S]*?Gamepad\.current\."), Is.True,
+                "mapGamepad() does not stop on VirtualOnly before the first read of the pad");
+        }
     }
 }

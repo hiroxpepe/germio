@@ -249,39 +249,44 @@ namespace Germio {
             if (_button_set is not null) {
                 return;
             }
-            // Checks if a physical gamepad is connected.
+            // Checks if a physical gamepad is connected, and picks what is read (TASK-112).
             string[] controller_names = Input.GetJoystickNames();
-            if (controller_names.Length == 0 || controller_names[0] == "") {
-                // Uses PC keyboard if no gamepad is connected.
-                if (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor) {
-                    VirtualControllerObject.SetActive(value: false);
-                    _use_virtual_controller = false;
-                    _controls[4].Point(control: Keyboard.current.upArrowKey); // up
-                    _controls[5].Point(control: Keyboard.current.downArrowKey); // down
-                    _controls[6].Point(control: Keyboard.current.leftArrowKey); // left
-                    _controls[7].Point(control: Keyboard.current.rightArrowKey); // right
-                    _controls[3].Point(control: Keyboard.current.aKey); // y
-                    _controls[1].Point(control: Keyboard.current.zKey); // b
-                    _controls[2].Point(control: Keyboard.current.sKey); // x
-                    _controls[0].Point(control: Keyboard.current.xKey); // a
-                    _controls[18].Point(control: Keyboard.current.cKey); // select
-                    _controls[17].Point(control: Keyboard.current.vKey); // start
-                    _controls[8].Point(control: Keyboard.current.qKey); // left1 
-                    _controls[10].Point(control: Keyboard.current.wKey); // left2
-                    _controls[9].Point(control: Keyboard.current.eKey); // right1  
-                    _controls[11].Point(control: Keyboard.current.rKey); // right2
-                    _controls[12].Point(control: Keyboard.current.pageUpKey); // right_stick_up
-                    _controls[13].Point(control: Keyboard.current.pageDownKey); // right_stick_down
-                    _controls[14].Point(control: Keyboard.current.homeKey); // right_stick_left
-                    _controls[15].Point(control: Keyboard.current.endKey); // right_stick_right
-                    _controls[16].Point(control: Keyboard.current.insertKey); // right_stick
-                    return;
-                }
-                VirtualControllerObject.SetActive(value: true);
-                _use_virtual_controller = true;
-            } else {
+            PadSource source = PadPick.Of(
+                pad_named: controller_names.Length > 0 && controller_names[0] != "",
+                pad_present: Gamepad.current != null,
+                on_windows: Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor
+            );
+            // Uses PC keyboard if no gamepad is connected.
+            if (source == PadSource.Keys) {
                 VirtualControllerObject.SetActive(value: false);
                 _use_virtual_controller = false;
+                _controls[4].Point(control: Keyboard.current.upArrowKey); // up
+                _controls[5].Point(control: Keyboard.current.downArrowKey); // down
+                _controls[6].Point(control: Keyboard.current.leftArrowKey); // left
+                _controls[7].Point(control: Keyboard.current.rightArrowKey); // right
+                _controls[3].Point(control: Keyboard.current.aKey); // y
+                _controls[1].Point(control: Keyboard.current.zKey); // b
+                _controls[2].Point(control: Keyboard.current.sKey); // x
+                _controls[0].Point(control: Keyboard.current.xKey); // a
+                _controls[18].Point(control: Keyboard.current.cKey); // select
+                _controls[17].Point(control: Keyboard.current.vKey); // start
+                _controls[8].Point(control: Keyboard.current.qKey); // left1 
+                _controls[10].Point(control: Keyboard.current.wKey); // left2
+                _controls[9].Point(control: Keyboard.current.eKey); // right1  
+                _controls[11].Point(control: Keyboard.current.rKey); // right2
+                _controls[12].Point(control: Keyboard.current.pageUpKey); // right_stick_up
+                _controls[13].Point(control: Keyboard.current.pageDownKey); // right_stick_down
+                _controls[14].Point(control: Keyboard.current.homeKey); // right_stick_left
+                _controls[15].Point(control: Keyboard.current.endKey); // right_stick_right
+                _controls[16].Point(control: Keyboard.current.insertKey); // right_stick
+                return;
+            }
+            bool use_virtual = source == PadSource.VirtualOnly || source == PadSource.VirtualAndPad;
+            VirtualControllerObject.SetActive(value: use_virtual);
+            _use_virtual_controller = use_virtual;
+            // No gamepad device is there: nothing more is read (it fell here before).
+            if (source == PadSource.VirtualOnly) {
+                return;
             }
             // Identifies the OS and sets button mappings accordingly.
             _controls[4].Point(control: Gamepad.current.dpad.up); // up

@@ -107,6 +107,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-109 [PHASE-XX] [PLAN-07]: Add the room over the head on the way of a jump, to GroundProbe
 + [ ] TASK-110 [PHASE-02] [PLAN-06]: Add the trace of a play by the master, one line a frame
 + [ ] TASK-111 [PHASE-02] [PLAN-06]: Add the play back of a trace of the master, by the time of the level
++ [x] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2271,7 +2272,7 @@ Whoever gives the set calls its `Tick` once a frame, before anything reads it. `
 | No. | Case | What happens |
 | --- | --- | --- |
 | 1 | A field is read before `Start` | It is `null`, the same as before |
-| 2 | No device control is there (`Gamepad.current` is `null`) | The same error at the same line as before; `ControlButtonState` adds no guard |
+| 2 | No device control is there (`Gamepad.current` is `null`) | The same error at the same line as before; `ControlButtonState` adds no guard (put right in `mapGamepad()` by `TASK-112`) |
 | 3 | `UseButtonSet(null)` before any set was given | The fields point at the devices, the same as after `Start` |
 | 4 | `Tick` given a bit over `18` | That bit is not read; the 19 buttons read their own bits |
 | 5 | Three parts of one scene (`Scene`, `CameraSystem`, `Human`) are given the same set | All three read the same 19 buttons |
@@ -2709,3 +2710,57 @@ The `a` button takes the game on to the next screen (`Scene.cs`: the start or th
 5. `new ButtonBeat(every: 0.5)`: `Step(0)` is true; `Step(0.1)` and `Step(0.49)` are false; `Step(0.5)` is true; `Step(0.6)` is false; `Step(1.0)` is true
 
 **Checked on the PC:** the three traces of the master are put in as `germio_master_Level_1.tsv`, `germio_master_Level_2.tsv` and `germio_master_Level_3.tsv`; the title scene is opened, an object named `PlayTraceDriver` with `PlayTraceDriver` (and `PlayTrace`) is put in by the MCP tools, and the play is started; the game goes from the title through Level 1, 2 and 3 to the ending with no hand on the keys.
+
+### TASK-112
+
+Put in on 2026-12-13, by the master's word ("put right the error of the run"; "final answer, zero GC, test first"). On the PC, the play of the title scene gave `NullReferenceException` at `Scripts/InputMapper.cs` line 287 (`_controls[4].Point(control: Gamepad.current.dpad.up)`). The tool `webio read-answer` (opinio `TASK-070`) found it by itself in the log of the editor, at 07:25:03 on 2026-12-13. `mapGamepad()` runs in every frame (`UpdateAsObservable` in `Start`), so the first error ends that stream, and the buttons are not read again in that play.
+
+Cause: `mapGamepad()` takes the way of the pad whenever the first name of `Input.GetJoystickNames()` is not empty, and then reads `Gamepad.current` with no check. The old input list can hold a name while the new input system has no `Gamepad` device, so `Gamepad.current` is `null`. The same fall comes on a phone with no name of a pad: the way of the virtual controller goes on to the same reads. `TASK-100` (edge case 2) knew it and left it, because that task was for something else.
+
+**The rule (pure, in `Germio.Core`, no Unity needed):** `PadPick.Of(bool pad_named, bool pad_present, bool on_windows)` gives a `PadSource`. `on_windows` is true when `Application.platform` is `WindowsPlayer` or `WindowsEditor`. The values of `PadSource` are, in this order: `Keys`, `VirtualOnly`, `VirtualAndPad`, `PadOnly`. Both go in the one new file `Scripts/Core/PadPick.cs` (namespace `Germio.Core`).
+
+**Decision table:**
+
+| No. | `pad_named` | `pad_present` | `on_windows` | `PadSource` | What `mapGamepad()` does |
+| --- | --- | --- | --- | --- | --- |
+| 1 | false | false | false | `VirtualOnly` | The virtual controller is on, no pad is read, and it stops. Put right: it fell before |
+| 2 | false | false | true | `Keys` | The virtual controller is off, the keys are read, and it stops. The same as before |
+| 3 | false | true | false | `VirtualAndPad` | The virtual controller is on, and the pad is read. The same as before |
+| 4 | false | true | true | `Keys` | The same as row 2. The same as before |
+| 5 | true | false | false | `VirtualOnly` | The same as row 1. Put right: it fell before |
+| 6 | true | false | true | `Keys` | The same as row 2. Put right: it fell before (this is the error of the PC) |
+| 7 | true | true | false | `PadOnly` | The virtual controller is off, and the pad is read. The same as before |
+| 8 | true | true | true | `PadOnly` | The same as row 7. The same as before |
+
+**What changes in `Scripts/InputMapper.cs`, in `mapGamepad()` only:** after the check of the button set and the call of `Input.GetJoystickNames()`, `PadPick.Of(pad_named: controller_names.Length > 0 && controller_names[0] != "", pad_present: Gamepad.current != null, on_windows: ...)` is called once. `Keys` runs the block of the keys that is there now, and stops. `VirtualOnly` and `VirtualAndPad` put the virtual controller on (`VirtualControllerObject.SetActive(value: true)`, `_use_virtual_controller = true`), and `PadOnly` puts it off. `VirtualOnly` stops (`return;`) before the first read of `Gamepad.current.`. The reads of the pad stay as they are. Zero GC: `PadPick.Of` takes three `bool` values and gives an enum, so it makes nothing.
+
+**Not in this task:** the array that `Input.GetJoystickNames()` makes in every frame (it goes against the zero GC rule, so it is a task of its own); the mapping on Android (the `FIXME` in the code); `Keyboard.current` being `null`.
+
+**Edge cases:**
+
+| No. | Case | What happens |
+| --- | --- | --- |
+| 1 | A set is given (`TASK-100`) | `mapGamepad()` still stops at the first line, before `PadPick.Of` |
+| 2 | The first name is `""` | `pad_named` is false, the same as no name |
+| 3 | The pad comes in while the game runs | The next frame gives a new `PadSource`; the buttons point at the pad then |
+| 4 | The pad goes out while the game runs | The next frame gives `Keys` on Windows (the keys), or `VirtualOnly` (no read of the pad) |
+
+**How to check it — write these Red first, in `Tests~/CoreTests/PadPickTests.cs` (new, namespace `Germio.Tests.Core`) and in `Tests~/CoreTests/InputMapperSourceTests.cs` (the new tests go at the end), no Unity needed at all:**
+
+1. `PadPick.Of(pad_named: false, pad_present: false, on_windows: false)` is `PadSource.VirtualOnly`
+2. `PadPick.Of(false, false, true)` is `PadSource.Keys`
+3. `PadPick.Of(false, true, false)` is `PadSource.VirtualAndPad`
+4. `PadPick.Of(false, true, true)` is `PadSource.Keys`
+5. `PadPick.Of(true, false, false)` is `PadSource.VirtualOnly`
+6. `PadPick.Of(true, false, true)` is `PadSource.Keys`
+7. `PadPick.Of(true, true, false)` is `PadSource.PadOnly`
+8. `PadPick.Of(true, true, true)` is `PadSource.PadOnly`
+9. the body of `mapGamepad()` holds the text `PadPick.Of(`
+10. in the body of `mapGamepad()`, the first `PadPick.Of(` is before the first `Gamepad.current.`
+11. the body of `mapGamepad()` matches the pattern `PadSource\.VirtualOnly[\s\S]*?return;[\s\S]*?Gamepad\.current\.`, so it stops before the first read of the pad
+
+For the files: `Scripts/Core/PadPick.cs` is put in `Tests~/CoreTests/CoreTests.csproj` (`<Compile Include="..\..\Scripts\Core\PadPick.cs" />`). Tests 1 to 8 are one test each, named `Of_<Case>`, and each is under 0.1 second.
+
+**Checked on the PC (after the build):** with opinio at `4a28e89` or later, the title scene is opened and the play is started; the answer of the group ask ends with the tail of the log of the editor, and `webio read-answer` says `CAUGHT none` (no `InputMapper.cs:287`). The key `V` then takes the game to Level 1.
+
+Done on 2026-12-13. `PadPick` and `PadSource` are in `Scripts/Core/PadPick.cs`, and `mapGamepad()` asks `PadPick.Of(` once, before any read of `Gamepad.current.`. The names in the words of this paper were put into the words that the naming rule allows: `PadSource.Keys` (not `Keyboard`) and `pad_named` (not `joystick_named`). The tests of the core pass (765 in all, 11 of them new), and the convention tests pass (106). `InputMapper.cs` was checked for the form of its lines only (no errors); it is not built on this machine. Still to do on the PC: the check in "Checked on the PC" above, which is the answer to the error of 2026-12-13.
