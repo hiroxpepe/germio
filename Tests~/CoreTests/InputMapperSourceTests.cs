@@ -97,6 +97,7 @@ namespace Germio.Tests.Core {
         [Test, Description("mapGamepad() checks every object the pad lines go through (TASK-112)")]
         public void MapGamepad_ChecksEveryObjectTheLinesGoThrough() {
             string body = mapGamepadBody();
+            Assert.That(body.Contains("pad.added"), Is.True, "pad.added is not checked");
             Assert.That(body.Contains("pad.dpad is not null"), Is.True, "pad.dpad is not checked");
             Assert.That(body.Contains("pad.rightStick is not null"), Is.True, "pad.rightStick is not checked");
         }

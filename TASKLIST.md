@@ -2786,3 +2786,16 @@ First step, done on 2026-12-13. `PadPick` and `PadSource` are in `Scripts/Core/P
 6. the body holds `Debug.LogWarning(` and `_pad_missing_noted`
 
 **Checked on the PC (second step):** the same check as above. The answer ends with `CAUGHT none`, and the log of the editor holds the one warning of row 4 if the pad is not working, or none if it is.
+
+**Third step (2026-12-13, same day): what the PC showed after the second step.** With `germio` at `35f3cc5`, the first error was gone, and a new error came from the game at 07:43:49: `InvalidOperationException: Cannot query value of control '/Gamepad/buttonEast' before 'Gamepad' has been added to system!`. So `Gamepad.current` is a device that is **not in the system** (an old device left in the static `current`, not added now), and it has controls that cannot be read. The one test that tells a device in the system from one that is not is `pad.added` (`InputDevice.added`).
+
+**What changes in `mapGamepad()` (third step):**
+
+| No. | What | Rule |
+| --- | --- | --- |
+| 1 | What a pad that works is | `pad_present` is `pad is not null && pad.added && pad.dpad is not null && pad.rightStick is not null` (`pad.added` is new, and comes after `pad is not null`) |
+| 2 | The one warning | The text of the one warning also says whether the pad is not added: `(the device is null: ..., not added: {pad is not null && !pad.added}, dpad is null: ..., rightStick is null: ...)` |
+
+**Test of the third step (Red first, in `Tests~/CoreTests/InputMapperSourceTests.cs`, changed: the test `MapGamepad_ChecksEveryObjectTheLinesGoThrough`):** the body of `mapGamepad()` holds `pad.added`, `pad.dpad is not null` and `pad.rightStick is not null`.
+
+**Checked on the PC (third step):** the same check. The answer ends with `CAUGHT none` after the play of the title scene has run for more than 10 seconds.

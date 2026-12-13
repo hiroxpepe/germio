@@ -258,7 +258,7 @@ namespace Germio {
             string[] controller_names = Input.GetJoystickNames();
             Gamepad? pad = Gamepad.current;
             bool pad_named = controller_names.Length > 0 && controller_names[0] != "";
-            bool pad_present = pad is not null && pad.dpad is not null && pad.rightStick is not null;
+            bool pad_present = pad is not null && pad.added && pad.dpad is not null && pad.rightStick is not null;
             PadSource source = PadPick.Of(
                 pad_named: pad_named,
                 pad_present: pad_present,
@@ -267,7 +267,7 @@ namespace Germio {
             // A name is given but no usable pad: the facts are written one time only.
             if (pad_named && !pad_present && !_pad_missing_noted) {
                 _pad_missing_noted = true;
-                Debug.LogWarning($"InputMapper: a pad name is given but the pad is not usable (the device is null: {pad is null}, dpad is null: {pad?.dpad is null}, rightStick is null: {pad?.rightStick is null})");
+                Debug.LogWarning($"InputMapper: a pad name is given but the pad is not usable (the device is null: {pad is null}, not added: {pad is not null && !pad.added}, dpad is null: {pad?.dpad is null}, rightStick is null: {pad?.rightStick is null})");
             }
             // Uses PC keyboard if no gamepad is connected.
             if (source == PadSource.Keys) {
