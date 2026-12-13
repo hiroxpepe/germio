@@ -99,6 +99,7 @@
     <Compile Include="BusClearTests.cs" />
     <Compile Include="BusTests.cs" />
     <Compile Include="ButtonSetTests.cs" />
+    <Compile Include="ControlButtonStateSourceTests.cs" />
     <Compile Include="PadPickTests.cs" />
     <Compile Include="CallerCompatTests.cs" />
     <Compile Include="ComputedButtonStateTests.cs" />

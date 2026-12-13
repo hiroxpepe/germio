@@ -2799,3 +2799,28 @@ First step, done on 2026-12-13. `PadPick` and `PadSource` are in `Scripts/Core/P
 **Test of the third step (Red first, in `Tests~/CoreTests/InputMapperSourceTests.cs`, changed: the test `MapGamepad_ChecksEveryObjectTheLinesGoThrough`):** the body of `mapGamepad()` holds `pad.added`, `pad.dpad is not null` and `pad.rightStick is not null`.
 
 **Checked on the PC (third step):** the same check. The answer ends with `CAUGHT none` after the play of the title scene has run for more than 10 seconds.
+
+**Fourth step (2026-12-13, same day): what the PC showed after the third step, and the cause.** With `germio` at `0c9b4e6`, the same `InvalidOperationException` (`Cannot query value of control '/Gamepad/buttonEast' before 'Gamepad' has been added to system!`) came at 16:49:02 in the play of the title scene. `buttonEast` is the `bButton` of the pad (`_controls[0]`, the `a` button in the map of the editor). The master said that no pad is joined and that this error did not come before the work of 2026-12-12.
+
+Cause (read from the code; the run on the PC checks it): since TASK-110 (`d9fe87b`), `PlayTrace.Update()` calls `Human.Held()` every frame, and `Held()` reads `isPressed` of all 19 buttons. `ControlButtonState` holds the control of the last `Point` call. The trace runs before `InputMapper` points again (the first fix of TASK-110, `bb57a7a`, was made for the same order). When the device of a held control has gone from the input system, a read throws. The three steps above checked the device only at the time of `Point`, so they could not stop it. Before 2026-12-12 no code read all 19 buttons at such a time of the frame.
+
+**Decision table of `ControlButtonState` (fourth step):**
+
+| No. | The control | `device.added` | Each of the three names gives |
+| --- | --- | --- | --- |
+| 1 | not given yet (`null`) | not asked | `false` (no change) |
+| 2 | given | `true` | the value of the control itself (no change) |
+| 3 | given | `false` | `false`, and it does not throw |
+| 4 | given again by `Point` | `true` | the value of the new control (no change) |
+
+**What changes in `Scripts/ControlButtonState.cs`:** each of the three names is `_control is not null && _control.device.added && _control.<name>`. The check reads two properties and makes nothing (zero GC). The line of the text above the class that says "No guard is put in" is changed to say that a control of a device that is not added gives `false`.
+
+**Tests of the fourth step (Red first, new file `Tests~/CoreTests/ControlButtonStateSourceTests.cs`, in `CoreTests.csproj`):**
+
+1. each of the three names holds `_control is not null && _control.device.added && _control.<name>;`
+2. the text `No guard is put in` is not in the file
+3. no line of code in the file holds `new` (the check makes nothing)
+
+**Not covered by this step:** the order of the `Update` calls (the trace before `InputMapper`) is not changed. The call of `Input.GetJoystickNames()` every frame makes an array every frame (a break of zero GC), and is a task of its own.
+
+**Checked on the PC (fourth step):** the same check. The answer ends with `CAUGHT none` after the play of the title scene has run for more than 10 seconds.
