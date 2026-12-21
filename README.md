@@ -5,37 +5,65 @@
 > rules. Ship it.
 
 [![Unity](https://img.shields.io/badge/Unity-6%20LTS-black?logo=unity)](https://unity.com/)
-![Phase](https://img.shields.io/badge/phase-5-blue)
-![Version](https://img.shields.io/badge/version-v0.5.49-orange)
+![Package](https://img.shields.io/badge/package-0.1.0-orange)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+---
+
+## In thirty seconds
+
+1. **What it is.** A Unity package in which every rule for how a game
+   moves forward is put in **one JSON file**, `germio.json`.
+2. **Who writes it.** An LLM (Claude, GPT or Gemini). A machine check
+   reads the file first, and says in plain words why it is wrong.
+3. **What runs it.** A light runtime, with no visual scripting, no node
+   graphs and no hand-made state machines.
+4. **What is true today.** The numbers are in the table below, and each
+   one was measured by running the test builds in this repository.
 
 ---
 
 ## What is Germio?
 
-Germio is a Unity framework where **the game's own rules for moving
-forward all live in one, single JSON file** — written by an LLM,
-checked by machine on its own, and run by a light runtime. No
-visual scripting. No node graphs. No hand-written state machines.
-
 ```mermaid
-flowchart LR
-    HUMAN[Plain words\nfor what is needed] --> LLM[LLM\nClaude · GPT · Gemini]
-    LLM --> JSON[germio.json\nchecked]
-    JSON --> RUNTIME[Germio Runtime\non Unity]
-    RUNTIME --> GAME[A game you can play]
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF0F4', 'primaryBorderColor': '#343A4A', 'primaryTextColor': '#343A4A', 'lineColor': '#343A4A', 'secondaryColor': '#FFE0C2', 'tertiaryColor': '#FBD0D5'}}}%%
+flowchart TB
+    classDef claude fill:#FFE0C2,stroke:#F7893B,color:#343A4A
+    classDef master fill:#FBD0D5,stroke:#DD4656,color:#343A4A
+    classDef normal fill:#EEF0F4,stroke:#343A4A,color:#343A4A
 
-    style HUMAN fill:#4caf50,color:#fff
-    style LLM  fill:#1976d2,color:#fff
-    style JSON fill:#FF8F00,color:#fff
-    style GAME fill:#c62828,color:#fff
+    HUMAN["Human: plain words for what is needed"]:::master
+    LLM["LLM: Claude · GPT · Gemini"]:::claude
+    JSON["germio.json, checked by machine"]:::normal
+    RUNTIME["Germio Runtime on Unity"]:::normal
+    GAME["A game you can play"]:::normal
+
+    HUMAN --> LLM --> JSON --> RUNTIME --> GAME
 ```
+
+---
+
+## What has been measured
+
+Measured on 2026-12-21, on the master branch. Rows 1 and 2 were run
+with `dotnet test`. Rows 3 to 5 were counted.
+
+| No. | What | Result |
+| --- | --- | --- |
+| 1 | `Tests~/CoreTests` | 771 tests, all passed |
+| 2 | `Tests~/ConventionTests` (how every line of C# in `Scripts/` is written) | 106 tests, all passed |
+| 3 | C# files in `Scripts/` | 72 |
+| 4 | Different Validator codes (`V…`) that appear in `Scripts/` | 56 |
+| 5 | Ready-made patterns in the [pattern list](docs/dsl_cookbook.md) | 32 |
+
+Not measured here: speed, and memory use while a game runs.
 
 ---
 
 ## Four ideas: that is the whole model
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF0F4', 'primaryBorderColor': '#343A4A', 'primaryTextColor': '#343A4A', 'lineColor': '#343A4A', 'secondaryColor': '#FFE0C2', 'tertiaryColor': '#FBD0D5'}}}%%
 mindmap
   root((Germio))
     State
@@ -77,6 +105,7 @@ Most data-driven frameworks were made for a human designer. Germio
 was made so an LLM can write the data **with no help at all**.
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF0F4', 'primaryBorderColor': '#343A4A', 'primaryTextColor': '#343A4A', 'lineColor': '#343A4A', 'secondaryColor': '#FFE0C2', 'tertiaryColor': '#FBD0D5'}}}%%
 quadrantChart
     title LLM fit vs how tied to one game genre
     x-axis "Tied to one genre" --> "Open to any genre"
@@ -94,16 +123,19 @@ quadrantChart
     "Germio": [0.78, 0.97]
 ```
 
-Six measured traits make Germio LLM-Native:
+The places in this chart are the author's own judgment. They are not
+measured.
 
-| Trait | How it is built |
-| --- | --- |
-| `snake_case` right through every layer | the G17 naming theorem |
-| An open JSON Schema (Draft 2020-12) | `SchemaExporter`, in `Scripts/Schema/SchemaExporter.cs` |
-| Errors that check themselves and say why | `Validator` → `ToLlmReadable()`, in G12 form |
-| A small, closed DSL for conditions | `ExprLexer` + `ExprParser` + `Evaluator` |
-| Change both ways, between code and Mermaid | `Grapher.Export()` + `MermaidParser.Parse()` |
-| A design that plays no favorites among LLMs | prompt packs for Claude, GPT-4, and Gemini (a game keeps them, for example `stemic/prompts/system/`) |
+Six traits make Germio LLM-Native:
+
+| No. | Trait | How it is built |
+| --- | --- | --- |
+| 1 | `snake_case` right through every layer | the G17 naming theorem |
+| 2 | An open JSON Schema (Draft 2020-12) | `SchemaExporter`, in `Scripts/Schema/SchemaExporter.cs` |
+| 3 | Errors that check themselves and say why | `Validator` → `ToLlmReadable()`, in G12 form |
+| 4 | A small, closed DSL for conditions | `ExprLexer` + `ExprParser` + `Evaluator` |
+| 5 | Change both ways, between code and Mermaid | `Grapher.Export()` + `MermaidParser.Parse()` |
+| 6 | A design that plays no favorites among LLMs | prompt packs for Claude, GPT-4, and Gemini (a game keeps them, for example `stemic/prompts/system/`) |
 
 ---
 
@@ -111,13 +143,82 @@ Six measured traits make Germio LLM-Native:
 
 You write:
 
-> A game of five stages. Each stage is won once the player reaches
-> the goal. Three lives, in all.
+> A plain chain of three stages. Each stage is cleared when the
+> player reaches its goal zone. The last one is the ending.
 
-The LLM makes a `germio.json` that has already been checked. The
-Germio runtime plays it.
+The LLM makes this `germio.json`. It is Pattern 1.1 of the
+[pattern list](docs/dsl_cookbook.md). The data is the same, with a few short
+lists set on one line.
+
+```json
+{
+  "schema_version": 1,
+  "initial_state": {
+    "flags": {},
+    "counters": {},
+    "inventory": {},
+    "current_node": "lv_01",
+    "current_team": "",
+    "persistence": {}
+  },
+  "root": {
+    "id": "w_main",
+    "name": "Main World",
+    "kind": "world",
+    "scene": "",
+    "children": [
+      {
+        "id": "lv_01",
+        "next": [{ "id": "lv_02", "condition": "flags.stage1_clear == true" }],
+        "rules": [
+          {
+            "id": "rule_clear_s1",
+            "trigger": "zone_goal",
+            "condition": "",
+            "command": { "set_flag": { "key": "stage1_clear", "value": true } },
+            "once": true
+          }
+        ],
+        "name": "",
+        "kind": "",
+        "scene": "Lv_01"
+      },
+      {
+        "id": "lv_02",
+        "next": [{ "id": "lv_ending", "condition": "flags.stage2_clear == true" }],
+        "rules": [
+          {
+            "id": "rule_clear_s2",
+            "trigger": "zone_goal",
+            "condition": "",
+            "command": { "set_flag": { "key": "stage2_clear", "value": true } },
+            "once": true
+          }
+        ],
+        "name": "",
+        "kind": "",
+        "scene": "Lv_02"
+      },
+      {
+        "id": "lv_ending",
+        "next": [],
+        "rules": [],
+        "name": "",
+        "kind": "",
+        "scene": "Lv_ending"
+      }
+    ],
+    "next": [],
+    "rules": []
+  }
+}
+```
+
+The Germio runtime plays it. This is the path from your words to a
+running game:
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF0F4', 'primaryBorderColor': '#343A4A', 'primaryTextColor': '#343A4A', 'lineColor': '#343A4A', 'secondaryColor': '#FFE0C2', 'tertiaryColor': '#FBD0D5'}}}%%
 sequenceDiagram
     participant Dev as Developer
     participant LLM as Claude · GPT · Gemini
@@ -143,26 +244,31 @@ sequenceDiagram
 ## How the runtime moves through the game
 
 ```mermaid
-flowchart TD
-    subgraph LOAD[Load]
-        SA[StreamingAssets/germio.json] --> STORAGE[Storage.LoadAsync]
-        STORAGE --> STORE[Store]
-    end
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF0F4', 'primaryBorderColor': '#343A4A', 'primaryTextColor': '#343A4A', 'lineColor': '#343A4A', 'secondaryColor': '#FFE0C2', 'tertiaryColor': '#FBD0D5'}}}%%
+flowchart TB
+    classDef normal fill:#EEF0F4,stroke:#343A4A,color:#343A4A
+    classDef yes fill:#CFF0D6,stroke:#343A4A,color:#343A4A
+    classDef no fill:#FBD0D5,stroke:#DD4656,color:#343A4A
 
-    subgraph TICK[Each trigger]
-        ZONE[Zone / Bus.Publish] --> DISPATCH[Store.DispatchTrigger]
-        DISPATCH --> EVAL[Evaluator\nrule.condition]
-        EVAL -->|pass| EXEC[Executor\nrule.command]
-        EXEC --> RT[request_transition]
-        RT --> SCENE[SceneLoader\nload Unity Scene]
-    end
+    SA["StreamingAssets/germio.json"]:::normal
+    STORAGE["Storage.LoadAsync"]:::normal
+    STORE["Store"]:::normal
+    ZONE["Zone / Bus.Publish: a trigger"]:::normal
+    DISPATCH["Store.DispatchTrigger"]:::normal
+    EVAL{"Evaluator: is rule.condition true?"}:::normal
+    EXEC["yes: Executor runs rule.command"]:::yes
+    SKIP["no: the rule does nothing"]:::no
+    RT["request_transition"]:::normal
+    SCENE["SceneLoader: load the Unity Scene"]:::normal
+    SNAP["Snapshot: snapshot_N.json"]:::normal
 
-    subgraph SAVE[Save]
-        STORE --> SNAP[Snapshot\nsnapshot_N.json]
-    end
-
-    STORE --> TICK
+    SA --> STORAGE --> STORE
+    ZONE --> DISPATCH --> EVAL
+    EVAL -->|yes| EXEC
+    EVAL -->|no| SKIP
     EXEC --> STORE
+    EXEC --> RT --> SCENE
+    STORE --> SNAP
 ```
 
 ---
@@ -170,6 +276,7 @@ flowchart TD
 ## The data model
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF0F4', 'primaryBorderColor': '#343A4A', 'primaryTextColor': '#343A4A', 'lineColor': '#343A4A', 'secondaryColor': '#FFE0C2', 'tertiaryColor': '#FBD0D5'}}}%%
 classDiagram
     class Scenario {
         +int schema_version
@@ -269,27 +376,47 @@ classDiagram
 ## How the namespaces are built
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF0F4', 'primaryBorderColor': '#343A4A', 'primaryTextColor': '#343A4A', 'lineColor': '#343A4A', 'secondaryColor': '#FFE0C2', 'tertiaryColor': '#FBD0D5'}}}%%
 flowchart TB
-    MODEL[Germio.Model\nScenario · Node · Rule · Command\nTarget · Until · State · Snapshot · History]
-    CORE[Germio.Core\nStorage · Vault · Store\nValidator · Evaluator · Executor\nGrapher · MermaidParser\nExprLexer · ExprParser · ExprAst\nScenarioNavigator · TargetMark · WorldNames]
-    SCHEMA[Germio.Schema\nSchemaExporter]
-    EDITOR[Germio.Editor\nDashboard · McpServerMenu\nSceneCodeSyncer · SceneCodeSyncMenu\nSchemaExportMenu · ShaderSetUp]
-    SYSTEMS[Germio.Systems\nGameSystem · SceneLoader · Bus\nZone · SoundSystem · CameraSystem · NoticeSystem]
-    GAMEDEV[GameDev\nscripts made for one game alone]
+    classDef normal fill:#EEF0F4,stroke:#343A4A,color:#343A4A
+
+    MODEL["Germio.Model<br/>Scenario · Node · Rule · Command<br/>Target · Until · State · Snapshot · History"]:::normal
+    CORE["Germio.Core<br/>Storage · Vault · Store<br/>Validator · Evaluator · Executor<br/>Grapher · MermaidParser<br/>ExprLexer · ExprParser · ExprAst<br/>ScenarioNavigator · TargetMark · WorldNames"]:::normal
+    SCHEMA["Germio.Schema<br/>SchemaExporter"]:::normal
+    EDITOR["Germio.Editor<br/>Dashboard · McpServerMenu<br/>SceneCodeSyncer · SceneCodeSyncMenu<br/>SchemaExportMenu · ShaderSetUp"]:::normal
+    SYSTEMS["Germio.Systems<br/>GameSystem · SceneLoader · Bus<br/>Zone · SoundSystem · CameraSystem · NoticeSystem"]:::normal
+    GAMEDEV["GameDev<br/>scripts made for one game alone"]:::normal
 
     MODEL --> CORE
     CORE --> SCHEMA
     CORE --> EDITOR
     CORE --> SYSTEMS
     SYSTEMS --> GAMEDEV
-
-    style MODEL  fill:#1976d2,color:#fff
-    style CORE   fill:#388e3c,color:#fff
-    style SCHEMA fill:#f57c00,color:#fff
-    style EDITOR fill:#7b1fa2,color:#fff
-    style SYSTEMS fill:#0097a7,color:#fff
-    style GAMEDEV fill:#c62828,color:#fff
 ```
+
+---
+
+## Where Germio sits in the family
+
+Germio has no package that it depends on. Other packages are built on
+it, and a game stands on top.
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#EEF0F4', 'primaryBorderColor': '#343A4A', 'primaryTextColor': '#343A4A', 'lineColor': '#343A4A', 'secondaryColor': '#FFE0C2', 'tertiaryColor': '#FBD0D5'}}}%%
+flowchart TB
+    classDef normal fill:#EEF0F4,stroke:#343A4A,color:#343A4A
+
+    GERMIO["germio<br/>the rules for how a game moves forward"]:::normal
+    ANIMO["animo<br/>depends on germio"]:::normal
+    MODIO["modio<br/>depends on germio and animo"]:::normal
+    STEMIC["stemic<br/>a full Unity 3D game built on Germio"]:::normal
+
+    GERMIO --> ANIMO --> MODIO
+    GERMIO --> STEMIC
+```
+
+The family holds 10 projects in all. Only the four above are
+drawn here, because only their links are checked.
 
 ---
 
