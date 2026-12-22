@@ -43,7 +43,7 @@ These were found on 2026-11-28 by reading the real files.
 
 | No. | The problem | The proof | How bad |
 | --- | --- | --- | --- |
-| 1 | The editor drops the new commands. A rule sent through the form of the editor loses `request_deed` and `update_need` | The functions `command_to_form_state` and `form_state_to_command` were called with a real command. Whether a whole file loses them on save was not tried | High |
+| 1 | **Put right on 2026-12-22 (TASK-114).** The editor dropped `request_deed` and `update_need` on a save. It has no form for the two yet, but it keeps them and shows them | The tests of `Editor`, one of them against the list of `Data.cs` | None now |
 | 2 | The checks are kept in two places, and they do not agree. The C# `Validator` has 29 rules, and the editor has 19. 10 rules are not in the editor, among them V028 to V034, V036, and V037 | The rule numbers in `Validator.cs` were set against the rule numbers in `Editor/src/lib/validator.js` | High |
 | 3 | The papers for the LLM do not name the new commands. `update_need` and `request_deed` are only in `README.md`. `reset_flags`, `reset_counters`, and `reset_inventory` are in no paper | The 12 commands of `Command` were searched for in 9 papers | High, because the LLM writing the scenario is the point of `germio` |
 | 4 | The other packages that the code needs are not named. The code uses `UniRx` (9 files), `InputSystem`, and `SimpleAnimation`, but `dependencies` in `package.json` is empty. `README.md` names only Newtonsoft.Json | `Germio.asmdef`, `package.json`, `README.md` line 354 | Middle |

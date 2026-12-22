@@ -7,6 +7,8 @@
 // not the source of truth; the real rules live in Validator.cs, and
 // this file can drift from it over time unless kept in sync by hand.
 
+import { set_kinds } from './command_kinds.js';
+
 const MAX_NODE_DEPTH = 10;
 const WARNING_NODE_DEPTH = 5;
 
@@ -128,7 +130,7 @@ function walk_node(node, results, depth, ancestors, state) {
         }
 
         // V010: a command with nothing set has no effect.
-        if (!rule.command || command_is_empty(rule.command)) {
+        if (!rule.command || set_kinds(rule.command).length === 0) {
             push(results, 'V010', 'Error', `Rule '${rule.id}' in node '${node.id}' has an empty command.`);
         }
     }
@@ -153,13 +155,6 @@ function collect_ids_from_top(node, ids) {
     // to read on its own.
     ids.push(node.id);
     for (const child of node.children) collect_ids_from_top(child, ids);
-}
-
-function command_is_empty(command) {
-    return !command.set_flag && !command.update_counter && !command.update_inventory &&
-    !command.request_transition && !command.request_notify && !command.set_persistence &&
-    !command.record_event && !command.reset_flags && !command.reset_counters &&
-    !command.reset_inventory;
 }
 
 function check_circular_transitions(root, results) {

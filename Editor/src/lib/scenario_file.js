@@ -15,9 +15,13 @@
  * "children" key at all — every part of this tool that walks the
  * tree can safely assume the array is always there once parsing is
  * done, instead of every single caller needing its own `|| []` guard.
+ *
+ * The lists of `initial_state`, and `once` and `command` of a Rule, are
+ * filled in here for the same reason.
  */
 export function parse_scenario(json_text) {
     const scenario = JSON.parse(json_text);
+    scenario.initial_state = { flags: {}, counters: {}, inventory: {}, persistence: {}, ...scenario.initial_state };
     normalize_node(scenario.root);
     return scenario;
 }
@@ -26,7 +30,15 @@ function normalize_node(node) {
     if (node.children === undefined) node.children = [];
     if (node.rules === undefined) node.rules = [];
     if (node.next === undefined) node.next = [];
+    node.rules.forEach(normalize_rule);
     for (const child of node.children) normalize_node(child);
+}
+
+// The values that Scripts/Model/Data.cs gives a Rule when the file
+// leaves them out. A rule with no `once` fires one time, not each time.
+function normalize_rule(rule) {
+    if (rule.command === undefined || rule.command === null) rule.command = {};
+    if (rule.once === undefined) rule.once = true;
 }
 
 /**

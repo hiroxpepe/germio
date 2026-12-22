@@ -39,3 +39,10 @@ describe('format_rule_summary', () => {
         expect(format_rule_summary(rule)).toBe('vol_home \u2192 (no command) \u00b7 once');
     });
 });
+
+describe('a command with no form', () => {
+    test('request_deed is shown, not "(no command)"', () => {
+        const rule = { id: 'r', trigger: 't', command: { request_deed: { motion: 'walk' } }, once: false };
+        expect(format_rule_summary(rule)).toBe('t \u2192 request_deed: {"motion":"walk"} \u00b7 repeats');
+    });
+});

@@ -106,3 +106,44 @@ describe('render_rule_editor', () => {
         expect(saved_rule.condition).toBe('flags.is_beat');
     });
 });
+
+describe('a save keeps what the form does not know', () => {
+    function save(rule, change) {
+        const container = document.createElement('div');
+        let saved_rule = null;
+        render_rule_editor(container, rule, (r) => { saved_rule = r; });
+        if (change) change(container);
+        container.querySelector('[data-action="save"]').click();
+        return { saved_rule, container };
+    }
+
+    const deed_rule = {
+        id: 'r', trigger: 't', actor: 'cat', condition: 'flags.a', once: false,
+        command: { request_deed: { motion: 'walk', until: { near: 1.5 } }, update_need: [{ key: 'curiosity', delta: -25 }] },
+    };
+
+    test('a change of the condition alone leaves request_deed and update_need as they were', () => {
+        const { saved_rule } = save(deed_rule, (c) => { c.querySelector('[data-field="condition"]').value = 'flags.b'; });
+        expect(saved_rule).toEqual({ ...deed_rule, condition: 'flags.b' });
+    });
+
+    test('a command put in with the form stands beside the ones that are kept', () => {
+        const { saved_rule } = save(deed_rule, (c) => {
+            const box = c.querySelector('[data-command-kind="reset_flags"]');
+            box.checked = true;
+            box.dispatchEvent(new Event('change'));
+        });
+        expect(saved_rule.command).toEqual({ ...deed_rule.command, reset_flags: true });
+    });
+
+    test('the form names what it keeps, and says nothing when there is nothing', () => {
+        const { container } = save(deed_rule);
+        expect(container.querySelector('[data-kept]').textContent).toContain('request_deed, update_need');
+        expect(save(sample_rule()).container.querySelector('[data-kept]')).toBeNull();
+    });
+
+    test('a condition that was left out, and not touched, is still left out', () => {
+        const { saved_rule } = save({ id: 'r', trigger: 't', command: { reset_flags: true }, once: false });
+        expect(saved_rule).toEqual({ id: 'r', trigger: 't', command: { reset_flags: true }, once: false });
+    });
+});

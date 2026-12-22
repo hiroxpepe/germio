@@ -3,7 +3,7 @@
 // read/write functions so the editor never re-implements that logic.
 import { command_to_form_state, form_state_to_command } from './command_form.js';
 import { check_condition_syntax } from './condition_syntax.js';
-import { escape_attr } from './escape.js';
+import { escape_attr, escape_html } from './escape.js';
 
 const KIND_FIELDS = {
     set_flag: [{ key: 'key', label: 'key', type: 'text' }, { key: 'value', label: 'value', type: 'checkbox' }],
@@ -37,6 +37,7 @@ function field_input(kind, field, current) {
 
 export function render_rule_editor(container, rule, on_save, on_delete, known_state) {
     const state = command_to_form_state(rule.command);
+    const kept_names = Object.keys(state.kept);
     const known_keys = known_state
         ? [
             ...Object.keys(known_state.flags || {}).map(k => `flags.${k}`),
@@ -54,6 +55,7 @@ export function render_rule_editor(container, rule, on_save, on_delete, known_st
     </div>
     <div><label>once <input type="checkbox" data-field="once" ${rule.once ? 'checked' : ''} /></label></div>
     <div id="command-kinds"></div>
+    ${kept_names.length === 0 ? '' : `<div data-kept>no form for these, kept as they are: ${escape_html(kept_names.join(', '))}</div>`}
     <div data-condition-error style="color: #a02020;"></div>
     <button data-action="save">save</button>
     <button data-action="delete">delete rule</button>
@@ -94,6 +96,7 @@ export function render_rule_editor(container, rule, on_save, on_delete, known_st
                     : field.type === 'number' ? Number(el.value) : el.value;
             }
         }
+        read_state.kept = state.kept;
         return read_state;
     }
 
@@ -110,7 +113,7 @@ export function render_rule_editor(container, rule, on_save, on_delete, known_st
         on_save({
             ...rule,
             trigger: container.querySelector('[data-field="trigger"]').value,
-            condition,
+            ...(rule.condition === undefined && condition === '' ? {} : { condition }),
             once: container.querySelector('[data-field="once"]').checked,
             command: form_state_to_command(read_form_state()),
         });

@@ -1,9 +1,11 @@
+// @vitest-environment jsdom
 import { describe, test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { parse_scenario, serialize_scenario } from '../scenario_file.js';
 import { validate_scenario } from '../validator.js';
+import { render_rule_editor } from '../rule_editor.js';
 
 // A real, unmodified germio.json pulled straight from stemic's own
 // game/Assets/StreamingAssets/. Every hand-crafted fixture used
@@ -40,5 +42,24 @@ describe('a real, unmodified germio.json from stemic', () => {
         const scenario = parse_scenario(real_json_text);
         const text = serialize_scenario(scenario);
         expect(() => parse_scenario(text)).not.toThrow();
+    });
+
+    test('a save of every rule with no change gives the same rule', () => {
+        const scenario = parse_scenario(real_json_text);
+        let seen = 0;
+        function check(node) {
+            for (const rule of node.rules) {
+                const container = document.createElement('div');
+                let saved_rule = null;
+                render_rule_editor(container, rule, (r) => { saved_rule = r; });
+                container.querySelector('[data-action=save]').click();
+                expect(saved_rule).toEqual(rule);
+                expect(Object.keys(saved_rule)).toEqual(Object.keys(rule));
+                seen++;
+            }
+            node.children.forEach(check);
+        }
+        check(scenario.root);
+        expect(seen).toBeGreaterThan(0);
     });
 });

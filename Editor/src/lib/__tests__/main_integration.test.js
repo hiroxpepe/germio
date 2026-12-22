@@ -258,3 +258,38 @@ describe('main.js, wired end to end through a real (jsdom) page', () => {
         expect(window.__pwned).toBeUndefined();
     });
 });
+
+describe('a short file, with parts left out, through the whole page', () => {
+    test('opens, saves a rule and the file, and loses nothing', async () => {
+        const rules = [
+            { id: 'rule_deed', trigger: 't', actor: 'cat', command: { request_deed: { motion: 'walk' }, update_need: [{ key: 'curiosity', delta: -25 }] } },
+            { id: 'rule_bare', trigger: 'u' },
+        ];
+        const text = JSON.stringify({ schema_version: 1, initial_state: { flags: {} }, root: { id: 'a', scene: 'S', rules } });
+        let written = null;
+        const writable = { write: (t) => { written = t; return Promise.resolve(); }, close: () => Promise.resolve() };
+        const handle = {
+            getFile: () => Promise.resolve({ text: () => Promise.resolve(text) }),
+            createWritable: () => Promise.resolve(writable),
+        };
+        window.showOpenFilePicker = vi.fn().mockResolvedValue([handle]);
+        const settle = () => new Promise((r) => setTimeout(r, 5));
+
+        vi.resetModules();
+        await import('../../../main.js');
+        document.getElementById('open-btn').click();
+        await settle();
+        expect(document.getElementById('save-btn').disabled).toBe(false);
+
+        for (const rule of rules) {
+            document.querySelector(`[data-rule-id="${rule.id}"]`).click();
+            document.querySelector('#rule-editor-panel [data-action="save"]').click();
+        }
+        document.getElementById('save-btn').click();
+        await settle();
+
+        const [deed, bare] = JSON.parse(written).root.rules;
+        expect(deed).toEqual({ ...rules[0], once: true });
+        expect(bare).toEqual({ ...rules[1], command: {}, once: true });
+    });
+});

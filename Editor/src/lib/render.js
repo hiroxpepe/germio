@@ -3,15 +3,10 @@
 // writes into that container — no global state, no other side effect
 // — so each one can be checked on its own with jsdom.
 import { escape_html } from './escape.js';
-
-const COMMAND_KIND_FIELDS = [
-    'set_flag', 'update_counter', 'update_inventory',
-    'request_transition', 'request_notify', 'set_persistence', 'record_event',
-];
+import { set_kinds } from './command_kinds.js';
 
 function command_kind_badges(command) {
-    return COMMAND_KIND_FIELDS
-        .filter(kind => command[kind] !== undefined && command[kind] !== null)
+    return set_kinds(command)
         .map(kind => `<span class="badge badge-${kind}">${kind.replace('request_', '').replace('_', ' ')}</span>`)
         .join('');
 }
@@ -21,12 +16,10 @@ function command_kind_badges(command) {
 // shows every kind as its own badge; this is only for the single
 // right-aligned value shown next to them.
 function main_command_value(command) {
-    for (const kind of COMMAND_KIND_FIELDS) {
-        if (command[kind] === undefined || command[kind] === null) continue;
-        const value = command[kind];
-        return typeof value === 'object' ? JSON.stringify(value) : String(value);
-    }
-    return '';
+    const [kind] = set_kinds(command);
+    if (kind === undefined) return '';
+    const value = command[kind];
+    return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
 function walk_for_rows(node, depth, rows) {

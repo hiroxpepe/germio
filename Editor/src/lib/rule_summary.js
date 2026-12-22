@@ -3,21 +3,13 @@
 // once/repeats badge — so a person can tell what a rule does without
 // opening its full editor.
 
-const COMMAND_FIELDS = [
-    'set_flag', 'update_counter', 'update_inventory',
-    'request_transition', 'request_notify', 'set_persistence', 'record_event',
-];
+import { set_kinds } from './command_kinds.js';
 
 function command_parts(command) {
-    const parts = [];
-    for (const field of COMMAND_FIELDS) {
-        if (command[field] !== undefined && command[field] !== null) {
-            const value = command[field];
-            const shown = typeof value === 'object' ? JSON.stringify(value) : value;
-            parts.push(`${field}: ${shown}`);
-        }
-    }
-    return parts;
+    return set_kinds(command).map((field) => {
+        const value = command[field];
+        return `${field}: ${typeof value === 'object' ? JSON.stringify(value) : value}`;
+    });
 }
 
 export function format_rule_summary(rule) {

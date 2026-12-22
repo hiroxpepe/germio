@@ -109,6 +109,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-111 [PHASE-02] [PLAN-06]: Add the play back of a trace of the master, by the time of the level
 + [ ] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
 + [ ] TASK-113 [PHASE-XX] [PLAN-XX]: Stop the waste memory made while a game runs, with `UniRx` kept
++ [x] TASK-114 [PHASE-XX] [PLAN-XX]: Stop the browser editor from changing what it does not know
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -592,7 +593,7 @@ and each phase split into small, clear tasks:
 
 **Where this stands**: built, working, and checked in a real
 browser by the master on a real machine — done. `Editor/` in this
-repo has a Vitest test suite (159 tests) covering the pure logic
+repo has a Vitest test suite (177 tests) covering the pure logic
 in `src/lib/`, real end-to-end integration tests that load the
 actual `main.js` in a jsdom page and drive it through the
 open/select/edit/save/undo flow, and one test built from a real,
@@ -2843,3 +2844,43 @@ The places that make waste memory (read from the code; the sizes are from .NET 8
 7. `GermioLog` is on when nothing is set.
 
 **Done, once**: each place has a measure in a true Unity before and after its change, and the one after is 0.
+
+### TASK-114
+
+**Done 2026-12-22.** The 177 tests of `Editor` are green, a save with no change gives the same rule in all 14 files tried, and a real Chrome opened, saved, and gave back a file with `request_deed` in it.
+
+Put in on 2026-12-22, on the GO of the master. It is about the plain browser page in `Editor/` alone. No C# file changes, and nothing here runs in a game.
+
+**What was wrong**, seen by a save of each rule through the true parts of the page:
+
+1. A save took `request_deed` and `update_need` out of a rule.
+2. A right rule with one of these two alone was shown as "(no command)", and got the error V010.
+3. A rule with no `once` came out with `once: false`. In `Scripts/Model/Data.cs` a rule with no `once` is `true`.
+4. A rule with no `command` stopped the form of the rule.
+5. A file with no `flags`, `counters`, `inventory`, or `persistence` stopped the page before the save button came on.
+
+**The rule**: the page keeps what it does not know, and reads what is left out in the same way as `Data.cs`.
+
+| No. | What is in the file                                        | What the page does                                                                       |
+|-----|------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| 1   | A command with a form (10 kinds)                           | As now                                                                                   |
+| 2   | `request_deed` or `update_need`                            | Kept by a save. Shown on the card, and by name in the form of the rule. It has no form   |
+| 3   | A name that `Command` does not have                        | Kept by a save. It does not count as a command, so V010 still comes when it stands alone |
+| 4   | `once` left out                                            | Read as `true`                                                                           |
+| 5   | `command` left out, or `null`                              | Read as an empty command, and V010 comes                                                 |
+| 6   | `condition` left out, and the field not touched            | Still left out after a save                                                              |
+| 7   | `initial_state`, or one of its four lists, left out        | Read as empty                                                                            |
+| 8   | A rule that is saved with no change                        | The same as before the save, but for what rows 4 and 5 fill in                           |
+
+**Where**:
+
+1. A new file `Editor/src/lib/command_kinds.js` holds the 12 names of `Command` (`COMMAND_KINDS`) and `set_kinds(command)`, which gives the names that are set. The card, the one-line text of a rule, and V010 all use it, in place of a list of their own in each.
+2. `Editor/src/lib/command_form.js`: the form state has one more part, `kept`, with every name that has no form.
+3. `Editor/src/lib/rule_editor.js`: a save puts `kept` back, and the form names what is in it.
+4. `Editor/src/lib/scenario_file.js`: `parse_scenario` fills in rows 4, 5, and 7, in the same place that fills in `children`.
+
+**So that it does not come back**: one test reads `class Command` in `Data.cs` and sets its names against `COMMAND_KINDS`. When a command is put into the C# and not here, that test is red.
+
+**Not in this task**: a form for `request_deed` and `update_need`, and the other rules of `Validator.cs` that the page does not have (V028 to V034, V036, V037).
+
+**Done, once**: all the tests of `Editor` are green, and a save of every rule in the `germio.json` of `stemic`, `flugi`, and `tropika` with no change gives the same rule.

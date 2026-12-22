@@ -287,3 +287,22 @@ describe('V001 / V002 / V003 — a condition names an undefined key', () => {
         expect(has(validate_scenario(scenario), 'V001')).toBe(true);
     });
 });
+
+describe('V010 — the commands for an NPC count as a command', () => {
+    function results_for(command) {
+        return validate_scenario({
+            schema_version: 1,
+            initial_state: { flags: {}, counters: {}, inventory: {}, persistence: {} },
+            root: { id: 'a', scene: 'S', name: '', children: [], next: [], rules: [{ id: 'r', trigger: 't', condition: '', command, once: true }] },
+        }).map(r => r.rule_id);
+    }
+
+    test('request_deed or update_need alone gives no V010', () => {
+        expect(results_for({ request_deed: { motion: 'walk' } })).not.toContain('V010');
+        expect(results_for({ update_need: [{ key: 'curiosity', delta: -25 }] })).not.toContain('V010');
+    });
+
+    test('a name that Command does not have still gives V010', () => {
+        expect(results_for({ set_flgg: { key: 'a', value: true } })).toContain('V010');
+    });
+});

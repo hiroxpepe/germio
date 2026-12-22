@@ -173,3 +173,13 @@ describe('render_rule_list', () => {
         expect(clicked_id).toBe('rule_a');
     });
 });
+
+describe('a rule card with a command that has no form', () => {
+    test('shows a badge for request_deed and update_need', () => {
+        const container = document.createElement('div');
+        const command = { request_deed: { motion: 'walk' }, update_need: [{ key: 'curiosity', delta: -25 }] };
+        render_rule_list(container, { id: 'a', rules: [{ id: 'r', trigger: 't', command, once: true }] }, null);
+        expect(container.querySelector('.badge-request_deed')).not.toBeNull();
+        expect(container.querySelector('.badge-update_need')).not.toBeNull();
+    });
+});

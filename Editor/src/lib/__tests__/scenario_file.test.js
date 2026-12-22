@@ -105,3 +105,37 @@ describe('serialize_scenario', () => {
         expect(keys).toEqual(['schema_version', 'initial_state', 'root']);
     });
 });
+
+describe('what is left out is read in the same way as Data.cs', () => {
+    function parse_with_rule(rule) {
+        return parse_scenario(JSON.stringify({
+            schema_version: 1, initial_state: {}, root: { id: 'a', scene: 'S', rules: [rule] },
+        }));
+    }
+
+    test('a rule with no once is once: true, and a false one stays false', () => {
+        expect(parse_with_rule({ id: 'r', trigger: 't', command: {} }).root.rules[0].once).toBe(true);
+        expect(parse_with_rule({ id: 'r', trigger: 't', command: {}, once: false }).root.rules[0].once).toBe(false);
+    });
+
+    test('a rule with no command, or null, gets an empty one', () => {
+        expect(parse_with_rule({ id: 'r', trigger: 't' }).root.rules[0].command).toEqual({});
+        expect(parse_with_rule({ id: 'r', trigger: 't', command: null }).root.rules[0].command).toEqual({});
+    });
+
+    test('a rule on a child node is filled in too', () => {
+        const scenario = parse_scenario(JSON.stringify({
+            schema_version: 1, initial_state: {},
+            root: { id: 'a', children: [{ id: 'b', scene: 'S', rules: [{ id: 'r', trigger: 't' }] }] },
+        }));
+        expect(scenario.root.children[0].rules[0].once).toBe(true);
+    });
+
+    test('a state with a list left out gets an empty one, and what is there is kept', () => {
+        const root = { id: 'a', scene: 'S' };
+        const some = parse_scenario(JSON.stringify({ schema_version: 1, initial_state: { flags: { x: true }, current_team: 'red' }, root }));
+        expect(some.initial_state).toEqual({ flags: { x: true }, counters: {}, inventory: {}, persistence: {}, current_team: 'red' });
+        const none = parse_scenario(JSON.stringify({ schema_version: 1, root }));
+        expect(none.initial_state).toEqual({ flags: {}, counters: {}, inventory: {}, persistence: {} });
+    });
+});

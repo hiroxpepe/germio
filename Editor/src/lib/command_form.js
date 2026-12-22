@@ -20,11 +20,17 @@ export function blank_form_state() {
         reset_flags: blank_flag(),
         reset_counters: blank_flag(),
         reset_inventory: blank_flag(),
+        kept: {},
     };
 }
 
+// Every kind that has a form. What a command holds beside these goes
+// into `kept` as it is, so that a save never drops it.
+const FORM_KINDS = Object.keys(blank_form_state()).filter(kind => kind !== 'kept');
+
 export function command_to_form_state(command) {
     const state = blank_form_state();
+    state.kept = Object.fromEntries(Object.entries(command).filter(([kind]) => !FORM_KINDS.includes(kind)));
     if (command.set_flag) {
         state.set_flag = { enabled: true, key: command.set_flag.key, value: command.set_flag.value };
     }
@@ -80,5 +86,5 @@ export function form_state_to_command(state) {
     if (state.reset_flags.enabled) command.reset_flags = true;
     if (state.reset_counters.enabled) command.reset_counters = true;
     if (state.reset_inventory.enabled) command.reset_inventory = true;
-    return command;
+    return { ...command, ...state.kept };
 }

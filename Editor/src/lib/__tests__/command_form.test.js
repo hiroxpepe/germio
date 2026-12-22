@@ -86,3 +86,15 @@ describe('form_state_to_command', () => {
         expect(round_tripped).toEqual(original);
     });
 });
+
+describe('what has no form is kept', () => {
+    test('round-trips request_deed, update_need, and a name it does not know', () => {
+        const original = {
+            set_flag: { key: 'a', value: true },
+            update_need: [{ key: 'curiosity', delta: -25 }],
+            request_deed: { motion: 'walk', until: { near: 1.5 } },
+            not_known: 3,
+        };
+        expect(form_state_to_command(command_to_form_state(original))).toEqual(original);
+    });
+});
