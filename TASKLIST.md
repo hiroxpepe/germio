@@ -108,6 +108,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-110 [PHASE-02] [PLAN-06]: Add the trace of a play by the master, one line a frame
 + [ ] TASK-111 [PHASE-02] [PLAN-06]: Add the play back of a trace of the master, by the time of the level
 + [ ] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
++ [ ] TASK-113 [PHASE-XX] [PLAN-XX]: Stop the waste memory made while a game runs, with `UniRx` kept
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2824,3 +2825,21 @@ Cause (read from the code; the run on the PC checks it): since TASK-110 (`d9fe87
 **Not covered by this step:** the order of the `Update` calls (the trace before `InputMapper`) is not changed. The call of `Input.GetJoystickNames()` every frame makes an array every frame (a break of zero GC), and is a task of its own.
 
 **Checked on the PC (fourth step):** the same check. The answer ends with `CAUGHT none` after the play of the title scene has run for more than 10 seconds.
+
+### TASK-113
+
+Put in on 2026-12-22, on the word of the master. **Not started: it needs its own GO, and a spec for each place before any code.**
+
+**`UniRx` is kept.** A run of 25 streams of `Where` and `Subscribe` in .NET 8 made 0 bytes in a frame, so a move to R3 does not take away any waste memory. `UniRx` has had no new work since February 2024, and its maker points to R3. The move is looked at again only when a new Unity stops `UniRx`, or when `Scripts/Players` is written again.
+
+The places that make waste memory (read from the code; the sizes are from .NET 8, not from Unity):
+
+1. `Scripts/InputMapper.cs`, `mapGamepad()`: `Input.GetJoystickNames()` makes an array in every frame. This one comes first.
+2. `FindState` of `SimpleAnimation`: 88 bytes for each call of `Play`. It is in the games, not here: see `stemic` TASK-034.
+3. `Scripts/Systems/NoticeSystem.cs`: `string.Format` for the mode text, 48 bytes each time.
+4. `Scripts/Extensions.cs`, `Like`: each read of `name` makes a new string.
+5. `Scripts/Players/Human.cs`: `Observable.Timer` in the stop of a jump, near 800 bytes each time.
+6. `Scripts/Core/Evaluator.cs`: `Evaluate` reads the text of the condition again each time, near 1209 bytes. It is 0 when the tree is kept.
+7. `GermioLog` is on when nothing is set.
+
+**Done, once**: each place has a measure in a true Unity before and after its change, and the one after is 0.
