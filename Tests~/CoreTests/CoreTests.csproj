@@ -105,6 +105,7 @@
     <Compile Include="ComputedButtonStateTests.cs" />
     <Compile Include="CookbookDebugTests.cs" />
     <Compile Include="CookbookExamplesTests.cs" />
+    <Compile Include="PackageNeedsTests.cs" />
     <Compile Include="DeedRequestedTests.cs" />
     <Compile Include="EdgeCaseTests.cs" />
     <Compile Include="EvaluatorAdvancedTests.cs" />

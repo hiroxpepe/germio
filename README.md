@@ -50,7 +50,7 @@ with `dotnet test`. Rows 3 to 5 were counted.
 
 | No. | What | Result |
 | --- | --- | --- |
-| 1 | `Tests~/CoreTests` | 774 tests, all passed |
+| 1 | `Tests~/CoreTests` | 778 tests, all passed |
 | 2 | `Tests~/ConventionTests` (how every line of C# in `Scripts/` is written) | 106 tests, all passed |
 | 3 | C# files in `Scripts/` | 72 |
 | 4 | Different Validator codes (`V…`) that appear in `Scripts/` | 29 |
@@ -478,7 +478,24 @@ git submodule add https://github.com/hiroxpepe/germio.git \
     game/Assets/Plugins/Germio
 ```
 
-Needs: Unity 6 LTS + Newtonsoft.Json (`com.unity.nuget.newtonsoft-json`)
+### What it needs
+
+Unity 6 LTS (6000.0 or later). An older Unity does not build it: the code
+uses `linearVelocity`, a name that came in with Unity 6.
+
+| No. | Part | Used for | How it gets into your project |
+| --- | --- | --- | --- |
+| 1 | `Unity.InputSystem` (`com.unity.inputsystem`) | the buttons and the pad | by itself, with `package.json` |
+| 2 | Unity UI (`com.unity.ugui`) | the text on the screen | by itself, with `package.json` |
+| 3 | `UniRx` ([`neuecc/UniRx`](https://github.com/neuecc/UniRx)) | the streams in `Human` and the systems | **by hand**, for example into `Assets/Plugins/UniRx` |
+| 4 | `SimpleAnimationComponent` (`SimpleAnimation`, by Unity Technologies) | playing the motions of `Human` | **by hand**, for example into `Assets/Vendors/SimpleAnimationComponent` |
+| 5 | `Newtonsoft.Json` | reading `germio.json` | **by hand**: the package `com.unity.nuget.newtonsoft-json`, or `Newtonsoft.Json.dll` in `Assets/Plugins`. One of the two is enough |
+
+Rows 3 to 5 are not in `package.json`. Unity cannot get rows 3 and 4 by
+name, and a game may hold the file of row 5 already.
+For rows 3 and 4, the `.asmdef` file must have the name in the table.
+
+### First steps
 
 1. Put your own scenario at `Assets/StreamingAssets/germio.json`
 2. Open `Germio > Dashboard`, in the Unity Editor, to check it
@@ -491,7 +508,7 @@ Needs: Unity 6 LTS + Newtonsoft.Json (`com.unity.nuget.newtonsoft-json`)
 | Paper | What it is for |
 | --- | --- |
 | [LLM Workflow Guide](docs/llm_workflow_guide.md) | a start-to-end guide for writing with an LLM |
-| [Pattern Library Cookbook](docs/dsl_cookbook.md) | 32 ready-to-use patterns |
+| [Pattern Library Cookbook](docs/dsl_cookbook.md) | 34 ready-to-use patterns |
 | [DSL Specification](docs/dsl_spec.md) | the EBNF grammar for conditions |
 | [LLM-First Design](docs/llm_design_spec.md) | design rules G9-G21 |
 | [Naming Convention](docs/naming_spec.md) | the G16-G18 naming theorem |

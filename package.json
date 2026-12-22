@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "displayName": "Germio",
   "description": "Data-driven scenario and rule engine for Unity: nodes, rules, a DSL evaluator, and the world's own history.",
-  "unity": "2022.3",
+  "unity": "6000.0",
   "author": {
     "name": "STUDIO MeowToon",
     "url": "https://github.com/hiroxpepe"
   },
-  "dependencies": {},
+  "dependencies": {
+    "com.unity.inputsystem": "1.14.0",
+    "com.unity.ugui": "2.0.0"
+  },
   "keywords": [
     "scenario",
     "rule-engine",
