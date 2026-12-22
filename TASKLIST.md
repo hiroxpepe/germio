@@ -110,6 +110,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
 + [ ] TASK-113 [PHASE-XX] [PLAN-XX]: Stop the waste memory made while a game runs, with `UniRx` kept
 + [x] TASK-114 [PHASE-XX] [PLAN-XX]: Stop the browser editor from changing what it does not know
++ [ ] TASK-115 [PHASE-XX] [PLAN-XX]: Put right how the body knows it is on the ground, so a jump is not stopped
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2884,3 +2885,139 @@ Put in on 2026-12-22, on the GO of the master. It is about the plain browser pag
 **Not in this task**: a form for `request_deed` and `update_need`, and the other rules of `Validator.cs` that the page does not have (V028 to V034, V036, V037).
 
 **Done, once**: all the tests of `Editor` are green, and a save of every rule in the `germio.json` of `stemic`, `flugi`, and `tropika` with no change gives the same rule.
+
+### TASK-115
+
+Put in on 2026-12-22, by the master's word ("not a quick fix of one case: make the body right from the root"; "write the spec only, the code is for tomorrow"). **Not started: the code waits for the GO of the master.** It is a bug of `Scripts/Players/Human.cs`, and not of the NPC: a player who jumps at the same place gets the same (read from the code, not seen on the PC yet).
+
+**What was seen.** In a run of the NPC in `Level_1` of `stemic` (`modio_move_20261222_133312.log`, at 24.74 and 25.36 seconds), the body jumped two times next to the line where two floors of one height meet (x `-0.25`). Each time the speed was `0` right after the first step of the jump, and the second time the body fell. In 9 runs the jump button was pressed 32 times, and these 2 are the only jumps that stopped.
+
+| No. | Fact | Number |
+| --- | --- | --- |
+| 1 | The speed up after the first step of a good jump | `5.80` (`6.0` less one step of the pull down) |
+| 2 | The same, in the 2 jumps that stopped | `0` |
+| 3 | Where the body starts to touch the next floor, from the `0.15` between its middle and its side and the contact room `0.01` of each side | x `-0.170` |
+| 4 | Where the 2 jumps started, and the step before | `-0.171` after `-0.165`, and `-0.174` after `-0.169` |
+
+**The cause.** `DoUpdate.Grounded` is not the state of the body now. It is a mark that a first touch puts on, and only the jump button takes off. Four places in `Human.cs` put it on (the touch of a block, the touch of a ground, and two in Freeze). What comes from it:
+
+| No. | What goes wrong | Seen in |
+| --- | --- | --- |
+| 1 | A touch of the next floor while the body goes up is taken as a landing, and the jump is stopped | the log and the code |
+| 2 | The side or the under face of a ground puts the mark on | the code |
+| 3 | A body that walks off an edge keeps the mark, so it can jump in the air | the code |
+| 4 | Freeze puts the mark on in the air, at the side of a block | the code |
+| 5 | `isUpOrDown()` looks at the height of 9 frames before, put to `0.1`: with the same speed down (`1.37`), one landing stopped the body and one did not | the log |
+
+**The rule.** One part says if the body is on the ground, from its touches and the time without them.
+
+| No. | The body | What it is |
+| --- | --- | --- |
+| 1 | Touched from under, and going up at `2.0` a second or less | On the ground |
+| 2 | Touched from under, and going up at more than `2.0` a second | The touch is not taken |
+| 3 | Touched at the side or from over only | The touch is not taken |
+| 4 | No touch taken for `0.1` seconds or less | On the ground still |
+| 5 | No touch taken for more than `0.1` seconds | In the air |
+| 6 | The jump button is taken | In the air at once |
+| 7 | In the air, and then row 1 | A landing: the body is stopped, on a ground and on a block in the same way |
+| 8 | The body sleeps (Unity gives no touch call for it) | No change |
+| 9 | Climbing, and on the ground | Rows 1 to 5 |
+| 10 | Climbing, and in the air | No touch is taken, so the landing comes after the climb is ended |
+
+**Why these numbers.**
+
+1. `2.0`: the most seen on the ground is `0.93` (the end of a climb), and the least of a jump, by the code, is `4.60` (`4.8` less one step).
+2. `0.1` seconds: the body leaves the floor for a short time when it only walks over a step or a line (`0.02` to `0.07` seconds, 5 times in 9 runs). A jump pressed then must not be lost.
+3. In the 9 runs, a landing came 16 times with the up button held. The 14 that stop the body today were all in the air for `0.12` seconds or more, so all of them still stop. The other 2 (`0.14` and `0.18`) will stop too.
+4. A first idea, to stop only a landing with a speed down of `1.0` or more, was wrong. At the end of a climb the body comes onto a block with a speed down of `0.64` or less, and it would have run on over the block (13 of the 16).
+
+**The part, in `Scripts/Core/FootState.cs` (new, namespace `Germio.Core`, `public sealed class FootState`, no Unity, makes nothing after it is made):**
+
+| No. | Name | What it does |
+| --- | --- | --- |
+| 1 | `const float UP_LEAST = 0.707f` | The least up part of a normal that is from under (45 degrees) |
+| 2 | `const float RISE_MOST = 2.0f` | Rows 1 and 2 of the rule |
+| 3 | `const float KEEP_SECONDS = 0.1f` | Rows 4 and 5 of the rule |
+| 4 | `bool Grounded { get; }` | On the ground or not. `false` at the start |
+| 5 | `bool Touch(float x, float y, float z, float rise, bool climbing)` | One touch of this step: the normal (from the piece to the body, its length `1`), and the speed up of the body. It gives `true` only for a landing |
+| 6 | `void Step(float seconds, bool asleep)` | Called at the start of each `FixedUpdate`. It ends the step before: a touch was taken, or `seconds` more have gone with none. When `asleep` is `true`, no time goes |
+| 7 | `void Leap()` | The jump button is taken: in the air at once |
+
+A touch is from under when its own `y` is `UP_LEAST` or more, or when the normals of all the touches of this step, put together and made `1` long, have a `y` of `UP_LEAST` or more. The second half is for a body held between two edges with a small space between them (at a space of `0.25`, each normal has a `y` of `0.55` only). A sum shorter than `0.01` is from no way. No level of `stemic` has such a space today.
+
+**What changes in `Scripts/Players/Human.cs`:**
+
+| No. | Where | Change |
+| --- | --- | --- |
+| 1 | `OnCollisionEnter` of a ground or a block | The kind of the piece is read by name here, one time, and its id is kept in a `HashSet<int>`. Then the touch goes to `FootState.Touch` |
+| 2 | `OnCollisionStay` | When the id is kept, the touch goes to `FootState.Touch`. No name is read, so nothing is made |
+| 3 | The normal | `GetContacts` into one array of 8 made once; the normals put together and made `1` long. `rise` is `rb.linearVelocity.y` |
+| 4 | A landing (`Touch` gives `true`) | The sound `Grounded`, `useGravity = true`, the speed made `0`, the angles x and z made `0`, and `OnGrounded`. In one method, for a ground and a block |
+| 5 | The start of `FixedUpdate`, before every other stream | `FootState.Step(seconds: Time.fixedDeltaTime, asleep: rb.IsSleeping())` |
+| 6 | The jump button | `FootState.Leap()` in place of `DoUpdate.Grounded = false` |
+| 7 | `DoUpdate.Grounded` | Given from `FootState.Grounded` after each of the three calls, in one method. The four places that put it to `true` go out |
+| 8 | `isUpOrDown()` | Goes out |
+
+`DoUpdate.Grounded` can still be set, as `tropika` sets it in two places of its own (`Human_Holdable.cs`), and its code must still build.
+
+**What the player will feel:**
+
+1. More than `0.1` seconds after walking off an edge, no jump can be made in the air.
+2. To let go of the up button while falling does not stop the body in the air.
+3. A walk from one block to the next one of the same height does not stop the body each time.
+
+**Not in this task:**
+
+1. `isDown()` in the stop of a jump still looks at the height of 9 frames before. The heights of the jumps of the NPC are made from it.
+2. The two places in `tropika` that put the mark on.
+3. `modio` has the same look at the normal (`Touch.SideOf`, `ContactEdge`). It is to be made one with this part after the check on the PC.
+4. The `Observable.Timer` in the stop of a jump (`TASK-113`).
+
+**How to check it — write these Red first, in `Tests~/CoreTests/FootStateTests.cs` (new, namespace `Germio.Tests.Core`), no Unity needed at all.** `Scripts/Core/FootState.cs` and the test file go in `Tests~/CoreTests/CoreTests.csproj`. "Air of n" is: `Step(0.02f, false)` one time to end the last touch, then n times more. "Floor" is `Touch(0f, 1f, 0f, rise: 0f, climbing: false)`.
+
+| No. | Do | See |
+| --- | --- | --- |
+| 1 | Nothing | `Grounded` is `false` |
+| 2 | Floor | It gives `true`, and `Grounded` is `true` |
+| 3 | Floor two times in one step | The second gives `false` |
+| 4 | Floor, `Leap()` | `Grounded` is `false` |
+| 5 | Floor, `Leap()`, `Touch(0.47f, 0.88f, 0f, rise: 5.8f, climbing: false)` | It gives `false`, and `Grounded` is `false` (the bug that was seen) |
+| 6 | The same with `rise: 4.6f` | The same (the least jump) |
+| 7 | Floor, `Leap()`, `Touch(0f, 1f, 0f, rise: 0f, climbing: false)` | It gives `true` (the head was held, so the body did not go up) |
+| 8 | `Touch(0f, 1f, 0f, rise: 0.93f, climbing: false)` | It gives `true` (the end of a climb) |
+| 9 | `Touch(1f, 0f, 0f, rise: 0f, climbing: false)` | It gives `false`, and `Grounded` is `false` |
+| 10 | `Touch(0f, -1f, 0f, rise: 0f, climbing: false)` | The same |
+| 11 | `Touch(0.835f, 0.55f, 0f, ...)` alone | The same |
+| 12 | Row 11, then `Touch(-0.835f, 0.55f, 0f, ...)` in the same step | The second gives `true` |
+| 13 | Row 11, `Step`, then the second touch of row 12 | It gives `false` (not in the same step) |
+| 14 | `Touch(1f, 0f, 0f, ...)`, then `Touch(-1f, 0f, 0f, ...)` in the same step | `Grounded` is `false` |
+| 15 | Floor, air of 4 | `Grounded` is `true` (`0.08` seconds) |
+| 16 | Floor, air of 7 | `Grounded` is `false` (`0.14` seconds) |
+| 17 | Floor, air of 3, floor | The last gives `false` (a short time off the floor is no landing) |
+| 18 | Floor, air of 7, floor | The last gives `true` |
+| 19 | Floor, `Step(0.02f, asleep: true)` 50 times | `Grounded` is `true` |
+| 20 | In the air, `Touch(0f, 1f, 0f, rise: 0f, climbing: true)`, then floor | The first gives `false`, the second `true` |
+| 21 | Floor, then 50 times `Step` and `Touch(0f, 1f, 0f, rise: 0f, climbing: true)` | `Grounded` is `true` all the time |
+| 22 | 1000 times `Touch`, `Step` and `Leap` | `GC.GetAllocatedBytesForCurrentThread()` does not change |
+
+And in `Tests~/CoreTests/HumanSourceTests.cs` (new), on the text of `Human.cs`:
+
+1. The text `isUpOrDown` is not in it
+2. The text `DoUpdate.Grounded = true` is not in it, and `DoUpdate.Grounded =` is in it one time only
+3. `FootState` gets `Step(` before the first `AddForce(`
+4. The stream of `OnCollisionStayAsObservable()` that calls `Touch(` holds no `Like(`
+
+These tests hold the rule only. How it is tied to Unity is checked on the PC.
+
+**The check on the PC**, in this order:
+
+| No. | What | Good when |
+| --- | --- | --- |
+| 1 | Before the change: 10 jumps over the line of `Level_1` (x `-0.25`, z `16.25`). The body is put at x `0.60`, `0.61`, up to `0.69`, facing `-x`; up and `y` are held, and `b` is pressed at the first place with x `-0.10` or less | 1 or more stops at once (near 3 are looked for: a step is near `0.1` long, so the 10 places go over all of one step). If none stops, the check itself is wrong, and is made right first |
+| 2 | After the change: the same 10 jumps | None stops |
+| 3 | After the change: the NPC, `Level_1` 3 runs, `Level_2` and `Level_3` 1 run each, after one run that is not counted | No jump stops at once, and no body runs on over a block at the end of a climb |
+| 4 | The console of the editor | No error |
+
+For rows 1 and 2, the buttons come from `PlayTraceDriver`. It reads `Logs/germio_check_<scene>.tsv` when that file is there, and the file of the master (`germio_master_<scene>.tsv`) when it is not, so the plays of the master are never written over. The file of the check is taken away after it.
+
+**Done, once**: the tests are green, the four checks on the PC are good, and the words on Freeze in `docs/npc_input_compat_checklist.md` say the new state.
