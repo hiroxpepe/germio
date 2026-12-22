@@ -123,7 +123,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-056 [PHASE-XX]: Check a deed condition after the mark is put in place
 + [x] TASK-057 [PHASE-XX]: Leave actor empty where a Zone fires the rule
 + [x] TASK-058 [PHASE-XX]: V036 — an actor no persona holds is an error
-+ [ ] TASK-077 [PHASE-XX] [PLAN-XX]: Put the papers on the scene sync and the book of examples into Basic English
++ [ ] TASK-077 [PHASE-XX] [PLAN-XX]: Put the paper on the scene sync into Basic English
 + [ ] TASK-078 [PHASE-XX] [PLAN-XX]: Put the short English account and the safety paper into Basic English
 + [ ] TASK-079 [PHASE-XX] [PLAN-XX]: Put the two papers on the language model into Basic English
 + [ ] TASK-080 [PHASE-XX] [PLAN-XX]: Put the papers on saving, the server, and names into Basic English
@@ -2156,7 +2156,7 @@ sounds made ready; how they match is not yet settled. Do this after `signo`'s TA
 
 ### TASK-077
 
-Cut out of the old TASK-006 on 2026-11-14, so that each task is 8 hours or less. `docs/scene_code_sync_spec.md` (48), `docs/dsl_cookbook.md` (42) do not pass the Basic English check (the number is of words not allowed, counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: `tools/basic_english_cli.js` gives no error on each of these files, and the commit hook takes them.
+Cut out of the old TASK-006 on 2026-11-14, so that each task is 8 hours or less. `docs/scene_code_sync_spec.md` (48) does not pass the Basic English check (the number is of words not allowed, counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: `tools/basic_english_cli.js` gives no error on each of these files, and the commit hook takes them.
 
 ### TASK-078
 

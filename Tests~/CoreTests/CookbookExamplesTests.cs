@@ -113,10 +113,64 @@ namespace Germio.Tests.Core {
         }
 
         [Test]
+        public void Cookbook_NamesEveryCommand() {
+            var missing = typeof(Command).GetProperties()
+                .Select(p => p.Name)
+                .Where(name => !_cookbook!.Contains(value: $"\"{name}\""))
+                .ToList();
+
+            Assert.That(missing, Is.Empty,
+                "Every command of Data.cs must be in a JSON example of the cookbook, or an LLM cannot use it");
+        }
+
+        [Test]
+        public void Section8_EveryExample_HasNoError() {
+            var examples = section8Examples();
+            Assert.That(examples, Is.Not.Empty, "Section 8 must hold JSON examples");
+            foreach (var scenario in examples) {
+                var results = Validator.Validate(scenario: scenario)
+                    .Where(r => r.Severity == ValidationLevel.Error);
+                Assert.That(results.Select(r => $"{r.RuleID} {r.Message}"), Is.Empty);
+            }
+        }
+
+        [Test]
+        public void Section8_NewGameExample_ClearsAllThree_ThenGivesTheLivesBack() {
+            var scenario = section8Examples().First();
+            var state = scenario.initial_state;
+            state.current_node = "title";
+            state.flags["stage1_clear"] = true;
+            state.counters["score"] = 500f;
+            state.counters["lives"] = 0f;
+            state.inventory["key_item"] = 2;
+            state.persistence["player_name"] = "Aria";
+            var store = new Store(scenario: scenario);
+
+            store.DispatchTrigger(trigger_id: "_on_enter_node");
+
+            Assert.That(state.flags, Is.Empty);
+            Assert.That(state.inventory, Is.Empty);
+            Assert.That(state.counters.ContainsKey("score"), Is.False);
+            Assert.That(state.counters["lives"], Is.EqualTo(3f));
+            Assert.That(state.persistence["player_name"], Is.EqualTo("Aria"));
+        }
+
+        [Test]
         public void CookbookExamplesTests_IsInCorrectNamespace() {
             Assert.That(typeof(CookbookExamplesTests).Namespace,
                 Is.EqualTo("Germio.Tests.Core"),
                 "G18: test namespace must be Germio.Tests.Core");
+        }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // private Methods [verb]
+
+        System.Collections.Generic.List<Scenario> section8Examples() {
+            int start = _cookbook!.IndexOf(value: "## Section 8", comparisonType: System.StringComparison.Ordinal);
+            if (start < 0) { return new System.Collections.Generic.List<Scenario>(); }
+            return Regex.Matches(_cookbook![start..], @"```json\s*\n(.*?)\n```", RegexOptions.Singleline)
+                .Select(m => JsonConvert.DeserializeObject<Scenario>(m.Groups[1].Value)!)
+                .ToList();
         }
     }
 }

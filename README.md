@@ -45,16 +45,16 @@ flowchart TB
 
 ## What has been measured
 
-Measured on 2026-12-21, on the master branch. Rows 1 and 2 were run
+Measured on 2026-12-22, on the master branch. Rows 1 and 2 were run
 with `dotnet test`. Rows 3 to 5 were counted.
 
 | No. | What | Result |
 | --- | --- | --- |
-| 1 | `Tests~/CoreTests` | 771 tests, all passed |
+| 1 | `Tests~/CoreTests` | 774 tests, all passed |
 | 2 | `Tests~/ConventionTests` (how every line of C# in `Scripts/` is written) | 106 tests, all passed |
 | 3 | C# files in `Scripts/` | 72 |
-| 4 | Different Validator codes (`V…`) that appear in `Scripts/` | 56 |
-| 5 | Ready-made patterns in the [pattern list](docs/dsl_cookbook.md) | 32 |
+| 4 | Different Validator codes (`V…`) that appear in `Scripts/` | 29 |
+| 5 | Ready-made patterns in the [pattern list](docs/dsl_cookbook.md) | 34 |
 
 Not measured here: speed, and memory use while a game runs.
 

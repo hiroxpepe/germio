@@ -1,20 +1,20 @@
-# Germio Cookbook — Pattern Library for LLM-Native Authoring
+# Germio Pattern Book — Pattern Library for LLM-Native Authoring
 
-> **Version**: 2.2
+> **Version**: 2.3
 > **Authors**: STUDIO MeowToon
-> **Meant for**: an LLM agent writing `germio.json`, and a human reviewer reading these patterns
+> **For**: an LLM agent writing `germio.json`, and a person who checks it, reading these patterns
 
 ---
 
 > ## A Warning — Do Not Follow These Patterns Word for Word Yet
 >
-> This cookbook was written before it was fully checked against the running code, and it holds a **known gap against how the game truly runs now**:
+> This book was written before it was fully checked against the running code, and it holds a **known gap against how the game truly runs now**:
 >
 > **`next[].condition` is NOT read by the running game.** `Store.GetNextNode` exists, but nothing calls it; `Store.DispatchTrigger` only ever fires `rules[]`, and never looks at `next[]` at all. The `next[]` array is only read by the **Validator** (its V006/V011/V012 checks) and by **Grapher** (for a Mermaid picture). To truly move between nodes while the game runs, a Rule must run `command.request_transition: "<target_node_id>"`.
 >
-> Most patterns below (1.1 through 5.x) show a gate on a transition written as `next[].condition`. Read those `next[]` blocks as **a plain hint for the Validator and for the picture Grapher draws**, not as something that truly steers the game while it runs. The `Assets/StreamingAssets/germio.json` shipped with the game follows the correct pattern instead: every node's `next[]` is left empty, and every real transition lives inside a Rule, through `command.request_transition`.
+> Most patterns below (1.1 through 5.x) show a gate on a transition written as `next[].condition`. Read those `next[]` blocks as **a plain hint for the Validator and for the picture Grapher draws**, not as something that truly guides the game while it runs. The `Assets/StreamingAssets/germio.json` shipped with the game follows the correct pattern instead: every node's `next[]` is left empty, and every real transition lives inside a Rule, through `command.request_transition`.
 >
-> This cookbook will be rewritten once Phase 6 (the LLM dogfood test) makes clear which way of writing this is the one true way. Until then, **choose the working `request_transition` pattern over the `next[].condition` pattern shown here**.
+> This book will be rewritten once Phase 6 (the LLM dogfood test) makes clear which way of writing this is the one true way. Until then, **choose the working `request_transition` pattern over the `next[].condition` pattern shown here**.
 
 ---
 
@@ -23,10 +23,10 @@
 This document is a **library of patterns** for writing `germio.json`.
 For each common need in how a game moves forward, it shows:
 
-1. the intent (what the builder wanted)
+1. the aim (what the builder wanted)
 2. the smallest piece of JSON that gives it to them
 3. why this pattern is the one to choose (against other ways to do it)
-4. common mistakes an LLM tends to make, to steer clear of
+4. common mistakes an LLM tends to make, to keep away from
 
 Every JSON example here is checked by `CookbookExamplesTests.cs`, in the
 test suite.
@@ -42,6 +42,9 @@ test suite.
 | a scene change (a hint only, not read while running) | `next[].id`, with an optional `condition` | `{ "id": "lv_02", "condition": "flags.goal == true" }` |
 | data shared across scenes | `state.persistence` / `set_persistence` | `{ "key": "player_name", "value": "Aria" }` |
 | a one-time UI notify (e.g. a "Level Clear!" message) | `command.request_notify` | `"command": { "request_notify": "level_clear" }` |
+| clear every flag, counter, or item (a new game) | `command.reset_flags`, `reset_counters`, `reset_inventory` | `"command": { "reset_flags": true }` (Pattern 8.1) |
+| an NPC goes somewhere and does something | `command.request_deed`, inside a Rule with an `actor` | Pattern 8.2 |
+| change how much an NPC wants something | `command.update_need` | `"update_need": [ { "key": "curiosity", "delta": -25.0 } ]` (Pattern 8.2) |
 
 ---
 
@@ -49,7 +52,7 @@ test suite.
 
 ### Pattern 1.1 — a plain, 3-stage chain
 
-**Intent**: a player clears Stage 1, then Stage 2, then reaches the
+**Aim**: a player clears Stage 1, then Stage 2, then reaches the
 ending.
 
 **Pattern**:
@@ -152,8 +155,8 @@ gates the transition until that flag is set.
 
 ### Pattern 1.2 — branching, based on a flag
 
-**Intent**: after a key event in Stage 1, the player takes either the
-"hero route" or the "thief route".
+**Aim**: after a key event in Stage 1, the player takes either the
+"hero route" or the `thief` route.
 
 **Pattern**:
 
@@ -239,19 +242,19 @@ gates the transition until that flag is set.
 }
 ```
 
-**Why this pattern**: two flags that can never both be true steer which
+**Why this pattern**: two flags that can never both be true pick which
 branch turns on. Only one `next` condition can hold true at once.
 
 **Mistakes to avoid**:
 
 + wrong: branching with no `once: true` — the rule may fire more than
-  once if triggers happen to overlap
+  once if two triggers come together
 
 ---
 
-### Pattern 1.3 — branching, based on a counter's threshold
+### Pattern 1.3 — branching, based on the limit of a counter
 
-**Intent**: a player who scored 1000 or more goes to the hard route;
+**Aim**: a player who scored 1000 or more goes to the hard route;
 everyone else goes to the normal route.
 
 **Pattern**:
@@ -327,7 +330,7 @@ everyone else goes to the normal route.
 }
 ```
 
-**Why this pattern**: comparing a counter against a threshold, right
+**Why this pattern**: comparing a counter against a limit, right
 inside `next[].condition`, gives a score-gated route with no need to turn
 it into a flag first.
 
@@ -340,7 +343,7 @@ it into a flag first.
 
 ### Pattern 1.4 — an optional bonus stage
 
-**Intent**: a player who found a hidden key can enter the bonus stage;
+**Aim**: a player who found a hidden key can enter the bonus stage;
 everyone else skips straight to Stage 2.
 
 **Pattern**:
@@ -453,7 +456,7 @@ the same place (`lv_stage2`). The Validator allows this, since
 
 ### Pattern 1.5 — a 5-stage chain (an action game)
 
-**Intent**: a classic 5-stage action game: 1-1 → 1-2 → 1-3 → 1-4 → 1-5
+**Aim**: a classic 5-stage action game: 1-1 → 1-2 → 1-3 → 1-4 → 1-5
 (the boss).
 
 **Pattern**:
@@ -630,7 +633,7 @@ chain".
 
 ### Pattern 2.1 — a goal zone leads to a stage clear
 
-**Intent**: a player reaches the goal zone, and the stage ends.
+**Aim**: a player reaches the goal zone, and the stage ends.
 
 **Pattern**:
 
@@ -700,7 +703,7 @@ the zone" event (the trigger) apart from the logic for the transition
 
 ### Pattern 2.2 — a time limit (a counter reaching zero)
 
-**Intent**: a timer counts down; once time runs out, the player loses.
+**Aim**: a clock counts down; once time runs out, the player loses.
 
 **Pattern**:
 
@@ -787,7 +790,7 @@ the zone" event (the trigger) apart from the logic for the transition
 }
 ```
 
-**Why this pattern**: the timer's own tick uses `once: false` (it
+**Why this pattern**: each tick of the clock uses `once: false` (it
 repeats), with `"op": "Sub"`. Both the win condition and the lose
 condition are written as `next` entries at the same level.
 
@@ -800,7 +803,7 @@ condition are written as `next` entries at the same level.
 
 ### Pattern 2.3 — a lives system
 
-**Intent**: a player starts with 3 lives; losing all of them leads to a
+**Aim**: a player starts with 3 lives; losing all of them leads to a
 game over.
 
 **Pattern**:
@@ -888,15 +891,15 @@ game over.
 }
 ```
 
-**Why this pattern**: the "lose a life" rule is guarded by
+**Why this pattern**: the "lose a life" rule is held back by
 `counters.lives > 0`, so lives never drop below zero. Both the lose path
 and the win path are `next` entries, checked in order.
 
 ---
 
-### Pattern 2.4 — a continue mechanic
+### Pattern 2.4 — a way to continue
 
-**Intent**: a player has 3 lives and 3 continues. Each continue refills
+**Aim**: a player has 3 lives and 3 continues. Each continue fills up
 the lives. It is only a game over once both reach zero.
 
 **Pattern**:
@@ -989,7 +992,7 @@ lv_stage`), which would trip Validator V012.
 
 + wrong: a loop in the transitions: `lv_game_over → lv_stage` trips
   V012 (a loop found in the transition chain). Handle a continue
-  *within* the stage itself, rather than looping back from a separate
+  *within* the stage itself, rather than going back from a separate
   game-over screen.
 + wrong: leaving out the `condition` that keeps things apart: dropping
   `counters.lives > 0` from `rule_lose_life` lets lives go below zero on
@@ -997,8 +1000,8 @@ lv_stage`), which would trip Validator V012.
 
 ### Pattern 2.5 — a score attack (no lose condition, time-limited)
 
-**Intent**: score as high as you can within the time limit; this
-always leads to the ranking screen.
+**Aim**: score as high as you can within the time limit; this
+always leads to the screen of best scores.
 
 **Pattern**:
 
@@ -1075,7 +1078,7 @@ always leads to the ranking screen.
 ```
 
 **Why this pattern**: there is no lose condition written in plain terms.
-The game always moves on to ranking once `time_left <= 0`. The score
+The game always moves on to `lv_ranking` once `time_left <= 0`. The score
 builds up through rules marked `once: false`.
 
 ---
@@ -1084,7 +1087,7 @@ builds up through rules marked `once: false`.
 
 ### Pattern 3.1 — a locked door (needs a key item)
 
-**Intent**: a door can only be opened once the player holds at least one
+**Aim**: a door can only be opened once the player holds at least one
 key.
 
 **Pattern**:
@@ -1158,9 +1161,9 @@ key.
 
 ---
 
-### Pattern 3.2 — a consumable item (a potion, ammo, and so on)
+### Pattern 3.2 — an item that is used up (a drink that gives life back, and so on)
 
-**Intent**: a player picks up potions; each pickup adds 1. Using a potion
+**Aim**: a player picks up drinks; each one adds 1. Using a drink
 takes away 1.
 
 **Pattern**:
@@ -1247,14 +1250,14 @@ takes away 1.
 }
 ```
 
-**Why this pattern**: `delta: -1` is used for using it up, guarded by
+**Why this pattern**: `delta: -1` is used for using it up, held back by
 `inventory.potion >= 1`, so it never drops below zero.
 
 ---
 
-### Pattern 3.3 — a multi-key puzzle (3 keys needed)
+### Pattern 3.3 — a puzzle of more than one key (3 keys needed)
 
-**Intent**: a door needs 3 different keys before it can be opened.
+**Aim**: a door needs 3 different keys before it can be opened.
 
 **Pattern**:
 
@@ -1346,9 +1349,9 @@ cannot stack.
 
 ---
 
-### Pattern 3.4 — an item upgrade (gathering N stones sets a flag)
+### Pattern 3.4 — a better item (gathering N stones sets a flag)
 
-**Intent**: gathering 3 magic stones unlocks the magic-sword flag.
+**Aim**: gathering 3 magic stones sets the flag for the magic blade.
 
 **Pattern**:
 
@@ -1422,18 +1425,18 @@ cannot stack.
 }
 ```
 
-**Why this pattern**: the upgrade check fires when
-`signal_upgrade_check` is sent (say, the player presses an upgrade
+**Why this pattern**: the check for the better item fires when
+`signal_upgrade_check` is sent (say, the player presses a
 button) AND the stone count is enough.
 
 ---
 
 ## Section 4: ADV / Branching Story Patterns
 
-### Pattern 4.1 — a multi-route choice (3 routes from a hub)
+### Pattern 4.1 — a choice of routes (3 routes from one place)
 
-**Intent**: at a crossroads, the player picks one of three routes,
-through a dialogue signal.
+**Aim**: where three roads meet, the player picks one of three routes,
+through a signal of a talk.
 
 **Pattern**:
 
@@ -1544,14 +1547,14 @@ through a dialogue signal.
 ```
 
 **Why this pattern**: three flags that can never both be true, each set
-by its own dialogue signal. Only one `next` condition can hold true at
-once (as long as the signals never overlap).
+by the signal of its own talk. Only one `next` condition can hold true at
+once (as long as the signals never come together).
 
 ---
 
-### Pattern 4.2 — a karma system (a counter shapes the ending)
+### Pattern 4.2 — a `karma` system (a counter shapes the ending)
 
-**Intent**: kind choices raise karma; karma of 10 or more leads to the
+**Aim**: kind choices raise `karma`; a `karma` of 10 or more leads to the
 good ending.
 
 **Pattern**:
@@ -1640,15 +1643,15 @@ good ending.
 ```
 
 **Why this pattern**: comparing a counter, right inside
-`next[].condition`, gives a natural threshold to route on. The bad
-ending is guarded with `&& counters.karma < 10`, so it never wrongly
+`next[].condition`, gives a natural limit to route on. The bad
+ending is held back with `&& counters.karma < 10`, so it never
 turns on.
 
 ---
 
 ### Pattern 4.3 — data that lasts across scenes (a cross-scene save)
 
-**Intent**: hold onto the player's chosen name and difficulty, so they
+**Aim**: hold onto the player's chosen name and difficulty, so they
 last through a scene change.
 
 **Pattern**:
@@ -1724,7 +1727,7 @@ last through a scene change.
 ```
 
 **Why this pattern**: `set_persistence` holds a string value that lives
-on through a scene reload. Unlike `flags` or `counters`,
+on through a new load of the scene. Unlike `flags` or `counters`,
 `persistence`'s values must always be strings.
 
 **Mistakes to avoid**:
@@ -1736,7 +1739,7 @@ on through a scene reload. Unlike `flags` or `counters`,
 
 ### Pattern 4.4 — more than one ending (two flags decide it)
 
-**Intent**: the true ending needs both `hero_won` AND
+**Aim**: the true ending needs both `hero_won` AND
 `loved_one_saved` to hold; otherwise, it is the normal ending.
 
 **Pattern**:
@@ -1853,9 +1856,9 @@ in between.
 
 ---
 
-### Pattern 4.5 — a chapter gate (unlocking the next chapter)
+### Pattern 4.5 — a chapter gate (opening the next chapter)
 
-**Intent**: Chapter 2 stays locked until every flag from Chapter 1 is
+**Aim**: Chapter 2 stays locked until every flag from Chapter 1 is
 set.
 
 **Pattern**:
@@ -1926,9 +1929,9 @@ the player steps into the end area.
 
 ## Section 5: Boss Fight Patterns
 
-### Pattern 5.1 — a phase change based on an HP threshold
+### Pattern 5.1 — a phase change based on an HP limit
 
-**Intent**: once the boss's HP drops below 50%, Phase 2 begins (it grows
+**Aim**: once the boss's HP drops below 50%, Phase 2 begins (it grows
 angry).
 
 **Pattern**:
@@ -2025,7 +2028,7 @@ died. Phase 2 is its own, separate rule, checked through
 
 ### Pattern 5.2 — a sequence of bosses (beat A, then B)
 
-**Intent**: a player must beat Boss A, then Boss B, before reaching the
+**Aim**: a player must beat Boss A, then Boss B, before reaching the
 final stage.
 
 **Pattern**:
@@ -2122,7 +2125,7 @@ the Final Stage.
 
 ### Pattern 5.3 — an optional boss (only open with the boss key)
 
-**Intent**: a hidden boss room can only be reached once the player has
+**Aim**: a hidden boss room can only be reached once the player has
 picked up the boss key.
 
 **Pattern**:
@@ -2223,7 +2226,7 @@ the castle.
 
 ### Pattern 5.4 — a boss rush (3 bosses, one shared continues counter)
 
-**Intent**: a player fights 3 bosses, one after another; running out of
+**Aim**: a player fights 3 bosses, one after another; running out of
 lives ends the game.
 
 **Pattern**:
@@ -2405,8 +2408,8 @@ own way out.
 
 ### Pattern 5.5 — a boss weak-point system
 
-**Intent**: the boss's weak point is bared once its phase changes;
-damage is raised while it is bared.
+**Aim**: the boss's weak point is open once its phase changes;
+damage is raised while it is open.
 
 **Pattern**:
 
@@ -2507,20 +2510,20 @@ damage is raised while it is bared.
 ```
 
 **Why this pattern**: two trigger listeners, each standing on its own
-(`signal_armor_hit`), work together: one takes armor away, the other
-sets the exposed flag once armor hits zero.
+(`signal_armor_hit`), work together: one takes `armor` away, the other
+sets the exposed flag once `armor` hits zero.
 
 ---
 
 ## Section 6: Common Failure Patterns (Keeping an LLM from Making Things Up)
 
 These patterns show the **correct JSON**, next to a note on what an LLM
-often builds wrongly instead. Put these into your system prompt to keep
+often builds in its place, and is wrong. Put these into your system prompt to keep
 an LLM from making things up.
 
 ### Pattern 6.1 — correct: command fields in snake_case
 
-**Intent**: set a flag on entering the goal zone. (A common mistake:
+**Aim**: set a flag on entering the goal zone. (A common mistake:
 `setFlag`, `updateCounter`)
 
 **The correct pattern**:
@@ -2583,7 +2586,7 @@ an LLM from making things up.
 }
 ```
 
-**NG (mistakes to watch for)**:
+**Mistakes to watch for**:
 
 + wrong: `setFlag: {...}` — must be `set_flag`
 + wrong: `updateCounter: {...}` — must be `update_counter`
@@ -2593,7 +2596,7 @@ an LLM from making things up.
 
 ### Pattern 6.2 — correct: one single `command` object (not a list called `actions`)
 
-**Intent**: raise the score on picking up a coin. (A common mistake: an
+**Aim**: raise the score on picking up a coin. (A common mistake: an
 `actions: [...]` list)
 
 **The correct pattern**:
@@ -2657,17 +2660,17 @@ an LLM from making things up.
 }
 ```
 
-**NG (mistakes to watch for)**:
+**Mistakes to watch for**:
 
 + wrong: `"actions": [{ "update_counter": ... }]` — `Rule.command` is one
   single object, not a list
-+ wrong: `"commands": [...]` — the field is `command` (singular)
++ wrong: `"commands": [...]` — the field is `command` (one, with no `s`)
 
 ---
 
-### Pattern 6.3 — correct: a condition written with dot notation
+### Pattern 6.3 — correct: a condition written with a dot
 
-**Intent**: move on once the score reaches 1000. (A common mistake: a
+**Aim**: move on once the score reaches 1000. (A common mistake: a
 prefix written as `counter:score >= 1000`)
 
 **The correct pattern**:
@@ -2731,7 +2734,7 @@ prefix written as `counter:score >= 1000`)
 }
 ```
 
-**NG (mistakes to watch for)**:
+**Mistakes to watch for**:
 
 + wrong: `"counter:score >= 1000"` — write `"counters.score >= 1000"`
   instead (a dot, and the plural form)
@@ -2754,7 +2757,7 @@ on order, time passed, or how many times something happened.
 
 **Limits on the DSL, in Phase 5.8 v2**:
 
-+ arithmetic operators (`-`, `+`, `*`, `/`) are not supported
++ the operators for sums (`-`, `+`, `*`, `/`) are not supported
 + `now()` has a place set aside for it in the spec, but is not yet built
   in ExprParser
 + a string in quotes is not supported (for example,
@@ -2791,7 +2794,7 @@ its own?)**:
 
 ### Pattern 7.1 — a rescue, based on how many times something failed (adjusting the difficulty on its own)
 
-**Intent**: give a rescue item (`help_item`) to a player who has failed
+**Aim**: give a rescue item (`help_item`) to a player who has failed
 Stage 01 five times or more. A "the world remembers" kind of effect, in
 the style of Hades.
 
@@ -2883,7 +2886,7 @@ target_id=stage_01) >= 5`
 
 ### Pattern 7.2 — an NPC reacting to how many times it was visited (aware of past visits)
 
-**Intent**: give a first-time visitor a long explanation; a returning
+**Aim**: give a first-time visitor a long explanation; a returning
 visitor gets a short greeting instead.
 
 **The key part of the DSL**: `history.count(kind=node_enter,
@@ -2968,14 +2971,14 @@ target_id=shop) >= 2`
 + keeping `counters.shop_visit_count >= 2` on the side copies what the
   history already holds
 + checking elapsed time (such as `now() - history.time_since(...)`)
-  cannot be used yet, since arithmetic operators and `now()` are not
+  cannot be used yet, since the operators for sums and `now()` are not
   supported in the DSL as it stands (this is planned for a later phase)
 
 ---
 
-### Pattern 7.3 — finding a New Game+ (aware of the playthrough)
+### Pattern 7.3 — finding a New Game+ (aware of how many times it was played)
 
-**Intent**: show the true ending to a player on their second playthrough
+**Aim**: show the true ending to a player on their second play
 or later; a first-time player sees the normal ending instead.
 
 **The key part of the DSL**: `history.session_count() >= 2`
@@ -3059,7 +3062,7 @@ or later; a first-time player sees the normal ending instead.
 
 ### Pattern 7.4 — branching, based on the order of past visits (aware of the path taken)
 
-**Intent**: a player who visited the optional dungeon before the boss
+**Aim**: a player who visited the optional dungeon before the boss
 fight gets the true-route boss fight; everyone else gets the normal
 route.
 
@@ -3167,9 +3170,9 @@ target_id=optional_dungeon) >= 1`
 
 ---
 
-### Pattern 7.5 — unlocking a hidden thing, tied to a condition (unlocked, conditional on a hint)
+### Pattern 7.5 — opening a hidden thing, tied to a condition (open only after a hint)
 
-**Intent**: only a player who found the hint (the `hint_rule` fired) can
+**Aim**: only a player who found the hint (the `hint_rule` fired) can
 unlock the hidden room. Everyone else sees a plain wall.
 
 **The key part of the DSL**: `history.count(kind=rule_fire,
@@ -3254,7 +3257,7 @@ target_id=hint_rule) >= 1`
 
 + using `flags.hint_seen` directly is a working choice, but the history
   path also keeps track of which rule fired, and when — useful while
-  debugging
+  looking for a fault
 + forgetting `once: true` on `hint_rule` lets the history grow every
   time it fires
 
@@ -3264,11 +3267,11 @@ target_id=hint_rule) >= 1`
 
 | Pattern | DSL function | What it is used for |
 | --- | --- | --- |
-| 7.1 | `history.count(kind=..., target_id=...) >= N` | summing up a count (a rescue after N failures, and so on) |
+| 7.1 | `history.count(kind=..., target_id=...) >= N` | adding up a number (a rescue after N failures, and so on) |
 | 7.2 | `history.count(kind=..., target_id=...) >= N` | checking how many visits (a first visit against a return) |
-| 7.3 | `history.session_count() >= N` | checking the playthrough count (a New Game+, and so on) |
+| 7.3 | `history.session_count() >= N` | checking how many times it was played (a New Game+, and so on) |
 | 7.4 | `history.count(kind=..., target_id=...) >= 1` | branching, based on a visit on record |
-| 7.5 | `history.count(kind=..., target_id=...) >= 1` | unlocking, based on a rule-fire on record |
+| 7.5 | `history.count(kind=..., target_id=...) >= 1` | opening, based on a rule-fire on record |
 
 **Key customs to follow**:
 
@@ -3287,7 +3290,217 @@ target_id=hint_rule) >= 1`
 + the `history.count(...) >= N` form is the safest (both the Validator
   and the Evaluator support it in full)
 + `history.has(...)` and `history.last(...).property` are built into
-  the AST, but the Cookbook suggests the plain `history.count(...)`
+  the AST, but this book suggests the plain `history.count(...)`
   form, with a comparison operator, instead
-+ arithmetic operators (`-`, `+`, `*`, `/`) and `now()` are planned for a
++ the operators for sums (`-`, `+`, `*`, `/`) and `now()` are planned for a
   later phase
+
+---
+
+## Section 8: Starting Over, and NPC Patterns
+
+### Pattern 8.1 — a new game (clear everything, then give the lives back)
+
+**Aim**: each time the title screen comes up, all that the last play
+left is cleared, and the player has 3 lives again.
+
+**Pattern**:
+
+```json
+{
+  "schema_version": 1,
+  "initial_state": {
+    "flags": {},
+    "counters": { "lives": 3.0 },
+    "inventory": {},
+    "current_node": "title",
+    "current_team": "",
+    "persistence": {}
+  },
+  "root": {
+    "id": "w_main",
+    "name": "Main World",
+    "kind": "world",
+    "scene": "",
+    "children": [
+      {
+        "id": "title",
+        "name": "Title",
+        "kind": "title",
+        "scene": "Title",
+        "children": [],
+        "next": [],
+        "rules": [
+          {
+            "id": "rule_title_reset",
+            "trigger": "_on_enter_node",
+            "condition": "",
+            "command": {
+              "reset_flags": true,
+              "reset_counters": true,
+              "reset_inventory": true
+            },
+            "once": false
+          },
+          {
+            "id": "rule_title_lives",
+            "trigger": "_on_enter_node",
+            "condition": "",
+            "command": {
+              "update_counter": { "key": "lives", "delta": 3.0, "op": "Set" }
+            },
+            "once": false
+          }
+        ]
+      }
+    ],
+    "next": [],
+    "rules": []
+  }
+}
+```
+
+**Why this pattern**:
+
++ `_on_enter_node` is fired by the game itself each time a node starts
++ each of the three clears one list, and one list only. Use the ones you
+  need
++ a reset makes the list empty. It does **not** put back the values of
+  `initial_state`, so `lives` would be 0. The second rule gives them back
++ rules with the same trigger run from top to bottom, so the reset rule
+  comes first
+
+**Mistakes to avoid**:
+
++ wrong: a `set_flag` or `update_counter` in the same `command` as a
+  reset of that list. The reset runs last, and takes the new value away.
+  Write two rules
++ wrong: `"once": true` on the reset rule. It would work for the first
+  game alone
++ `persistence` and the history are not cleared. So a rule with
+  `once: true` that has fired does not fire again in the new game
+
+---
+
+### Pattern 8.2 — an NPC goes and does something (a deed)
+
+> **Not yet at work in a game (2026-12-22).** `germio` reads these
+> commands, checks them, and sends them out. The part that hears them and
+> moves the body is `modio`, and it is not joined yet (`modio` TASK-015).
+> Until then a rule like this one passes the check, and nothing moves. Do not
+> build the way through a game on it.
+
+**Aim**: an NPC that wants to see new places goes to ground it has not
+been on. Another NPC gives something to a person it has not given to.
+
+**Pattern**:
+
+```json
+{
+  "schema_version": 1,
+  "initial_state": {
+    "flags": { "gift_given": false },
+    "counters": {},
+    "inventory": {},
+    "current_node": "lv_town",
+    "current_team": "",
+    "persistence": {}
+  },
+  "root": {
+    "id": "w_main",
+    "name": "Main World",
+    "kind": "world",
+    "scene": "",
+    "children": [
+      {
+        "id": "lv_town",
+        "name": "Town",
+        "kind": "level",
+        "scene": "Lv_town",
+        "children": [],
+        "next": [],
+        "rules": [
+          {
+            "id": "rule_explore",
+            "trigger": "sig_behavior_explore",
+            "actor": "npc_01",
+            "condition": "",
+            "command": {
+              "request_deed": {
+                "target": { "kind": "Ground", "reach": 15.0, "spread": 90.0 },
+                "condition": "history.count(kind=met, target_id=$target) == 0",
+                "motion": "walk",
+                "until": { "meets": "$target" },
+                "command": {
+                  "update_need": [ { "key": "curiosity", "delta": -25.0 } ],
+                  "record_event": { "kind": "met", "target_id": "$target" }
+                }
+              }
+            },
+            "once": false
+          },
+          {
+            "id": "rule_give",
+            "trigger": "sig_behavior_give",
+            "actor": "npc_02",
+            "condition": "",
+            "command": {
+              "request_deed": {
+                "target": { "kind": "Human", "reach": 30.0, "spread": 120.0 },
+                "condition": "history.count(kind=gave, target_id=$target) == 0",
+                "motion": "walk",
+                "act": "hand_over",
+                "until": { "near": 1.5 },
+                "command": {
+                  "update_need": [
+                    { "key": "togetherness", "delta": -30.0 },
+                    { "key": "loneliness", "delta": -20.0 }
+                  ],
+                  "record_event": { "kind": "gave", "target_id": "$target" },
+                  "set_flag": { "key": "gift_given", "value": true }
+                }
+              }
+            },
+            "once": false
+          }
+        ]
+      }
+    ],
+    "next": [],
+    "rules": []
+  }
+}
+```
+
+**Why this pattern**:
+
++ `actor` names the one NPC the rule is for. The trigger is
+  `sig_behavior_`, and then what the NPC chose to do, in small letters
++ a deed takes time. What is in the outer `command` starts it. What is in
+  the `command` **inside** the deed runs only when it ends well
++ `$target` stands for the thing the NPC found. Use it only inside a
+  `request_deed`
+
+**The parts of a `request_deed`**:
+
+| Part | What it says | What you can write |
+| --- | --- | --- |
+| `target` | what to look for. Leave it out when the NPC looks for nothing | `kind`: `Block`, `Ground`, `Wall`, `Item`, `Coin`, `Balloon`, `Human`, `Vehicle`, `Home`, `Scene`, `Despawn`. `reach`: how far. `spread`: how wide, in degrees |
+| `condition` | which of the things found to take | a condition, with `$target` in it. Empty takes the nearest |
+| `motion` | how the body moves | `idle`, `walk`, `run`, `backward`, `jump`, `abort_jump`, `stop` |
+| `act` | what is done there. Most have none | `hand_over`, `take_up`, `put_down`, `show`, `tend` |
+| `until` | when the deed ends. **One key only** | `near` (how close), `meets` (`"$target"`), `elapsed` (seconds), `while` (the name of a state) |
+| `command` | what to do when it ends well | any command but another `request_deed` |
+
+**`update_need`** changes how much an NPC wants something. It is always a
+list, with one entry or more. A `delta` below zero makes the want less,
+and one over zero makes it more.
+
+**Mistakes to avoid**:
+
++ wrong: `"update_need": { "key": ... }` — it is a list: `[ { ... } ]`
++ wrong: two keys in `until`, or none (V031)
++ wrong: a `request_deed` inside a `request_deed` (V032)
++ wrong: a `delta` of 0 (V029), or an empty `key` (V028)
++ wrong: a word of your own for `motion`, `kind`, or `act` (V030, V033,
+  V034)
