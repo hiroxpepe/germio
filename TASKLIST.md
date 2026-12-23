@@ -2888,7 +2888,7 @@ Put in on 2026-12-22, on the GO of the master. It is about the plain browser pag
 
 ### TASK-115
 
-Put in on 2026-12-22, by the master's word ("not a quick fix of one case: make the body right from the root"; "write the spec only, the code is for tomorrow"). **Not started: the code waits for the GO of the master.** It is a bug of `Scripts/Players/Human.cs`, and not of the NPC: a player who jumps at the same place gets the same (read from the code, not seen on the PC yet).
+Put in on 2026-12-22, by the master's word ("not a quick fix of one case: make the body right from the root"; "write the spec only, the code is for tomorrow"). **The code is made (2026-12-23), with its tests. It is not built in Unity yet, and the checks on the PC are still to be done.** It is a bug of `Scripts/Players/Human.cs`, and not of the NPC: a player who jumps at the same place gets the same (read from the code, not seen on the PC yet).
 
 **What was seen.** In a run of the NPC in `Level_1` of `stemic` (`modio_move_20261222_133312.log`, at 24.74 and 25.36 seconds), the body jumped two times next to the line where two floors of one height meet (x `-0.25`). Each time the speed was `0` right after the first step of the jump, and the second time the body fell. In 9 runs the jump button was pressed 32 times, and these 2 are the only jumps that stopped.
 
@@ -2940,7 +2940,7 @@ Put in on 2026-12-22, by the master's word ("not a quick fix of one case: make t
 | 3 | `const float KEEP_SECONDS = 0.1f` | Rows 4 and 5 of the rule |
 | 4 | `bool Grounded { get; }` | On the ground or not. `false` at the start |
 | 5 | `bool Touch(float x, float y, float z, float rise, bool climbing)` | One touch of this step: the normal (from the piece to the body, its length `1`), and the speed up of the body. It gives `true` only for a landing |
-| 6 | `void Step(float seconds, bool asleep)` | Called at the start of each `FixedUpdate`. It ends the step before: a touch was taken, or `seconds` more have gone with none. When `asleep` is `true`, no time goes |
+| 6 | `void Step(float seconds, bool sleeping)` | Called at the start of each `FixedUpdate`. It ends the step before: a touch was taken, or `seconds` more have gone with none. When `sleeping` is `true`, no time goes |
 | 7 | `void Leap()` | The jump button is taken: in the air at once |
 
 A touch is from under when its own `y` is `UP_LEAST` or more, or when the normals of all the touches of this step, put together and made `1` long, have a `y` of `UP_LEAST` or more. The second half is for a body held between two edges with a small space between them (at a space of `0.25`, each normal has a `y` of `0.55` only). A sum shorter than `0.01` is from no way. No level of `stemic` has such a space today.
@@ -2953,7 +2953,7 @@ A touch is from under when its own `y` is `UP_LEAST` or more, or when the normal
 | 2 | `OnCollisionStay` | When the id is kept, the touch goes to `FootState.Touch`. No name is read, so nothing is made |
 | 3 | The normal | `GetContacts` into one array of 8 made once; the normals put together and made `1` long. `rise` is `rb.linearVelocity.y` |
 | 4 | A landing (`Touch` gives `true`) | The sound `Grounded`, `useGravity = true`, the speed made `0`, the angles x and z made `0`, and `OnGrounded`. In one method, for a ground and a block |
-| 5 | The start of `FixedUpdate`, before every other stream | `FootState.Step(seconds: Time.fixedDeltaTime, asleep: rb.IsSleeping())` |
+| 5 | The start of `FixedUpdate`, before every other stream | `FootState.Step(seconds: Time.fixedDeltaTime, sleeping: rb.IsSleeping())` |
 | 6 | The jump button | `FootState.Leap()` in place of `DoUpdate.Grounded = false` |
 | 7 | `DoUpdate.Grounded` | Given from `FootState.Grounded` after each of the three calls, in one method. The four places that put it to `true` go out |
 | 8 | `isUpOrDown()` | Goes out |
@@ -2995,7 +2995,7 @@ A touch is from under when its own `y` is `UP_LEAST` or more, or when the normal
 | 16 | Floor, air of 7 | `Grounded` is `false` (`0.14` seconds) |
 | 17 | Floor, air of 3, floor | The last gives `false` (a short time off the floor is no landing) |
 | 18 | Floor, air of 7, floor | The last gives `true` |
-| 19 | Floor, `Step(0.02f, asleep: true)` 50 times | `Grounded` is `true` |
+| 19 | Floor, `Step(0.02f, sleeping: true)` 50 times | `Grounded` is `true` |
 | 20 | In the air, `Touch(0f, 1f, 0f, rise: 0f, climbing: true)`, then floor | The first gives `false`, the second `true` |
 | 21 | Floor, then 50 times `Step` and `Touch(0f, 1f, 0f, rise: 0f, climbing: true)` | `Grounded` is `true` all the time |
 | 22 | 1000 times `Touch`, `Step` and `Leap` | `GC.GetAllocatedBytesForCurrentThread()` does not change |
@@ -3008,6 +3008,8 @@ And in `Tests~/CoreTests/HumanSourceTests.cs` (new), on the text of `Human.cs`:
 4. The stream of `OnCollisionStayAsObservable()` that calls `Touch(` holds no `Like(`
 
 These tests hold the rule only. How it is tied to Unity is checked on the PC.
+
+**Before row 1**, in the clone of the PC: `git checkout e57fe22 -- Scripts/Players/Human.cs` puts the old body back for the 10 jumps, and `git checkout HEAD -- Scripts/Players/Human.cs` puts the new one in after them.
 
 **The check on the PC**, in this order:
 

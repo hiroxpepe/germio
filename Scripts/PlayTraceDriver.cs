@@ -18,7 +18,7 @@ namespace Germio {
 
     /// <summary>
     /// Plays the game by itself, from the title to the ending (TASK-111). In a level, it plays back
-    /// `Logs/germio_master_&lt;scene&gt;.tsv` by the place of the Human; at the clear (HomeReturned of the
+    /// `Logs/germio_master_&lt;scene&gt;.tsv` by the place of the Human (or `Logs/germio_check_&lt;scene&gt;.tsv`, when it is there); at the clear (HomeReturned of the
     /// GameSystem) and in the first scene (the title), it presses the a button every 0.5 seconds of
     /// the real time; in any other scene (the ending), it does nothing, and the run ends.
     /// </summary>
@@ -144,7 +144,10 @@ namespace Germio {
                 _game.HomeReturned += onHome;
             }
             _human = FindFirstObjectByType<Human>();
-            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "germio_master_" + scene.name + ".tsv"));
+            string path = traceOf(start: "germio_check_", scene: scene);
+            if (!File.Exists(path)) {
+                path = traceOf(start: "germio_master_", scene: scene);
+            }
             bool has_trace = File.Exists(path) && _human != null;
             if (!has_trace && _scenes > 1) {
                 Debug.Log(MARK + "end of the run scene=" + scene.name);
@@ -162,6 +165,11 @@ namespace Germio {
             }
             _beat = new ButtonBeat(every: BEAT_SECONDS);
             Debug.Log(MARK + "start scene=" + scene.name + " way=press a mappers=" + mappers.Length);
+        }
+
+        /// <summary>The trace file of a scene, by the start of its name.</summary>
+        static string traceOf(string start, UnityScene scene) {
+            return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", start + scene.name + ".tsv"));
         }
     }
 }

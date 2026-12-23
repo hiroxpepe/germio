@@ -4,6 +4,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using static System.Math;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -12,6 +13,7 @@ using static UnityEngine.Vector3;
 using UniRx;
 using UniRx.Triggers;
 using Germio;
+using Germio.Core;
 using Germio.Systems;
 using static Germio.Env;
 using static Germio.Utils;
@@ -25,6 +27,24 @@ namespace Germio.Players {
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     public partial class Human : InputMapper {
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // Fields
+
+        /// <summary>
+        /// Says if the body is on the ground (TASK-115).
+        /// </summary>
+        readonly FootState _foot = new();
+
+        /// <summary>
+        /// The ids of the grounds and blocks that were touched.
+        /// </summary>
+        readonly HashSet<int> _pieces = new();
+
+        /// <summary>
+        /// The contacts of one touch, in an array made once.
+        /// </summary>
+        readonly ContactPoint[] _contacts = new ContactPoint[8];
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // protected Fields
 
@@ -204,6 +224,15 @@ namespace Germio.Players {
             /// </remarks>
             Rigidbody rb = transform.Get<Rigidbody>();
 
+            /// <remarks>
+            /// Must come before every other stream of FixedUpdate: it ends the touches of the step before.
+            /// </remarks>
+            this.FixedUpdateAsObservable()
+                .Subscribe(onNext: _ => {
+                    _foot.Step(seconds: Time.fixedDeltaTime, sleeping: rb.IsSleeping());
+                    giveGround();
+                }).AddTo(gameObjectComponent: this);
+
             // FIXME: to integrate with Energy function.
             this.FixedUpdateAsObservable()
                 .Subscribe(onNext: _ => {
@@ -343,7 +372,8 @@ namespace Germio.Players {
                     B_Button.wasPressedThisFrame &&
                     DoUpdate.Ready)
                 .Subscribe(onNext: _ => {
-                    DoUpdate.Grounded = false;
+                    _foot.Leap();
+                    giveGround();
                     SimpleAnime.Play(stateName: "Jump");
                     SoundSystem.Play(type: SfxClip.Jump);
                     DoFixedUpdate.Apply(type: FixedUpdate.Jump);
@@ -413,19 +443,21 @@ namespace Germio.Players {
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
-            /// When touching blocks.
-            /// TODO: to Block ?
+            /// When touching grounds and blocks. The kind is read by name here only, one time for a touch.
             /// </summary>
             this.OnCollisionEnterAsObservable()
                 .Where(predicate: x => 
-                    x.Like(type: BLOCK_TYPE) &&
-                    !gameObject.IsHitSide(target: x.gameObject) && 
-                    !DoUpdate.Climbing)
+                    x.Like(type: GROUND_TYPE) || x.Like(type: BLOCK_TYPE))
                 .Subscribe(onNext: x => {
-                    SoundSystem.Play(type: SfxClip.Grounded);
-                    DoUpdate.Grounded = true;
-                    rb.useGravity = true;
-                    rb.linearVelocity = new(x: 0f, y: 0f, z: 0f);
+                    _pieces.Add(item: x.gameObject.GetInstanceID());
+                    takeTouch(touch: x, rb: rb);
+                }).AddTo(gameObjectComponent: this);
+
+            this.OnCollisionStayAsObservable()
+                .Where(predicate: x => 
+                    _pieces.Contains(item: x.gameObject.GetInstanceID()))
+                .Subscribe(onNext: x => {
+                    takeTouch(touch: x, rb: rb);
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
@@ -438,27 +470,6 @@ namespace Germio.Players {
                     !DoUpdate.Climbing)
                 .Subscribe(onNext: x => {
                     rb.useGravity = true;
-                }).AddTo(gameObjectComponent: this);
-
-            /// <summary>
-            /// When touching grounds.
-            /// </summary>
-            this.OnCollisionEnterAsObservable()
-                .Where(predicate: x => 
-                    x.Like(type: GROUND_TYPE))
-                .Subscribe(onNext: x => {
-                    DoUpdate.Grounded = true;
-                    if (isUpOrDown()) {
-                        SoundSystem.Play(type: SfxClip.Grounded);
-                        rb.useGravity = true;
-                        rb.linearVelocity = new(x: 0f, y: 0f, z: 0f);
-                        // Resets rotate.
-                        Vector3 angle = transform.eulerAngles;
-                        angle.x = angle.z = 0f;
-                        transform.eulerAngles = angle;
-                        // Calls event handler.
-                        OnGrounded?.Invoke();
-                    }
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
@@ -481,13 +492,11 @@ namespace Germio.Players {
                     else if (reach >= 0.5d && reach < 0.99d) {
                         rb.useGravity = false;
                         gameObject.MoveUp();
-                        DoUpdate.Grounded = true;
                         rb.useGravity = true;
                     }
                     // Forcibly moves down.
                     else {
                         gameObject.MoveDown();
-                        DoUpdate.Grounded = true;
                         rb.useGravity = true;
                     }
                 }).AddTo(gameObjectComponent: this);
@@ -510,6 +519,51 @@ namespace Germio.Players {
         // private Methods [verb]
 
         /// <summary>
+        /// Gives one touch to the foot, and stops the body at a landing.
+        /// </summary>
+        /// <param name="touch">The touch of a ground or a block.</param>
+        /// <param name="rb">The rigidbody of the player.</param>
+        void takeTouch(Collision touch, Rigidbody rb) {
+            int count = touch.GetContacts(_contacts);
+            if (count == 0) {
+                return;
+            }
+            Vector3 normal = zero;
+            for (int i = 0; i < count && i < _contacts.Length; i++) {
+                normal += _contacts[i].normal;
+            }
+            normal.Normalize();
+            bool landed = _foot.Touch(x: normal.x, y: normal.y, z: normal.z, rise: rb.linearVelocity.y, climbing: DoUpdate.Climbing);
+            giveGround();
+            if (landed) {
+                land(rb: rb);
+            }
+        }
+
+        /// <summary>
+        /// Gives the state of the foot to the update logic. The only place that does it.
+        /// </summary>
+        void giveGround() {
+            DoUpdate.Grounded = _foot.Grounded;
+        }
+
+        /// <summary>
+        /// Stops the body at a landing, on a ground and on a block in the same way.
+        /// </summary>
+        /// <param name="rb">The rigidbody of the player.</param>
+        void land(Rigidbody rb) {
+            SoundSystem.Play(type: SfxClip.Grounded);
+            rb.useGravity = true;
+            rb.linearVelocity = new(x: 0f, y: 0f, z: 0f);
+            // Resets rotate.
+            Vector3 angle = transform.eulerAngles;
+            angle.x = angle.z = 0f;
+            transform.eulerAngles = angle;
+            // Calls event handler.
+            OnGrounded?.Invoke();
+        }
+
+        /// <summary>
         /// Saves position value for the previous n frame.
         /// </summary>
         void cashPreviousPosition() {
@@ -523,26 +577,6 @@ namespace Germio.Players {
                         (float) Round(transform.position.z, 3)
                     );
                 }
-            }
-        }
-
-        /// <summary>
-        /// Determines whether there was an upward or downward movement in the player's Y position.
-        /// </summary>
-        /// <returns>True if the Y position changed; otherwise, false.</returns>
-        bool isUpOrDown() {
-            int fps = Application.targetFrameRate;
-            int adjust_value = 9;
-            if (fps == 60) adjust_value = 9;
-            if (fps == 30) adjust_value = 20;
-            float current_y = (float) Round(transform.position.y, 1, MidpointRounding.AwayFromZero);
-            float previous_y = (float) Round(PreviousPosition[adjust_value].y, 1, MidpointRounding.AwayFromZero);
-            if (current_y == previous_y) {
-                return false;
-            } else if (current_y != previous_y) {
-                return true;
-            } else {
-                return true;
             }
         }
 

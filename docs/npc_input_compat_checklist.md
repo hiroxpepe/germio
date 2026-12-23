@@ -134,6 +134,10 @@ block, as `GetReach` gives it):
 | 2 | The reach is from `0.5` to under `0.99` | It is moved up, at `12` a second |
 | 3 | Any other case | It is moved down, at `6` a second |
 
+"On the ground" is what `Scripts/Core/FootState.cs` says (`TASK-115`):
+touched from under, or so in the last `0.1` seconds. Freeze does not put
+the body on the ground by itself.
+
 The speed of Freeze has the up and down speed in it, so a body in the
 middle of a jump is never frozen. Holding up also makes a jump lower:
 `JumpPower` is `1.25` times more when neither up nor down is held.
