@@ -3,12 +3,12 @@
 <!-- format: v2 | fields: status, phase, title | plans: status, plan, phase, title -->
 
 + [x] PHASE-01: Build the LLM-native DSL and its full test base
-+ [ ] PHASE-02: Have an LLM alone finish a real game (dogfood it)
++ [~] PHASE-02: Have an LLM alone finish a real game (dogfood it)
 + [ ] PHASE-03: Play real-time sound through Quyno and Signo
 + [~] PHASE-XX: Work that came up outside the first plan
 + [ ] PLAN-01 [PHASE-XX]: Find and put right the scene set-up errors, at edit time
 + [ ] PLAN-02 [PHASE-XX]: Add a timed line of named steps to the DSL
-+ [ ] PLAN-03 [PHASE-XX]: Bring the long roadmap up to the real code
++ [x] PLAN-03 [PHASE-XX]: Bring the long roadmap up to the real code
 + [ ] PLAN-04 [PHASE-XX]: Put right the Windows guid drift in every game
 + [ ] PLAN-05 [PHASE-XX]: Run the check on save in every DSL of the family
 + [~] PLAN-06 [PHASE-02]: Keep the play of the master and take out what an LLM needs to make levels
@@ -21,7 +21,8 @@
 Phases 1 through 5 of the older, detailed plan (in
 `germio_roadmap.md`) are done: the DSL itself, the JSON Schema, the
 LLM system prompts, a two-way Mermaid link, and a hardening pass
-(Vault, persistence, a schema-version Migrator). Every `DoD` line
+(Vault, persistence, a schema version). The `Migrator` of that plan was
+built, and taken out in Phase 5.8 v2. Every `DoD` line
 for these phases reads `[x]` in the older, detailed plan.
 
 ### PHASE-02
@@ -31,7 +32,7 @@ an LLM alone, with no state chart, no JSON example, and no code
 given, and see it build a real, playable game through `germio.json`,
 fixed up round after round from the Validator's own error messages.
 Every `DoD` line for this phase still reads `[ ]` in the older,
-detailed plan; none of it has begun.
+detailed plan. What has begun is the way to it set on 2026-12-12: PLAN-06.
 
 The way was set on 2026-12-12: the LLM works on the Unity editor through MCP, from the chat, by the asks of Webio (`opinio`, `docs/webio_bridge.md`, sections 17.16 to 17.19). It made a scene, put things in it, saved it, played a level and read the log that way. To make levels that a person can play, it also needs numbers on how the master plays: that is PLAN-06.
 
@@ -85,7 +86,7 @@ its own tests:
 | the `$target` mark | —         | stands for what a deed has not yet found |
 
 Beside those: two events out of the `Store` (`NeedRequested`,
-`DeedRequested`), 9 new checks (V028 to V034, V036), a deep copy
+`DeedRequested`), 8 new checks (V028 to V034, V036), and V037 after them, a deep copy
 for `Rule` and `Command`, a way to sort rules by actor, and the sums
 behind a line spoken over a character's head.
 
@@ -105,13 +106,13 @@ plain data holder for how far, and how wide, one character sees.
 `modio` reads it through a thin edge of its own; `germio` turns
 nothing toward anything.
 
-**A fourth body of work opened 2026-09-22, not yet built at all: can
+**A fourth body of work opened 2026-09-22: can
 an NPC (an enemy or a friend, run by `animo`'s own Engine) move,
 jump, and climb through the very same `Human` code a player does?**
 No repository here has tried this before.
-`docs/npc_input_compat_checklist.md` holds the full design;
-`TASK-070` through `TASK-075` (below) hold six real, given pieces
-ready for real tests — none yet built. Beside `Human` itself:
+**It can (2026-12-12):** `TASK-070` and `TASK-100` are built, and the NPC of
+`modio` runs through `Human` in `stemic` (`docs/npc_input_compat_checklist.md`).
+`TASK-071` through `TASK-075` hold five pieces, none yet built:
 matching a rule to a whole kind, not one given body alone; a real
 check for when a deed is Done or Failed; a whole put-in-place for a
 found target's own id; and one body's own memory, never crossed with
@@ -130,7 +131,43 @@ Taken out of TASK-002 on 2026-11-21, as it is more than 8 hours: `play_sequence`
 
 ### PLAN-03
 
-Taken out of TASK-007 on 2026-11-21, as it is more than 8 hours: `germio_roadmap.md` (2325 lines), read again in five parts. Tasks: TASK-007, TASK-093 to TASK-096.
+Done on 2026-12-23. `docs/germio_roadmap.md` is a plan written in April and May 2026, and it is kept as it was. These tables say where each part stands. Where the plan and a table do not agree, the table holds. Tasks: TASK-007, TASK-093 to TASK-096.
+
+**What has moved since the plan was written:**
+
+| No. | In the plan | Now |
+| --- | --- | --- |
+| 1 | `game/Assets/Plugins/Germio/` | This repository is a Unity package (`com.meowtoon.germio`), and the code is in `Scripts/` |
+| 2 | `game/tests/IntegrationTests/`, 154 tests | `Tests~/CoreTests` (805 tests) and `Tests~/ConventionTests` (106 tests) |
+| 3 | `prompts/` and `schemas/` | In the repository of the game (`stemic`) |
+| 4 | "Git commits: not allowed" | A change goes to the master as an ask file; see `HANDOFF.md` |
+| 5 | `World` and `Level` (classes), `current_scene`, `fired_rules` | `Node`, `current_node`, and `history` (Phase 5.8 v2) |
+| 6 | `Store.Dispatch` | `Store.DispatchTrigger` |
+| 7 | `ExprAst.cs`, `McpServerMenu.cs`, `SchemaExportTests.cs` | `ExprAST.cs`, `MCPServerMenu.cs`, `SchemaExporterTests.cs` |
+
+**Where each part stands:**
+
+| No. | Section | Part | State |
+| --- | --- | --- | --- |
+| 1 | 0 | Why it was written again | Done, and kept as a record. The working terms of 0.3 are no longer wanted |
+| 2 | 1 | The state of the field | A record of April 2026. It was not looked at again |
+| 3 | 2 | The design rules G1 to G18 | Still held to. G2 and G5 spoke of `fired_rules`, which is now a part of `history`. `docs/llm_design_spec.md` has G9 to G21 |
+| 4 | 3 | The table of new names | Done. `World` and `Level` then went into `Node` |
+| 5 | 4 | The dates of the phases | Phases 4 and 5 were done before their dates. Phases 6 to 8 have not begun |
+| 6 | 5 | P4-T1 to P4-T7: the parser, the grammar paper, the errors, the schema, the tests | Done. The address `https://germio.dev/` is planned, and was not checked |
+| 7 | 6 | P5-T1, no `PlayerPrefs` | Done |
+| 8 | 6 | P5-T2, the order of `fired_rules` | No longer wanted: `history` took its place |
+| 9 | 6 | P5-T3 and P5-T4, `Bus.ClearActiveZones` and `persistence` | Done. `persistence` can be written, and a condition cannot read it |
+| 10 | 6 | P5-T5, `schema_version` and `Migrator` | `schema_version` is done. `Migrator` was built, and taken out in Phase 5.8 v2 |
+| 11 | 6 | P5-T6 and P5-T7, Mermaid both ways, and the prompts | Done. The prompts are kept in the game |
+| 12 | 6 | P5-T8, the server | The design and an empty menu are done. The server is not built |
+| 13 | 7 | An LLM makes a whole game | Still open, and not begun as it is written there. A new way was set on 2026-12-12: PLAN-06 |
+| 14 | 8 | The test of more than one LLM | Still open, and not begun. Its parts in Python are no longer wanted: the family writes C# and JavaScript |
+| 15 | 9 | Made public (phase 8) | Still open. `LICENSE` (MIT) is there. There is no `CONTRIBUTING.md` and no `v1.0.0` |
+| 16 | 10 | The places of the files | A record of May 2026. The places now are in `docs/naming_spec.md`, part 3 |
+| 17 | 11 | The task table | A record. The open tasks are in `TASKLIST.md` |
+| 18 | 12 and 13 | The risks and the closing words | A record. They were not looked at again |
+| 19 | 14 | Phases 5.10 to 5.14 | Done, in `stemic` |
 
 ### PLAN-04
 
@@ -142,7 +179,7 @@ Taken out of TASK-084 on 2026-11-21, as it is more than 8 hours: first find whic
 
 ### PLAN-06
 
-Put in on 2026-12-12, to bring the tasks of that day under one plan, for PHASE-02. The master plays a level; the play is kept and given back the same way every time (step A); a picture and the numbers are taken at each moment of choice (step B); then an LLM, from what step B found, writes keys to check a new level (step C, laid out once step B has numbers). Tasks: TASK-100 to TASK-105, all made but TASK-103 (the part in the scene, made on the PC).
+Put in on 2026-12-12, to bring the tasks of that day under one plan, for PHASE-02. The master plays a level; the play is kept and given back the same way every time (step A); a picture and the numbers are taken at each moment of choice (step B); then an LLM, from what step B found, writes keys to check a new level (step C, laid out once step B has numbers). Tasks: TASK-100 to TASK-105, TASK-110 and TASK-111. Open: TASK-103 (the part in the scene, made on the PC), and the check on the PC of TASK-111.
 
 What step C starts from (read on 2026-12-12 from the scene files of `stemic` and from the code, not yet checked in a real play):
 
@@ -159,4 +196,4 @@ Row 6 says the speed ahead in the air may be over 3.25, or the numbers of rows 4
 
 ### PLAN-07
 
-Put in on 2026-12-12, to bring the NPC tasks under one plan: an NPC is moved through the same `Human` code as a player, by buttons that are worked out and not read from a device. Tasks: TASK-070 (made), TASK-071 to TASK-075.
+Put in on 2026-12-12, to bring the NPC tasks under one plan: an NPC is moved through the same `Human` code as a player, by buttons that are worked out and not read from a device. Tasks: TASK-070 and TASK-106 to TASK-109 (made), TASK-071 to TASK-075 (open).

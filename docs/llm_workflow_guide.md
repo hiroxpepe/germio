@@ -1,14 +1,14 @@
-# Germio LLM Workflow Guide
+# Germio Guide to Working With an LLM
 
 > **Version**: 2.2
-> **Meant for**: builders using an LLM (Claude / GPT / Gemini) to write Germio scenarios
+> **For**: those using an LLM (`Claude` / `GPT` / `Gemini`) to write a Germio Scenario
 
 ---
 
 ## What this guide covers
 
 This guide sets out the **full path, start to finish**, for writing
-`germio.json` together with an LLM. It is meant both for a human learning
+`germio.json` together with an LLM. It is for both a human learning
 Germio for the first time, and for an LLM working within this path.
 
 ---
@@ -17,15 +17,16 @@ Germio for the first time, and for an LLM working within this path.
 
 ### Step 1: get your Schema's address
 
-+ **local** (the way we suggest): `schemas/germio.schema.json` (kept in
-  the repository)
++ **local** (the way we suggest): `schemas/germio.schema.json`, in the
+  repository of the game (for example `stemic`), and not in this one. The
+  `prompts/` folder named below is kept in the game in the same way
 + **public** (planned, later): `https://germio.dev/schemas/germio.schema.json`
 
 ### Step 2: paste a system prompt into your LLM
 
 + for Claude: paste in `prompts/system/claude_designer.md`
-+ for GPT-4o / GPT-5: paste in `prompts/system/gpt4_designer.md`
-+ for Gemini: paste in `prompts/system/gemini_designer.md`
++ for `GPT-4o` or `GPT-5`: paste in `prompts/system/gpt4_designer.md`
++ for `Gemini`: paste in `prompts/system/gemini_designer.md`
 
 For a quick edit (adding one stage, fixing one rule), use the `*_quick.md`
 versions instead.
@@ -58,7 +59,7 @@ back clean.
 
 ---
 
-## 2. Workflow Charts
+## 2. Charts of the Work
 
 ### 2.1 The first build
 
@@ -190,31 +191,31 @@ Fix: Add a node with id 'final_boss', or change next[0].id to an existing node i
 
 ---
 
-## 4. Common Workflows
+## 4. Common Ways of Working
 
-### 4.1 Workflow A: starting from nothing
+### 4.1 Way A: starting from nothing
 
 1. Pick a system prompt: `claude_designer.md`, for writing the whole
    thing
-2. Describe your game in plain words (its genre, how many stages, its
-   mechanics)
+2. Describe your game in plain words (its kind, how many stages, its
+   rules)
 3. Check the output; fix any errors
-4. Optionally, look at it as a picture: `Grapher.Export(root: scenario)`
+4. If you want to, look at it as a picture: `Grapher.Export(root: scenario)`
    gives a Mermaid string
 
 **Prompt tasks worth using**: `prompts/tasks/create_action_game.md`, or
 `prompts/tasks/create_adventure_game.md`, or
 `prompts/tasks/create_scenario.md`
 
-### 4.2 Workflow B: adding a stage to a scenario already there
+### 4.2 Way B: adding a stage to a scenario already there
 
 1. Use the quick prompt: `claude_quick.md`
 2. Attach the JSON as it stands, with an instruction: "Insert stage
-   'lv_bonus' between lv_02 and lv_03"
+   `lv_bonus` between `lv_02` and `lv_03`"
 3. Use the task template: `prompts/tasks/add_level.md`
 4. Check just the new piece, then put it into your file
 
-### 4.3 Workflow C: fixing a validation error
+### 4.3 Way C: fixing a validation error
 
 1. Run `Validator.Validate(scenario: scenario)` in your own test suite
 2. Gather every error as a `ToLlmReadable()` string
@@ -222,7 +223,7 @@ Fix: Add a node with id 'final_boss', or change next[0].id to an existing node i
 4. Paste in the JSON, plus the list of errors; ask for the smallest fix
    that works
 
-### 4.4 Workflow D: cleaning up a scenario with too much repeated in it
+### 4.4 Way D: cleaning up a scenario with too much repeated in it
 
 1. Use `Grapher.Export()` to see the flow as it stands, as a picture
 2. Find the patterns that repeat (the same rule copied across 5 levels,
@@ -231,9 +232,9 @@ Fix: Add a node with id 'final_boss', or change next[0].id to an existing node i
 4. Check that the cleaned-up version still moves between the same
    states as before
 
-### 4.5 Workflow E: turning a Mermaid sketch into JSON
+### 4.5 Way E: turning a Mermaid sketch into JSON
 
-1. Draw a Mermaid flowchart of how your game moves forward:
+1. Draw a Mermaid chart of how your game moves forward:
 
    ```mermaid
    flowchart LR
@@ -260,7 +261,7 @@ Fix: Add a node with id 'final_boss', or change next[0].id to an existing node i
 + very good at following a system prompt with many sections
 + strong step-by-step reasoning for a complex branching flow
 
-**Its own quirks:**
+**Its own odd ways:**
 
 + may add too many `_comment` fields — tell it plainly to leave these out
 + tends to add a level nobody asked for (such as a `lv_loading` between
@@ -270,7 +271,7 @@ Fix: Add a node with id 'final_boss', or change next[0].id to an existing node i
 
 **Prompt to use**: `prompts/system/claude_designer.md`
 
-### 5.2 GPT-4o / GPT-5
+### 5.2 `GPT-4o` and `GPT-5`
 
 **Where it does well:**
 
@@ -279,7 +280,7 @@ Fix: Add a node with id 'final_boss', or change next[0].id to an existing node i
 + reliable at following an instruction given as a table
 + good at making several separate fixes in one pass
 
-**Its own quirks:**
+**Its own odd ways:**
 
 + sometimes makes up `"action"` or `"actions"` instead of `"command"` —
   add a plain "this is wrong" example to the prompt
@@ -289,7 +290,7 @@ Fix: Add a node with id 'final_boss', or change next[0].id to an existing node i
 
 **Prompt to use**: `prompts/system/gpt4_designer.md`
 
-### 5.3 Gemini Pro / Ultra
+### 5.3 `Gemini Pro` and `Gemini Ultra`
 
 **Where it does well:**
 
@@ -297,20 +298,20 @@ Fix: Add a node with id 'final_boss', or change next[0].id to an existing node i
   picture into JSON, through MermaidParser)
 + good at turning a Japanese spec into a working scenario
 
-**Its own quirks:**
+**Its own odd ways:**
 
-+ drifting into camelCase is the most common mistake (`setFlag`,
++ to go over to `camelCase` is the most common mistake (`setFlag`,
   `currentScene`)
-+ use a "zero tolerance" line at the top of the naming part of the
++ use a line that lets nothing through at the top of the naming part of the
   system prompt
-+ note: `fired_rules` was taken out — tracking a once-fired rule is now
++ note: `fired_rules` was taken out — the record of a once-fired rule is now
   handled through `Snapshot.history`
 
 **Prompt to use**: `prompts/system/gemini_designer.md`
 
 ---
 
-## 6. MCP Link-up (a preview)
+## 6. The Join to MCP (not built yet)
 
 Germio is built so it can be offered as an MCP (Model Context Protocol)
 server. See `docs/mcp_spec.md` for the full design. Once MCP is ready to
@@ -343,16 +344,15 @@ sequenceDiagram
 | `germio.parse_mermaid` | turns Mermaid into a Scenario |
 | `germio.evaluate_condition` | tries out a DSL condition string |
 | `germio.export_schema` | gives back the JSON Schema |
-| `germio.migrate` | brings an old save file up to date |
 
 ---
 
-## 7. FAQ
+## 7. Questions and Answers
 
-### Q1: Can I edit the JSON by hand?
+### Question 1: Can I edit the JSON by hand?
 
 Yes. The JSON Schema gives you auto-complete in an IDE (VS Code, plus a
-JSON language server). Point your workspace's `.vscode/settings.json` at
+JSON language server). Point `.vscode/settings.json` at
 `schemas/germio.schema.json`:
 
 ```json
@@ -364,23 +364,23 @@ JSON language server). Point your workspace's `.vscode/settings.json` at
 }
 ```
 
-### Q2: Can I mix parts written by hand with parts an LLM built?
+### Question 2: Can I mix parts written by hand with parts an LLM built?
 
-Yes. The way we suggest is to have the LLM build the skeleton (the root,
+Yes. The way we suggest is to have the LLM build the first form (the root,
 the children, the `next` transitions) and fill in triggers, rules, and
-commands, while a human looks it over and tunes the thresholds and
+commands, while a human looks it over and tunes the limits and
 condition strings by hand.
 
-### Q3: How do I handle a schema change over time?
+### Question 3: How do I handle a schema change over time?
 
 There is no such mechanism in the code as it stands — the `Migrator`
 class was taken out in Phase 5.8 v2, since the schema was not yet public.
 `Scenario.schema_version` is always `1`. An older save file will simply
 fail to load. If the schema is ever raised past version 1, a new
-Migrator will need to be built again. See `docs/save_data_spec.md` §2.3
+`Migrator` will need to be built again. See `docs/save_data_spec.md` §2.3
 for why.
 
-### Q4: What if the LLM keeps building the same wrong pattern?
+### Question 4: What if the LLM keeps building the same wrong pattern?
 
 1. Name the wrong pattern plainly (say, the LLM keeps writing
    `"actions": [...]`)
@@ -395,20 +395,20 @@ for why.
    right at it
 4. If not, think about adding it to Section 6 of the Cookbook
 
-### Q5: How does Germio stand against PlayMaker / Yarn Spinner / Ink, for use with an LLM?
+### Question 5: How does Germio stand against PlayMaker / Yarn Spinner / Ink, for use with an LLM?
 
 | | Germio | PlayMaker | Yarn Spinner | Ink |
 | --- | --- | --- | --- | --- |
 | what an LLM builds | yes: JSON | no: a visual graph | no: its own `.yarn` DSL | no: its own `.ink` DSL |
 | a public JSON Schema | yes, public | no | no | no |
-| built into Unity | yes, natively | yes, natively | yes, as an asset | yes, as an asset |
-| built for dialogue | no | no | yes | yes |
+| built into Unity | yes, from the start | yes, from the start | yes, as an asset | yes, as an asset |
+| built for talk | no | no | yes | yes |
 | built for stages and levels | yes | only in part | no | no |
 
 Germio is built, in particular, for **the logic behind how a game moves
-forward** (stages, states, items, transitions). It does not handle NPC
-dialogue (use Yarn Spinner or Ink for that) or a complex animation state
-machine (use Unity's own Animator, or PlayMaker, for that).
+forward** (stages, states, items, transitions). It does not handle the talk of an
+NPC (use Yarn Spinner or Ink for that) or a complex state machine for
+motions (use the Animator of Unity, or PlayMaker, for that).
 
 ---
 
@@ -417,13 +417,13 @@ machine (use Unity's own Animator, or PlayMaker, for that).
 | Document | What it is for |
 | --- | --- |
 | `docs/dsl_spec.md` | the full grammar for a condition string |
-| `docs/dsl_cookbook.md` | 25+ patterns for common game mechanics |
+| `docs/dsl_cookbook.md` | 34 patterns for common needs of a game |
 | `docs/naming_spec.md` | the G16/G17/G18 naming theorem |
-| `docs/llm_design_spec.md` | the full design philosophy (G9-G18) |
+| `docs/llm_design_spec.md` | the full design philosophy (G9-G21) |
 | `docs/security_spec.md` | the Vault, AES, and key handling |
-| `docs/save_data_spec.md` | the schema's version, migration, and every field |
-| `docs/mcp_spec.md` | the MCP server's design (a preview) |
-| `schemas/germio.schema.json` | the published JSON Schema |
-| `prompts/system/` | the LLM system prompts |
-| `prompts/tasks/` | prompt templates, one per task |
-| `prompts/examples/` | JSON examples, to learn from |
+| `docs/save_data_spec.md` | the version of the schema, the change from the old form, and every field |
+| `docs/mcp_spec.md` | the design of the MCP server (not built yet) |
+| `schemas/germio.schema.json` | the published JSON Schema (in the game) |
+| `prompts/system/` | the LLM system prompts (in the game) |
+| `prompts/tasks/` | prompt forms, one per task (in the game) |
+| `prompts/examples/` | JSON examples, to learn from (in the game) |

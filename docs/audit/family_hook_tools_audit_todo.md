@@ -3,6 +3,8 @@
 > A point to make better, found on 2026-12-10 at commit `ca1ef87`.
 > It is about the whole family, and is kept here as `germio` is its
 > base. Nothing in the repository was changed. The master decides.
+>
+> **Looked at again on 2026-12-23.** Still so in `germio`: the 23 tests pass, and nothing runs them by itself.
 
 ## What stands
 

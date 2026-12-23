@@ -2,6 +2,8 @@
 
 > A point to make better, found on 2026-12-10 at commit `ca1ef87`.
 > Nothing in the repository was changed. The master decides.
+>
+> **Looked at again on 2026-12-23.** Still so, and more: 29 of the 73 scripts have no `.meta` file of their own name in git, as every script since 2026-12-12 came in without one. The papers now give the new names of rows 3 and 4.
 
 ## What stands
 

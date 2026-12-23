@@ -9,7 +9,7 @@
 ## Overview
 
 The Germio MCP (Model Context Protocol) server opens up the framework's
-own scenario tools as a set of JSON-RPC tools, so that any client that
+own scenario tools as a set of JSON-RPC tools, so that any program that
 speaks MCP (Claude Desktop, Claude Code, Continue.dev, and the rest) can:
 
 1. read in and look over a `germio.json` scenario already there
@@ -23,10 +23,10 @@ speaks MCP (Claude Desktop, Claude Code, Continue.dev, and the rest) can:
 Claude Desktop / Claude Code
     |  the MCP protocol (JSON-RPC, over stdio)
     v
-GermioMcpServer (a C# .NET 9 console app)
+GermioMcpServer (a C# .NET 9 console program)
     |  passes work along to
     v
-Germio.Core (Storage, Vault, Store, Validator, Grapher, MermaidParser, Evaluator, Executor, ExprLexer, ExprParser, ExprAst, ScenarioNavigator); Germio.Schema (SchemaExporter)
+Germio.Core (Storage, Vault, Store, Validator, Grapher, MermaidParser, Evaluator, Executor, ExprLexer, ExprParser, ExprAST, ScenarioNavigator); Germio.Schema (SchemaExporter)
     |  reads and writes
     v
 germio.json / germio.dat
@@ -78,7 +78,7 @@ back the Scenario.
 }
 ```
 
-**What this calls, underneath**: `Germio.Core.Storage.LoadAsync(base_path:
+**What this calls inside**: `Germio.Core.Storage.LoadAsync(base_path:
 path)`. Bringing an old schema up to date is **not built** in the code as
 it stands — the `Migrator` class was taken out in Phase 5.8 v2, since the
 schema was not yet public. If `schema_version` is ever raised past 1, a
@@ -124,14 +124,14 @@ asked, as an encrypted `.dat` file).
 }
 ```
 
-**What this calls, underneath**: `Germio.Core.Storage.SaveAsync(data:
+**What this calls inside**: `Germio.Core.Storage.SaveAsync(data:
 scenario, encrypt: encrypt, base_path: path)`
 
 ---
 
 ### Tool 3: `germio.validate`
 
-**What it does**: runs every Germio validation rule (V000-V027) against a
+**What it does**: runs every Germio validation rule (V000-V037, with some gaps) against a
 Scenario, and gives back a list of ValidationResults.
 
 **What goes in**:
@@ -175,11 +175,11 @@ Scenario, and gives back a list of ValidationResults.
 }
 ```
 
-**Validation rules** (V000-V027, with gaps at V013-V019, V022, and V023):
+**Validation rules** (V000-V037, with gaps at V013-V019, V022, V023, and V035):
 
 | Code | How serious | What it checks |
 | --- | --- | --- |
-| V000 | Error | `Scenario.root` is null (checking stops right away) |
+| V000 | Error | `Scenario.root` is `null` (checking stops right away) |
 | V001 | Warning | a `condition` points to a flag key not in the starting `state.flags` |
 | V002 | Warning | a `condition` points to a counter key not in the starting `state.counters` |
 | V003 | Warning | a `condition` points to an inventory key not in the starting `state.inventory` |
@@ -187,8 +187,8 @@ Scenario, and gives back a list of ValidationResults.
 | V005 | Error | the same `rule.id` is used twice within one node |
 | V006 | Error | `next[].id` points to a node that does not exist in the Scenario |
 | V007 | Warning | `rule.condition` is empty — the rule fires no matter what |
-| V008 | Warning | `once=false`, together with a `set_flag` command — a risk of an endless loop |
-| V009 | Error | a condition's DSL has a parse error, or breaks a type rule (an unknown prefix, a bare counter, an ordering operator used on flags, a float compared with an inventory value) |
+| V008 | Warning | `once=false`, together with a `set_flag` command — a risk of a loop with no end |
+| V009 | Error | a condition's DSL has a parse error, or breaks a type rule (an unknown prefix, a counter with nothing to set it against, an ordering operator used on flags, a float compared with an inventory value) |
 | V010 | Error | `command` has no field set at all — the rule has no effect |
 | V011 | Warning | a node has no `rules` and no `next` — a dead end |
 | V012 | Error | a loop back through node transitions is found, through a search |
@@ -197,9 +197,18 @@ Scenario, and gives back a list of ValidationResults.
 | V024 | Error | the node tree goes deeper than `MAX_NODE_DEPTH` |
 | V025 | Warning | the node tree goes deeper than `warning_node_depth` |
 | V026 | Error | a loop back to an earlier node: `children` holds an ancestor's own ID |
-| V027 | Warning | `command.request_notify` is empty or whitespace-only |
+| V027 | Warning | `command.request_notify` is empty, or holds only spaces |
+| V028 | Error | an `update_need` entry has an empty key |
+| V029 | Warning | an `update_need` entry has a `delta` of zero |
+| V030 | Error | the `motion` of a `request_deed` is outside the seven |
+| V031 | Error | the `until` of a `request_deed` holds no key, or more than one |
+| V032 | Error | a `request_deed` is held inside another `request_deed` |
+| V033 | Error | the `target.kind` of a `request_deed` is outside the type marks of Germio |
+| V034 | Error | the `act` of a `request_deed` is outside the five |
+| V036 | Error | an `actor` that no persona answers to (only where the names are given) |
+| V037 | Error | a Need that no persona answers to (only where the names are given) |
 
-**What this calls, underneath**: `Germio.Core.Validator.Validate(scenario:
+**What this calls inside**: `Germio.Core.Validator.Validate(scenario:
 scenario)`
 
 ---
@@ -253,11 +262,11 @@ graph TD
 
 Rules for how a node is drawn:
 
-+ a name holding "Title" or "Start" → a pill shape, `([...]):::start`
-+ a name holding "End" or "Over"   → a pill shape, `([...]):::endNode`
++ a name holding "Title" or "Start" → a shape with round ends, `([...]):::start`
++ a name holding "End" or "Over"   → a shape with round ends, `([...]):::endNode`
 + every other node                  → a plain box, `[...]` (the default)
 
-**What this calls, underneath**: `Germio.Core.Grapher.Export(scenario:
+**What this calls inside**: `Germio.Core.Grapher.Export(scenario:
 scenario)`
 
 ---
@@ -265,7 +274,7 @@ scenario)`
 ### Tool 5: `germio.parse_mermaid`
 
 **What it does**: reads a Mermaid `graph TD` string (or a `flowchart`
-form of it), and gives back a Scenario skeleton (root, children, next).
+form of it), and gives back the first form of a Scenario (root, children, next).
 Rules and State come back empty.
 
 **What goes in**:
@@ -309,7 +318,7 @@ Rules and State come back empty.
 }
 ```
 
-**What this calls, underneath**:
+**What this calls inside**:
 `Germio.Core.MermaidParser.TryParse(mermaid: text)`
 
 ---
@@ -317,7 +326,7 @@ Rules and State come back empty.
 ### Tool 6: `germio.evaluate_condition`
 
 **What it does**: tries a DSL condition string against a made-up State,
-and gives back `true` or `false`. Used to debug and try out a condition.
+and gives back `true` or `false`. Used to try out, and to find what is wrong in, a condition.
 
 **What goes in**:
 
@@ -378,7 +387,7 @@ and gives back `true` or `false`. Used to debug and try out a condition.
 
 → `{ "result": true, ... }`
 
-**What this calls, underneath**: `Germio.Core.Evaluator.Evaluate(condition:
+**What this calls inside**: `Germio.Core.Evaluator.Evaluate(condition:
 expr, state: state)`
 
 ---
@@ -395,7 +404,7 @@ expr, state: state)`
                       | tools: germio.validate, germio.load_scenario, ...
                       v
 +------------------------------------------------------------+
-|  GermioMcpServer  (a C# .NET 9 console app)                 |
+|  GermioMcpServer  (a C# .NET 9 console program)             |
 |                                                              |
 |  McpToolDispatcher                                          |
 |   +-- germio.load_scenario  -> Storage.LoadAsync             |
@@ -424,29 +433,30 @@ expr, state: state)`
 
 ---
 
-## Linking Up with the Unity Editor
+## Joining Up with the Unity Editor
 
-`Scripts/Editor/McpServerMenu.cs` adds **Tools → Germio → MCP Server →
+`Scripts/Editor/MCPServerMenu.cs` adds **Tools → Germio → MCP Server →
 Start MCP Server** to the Unity Editor's own menu.
 
-What it does:
+What it is to do, once built (today each of the two only writes one line in
+the Console, saying it is not built):
 
-1. builds the `GermioMcpServer` console app, through `dotnet publish`
-2. starts it as a child process, linked to `stdio`
+1. builds the `GermioMcpServer` console program, through `dotnet publish`
+2. starts it as a child process, joined to `stdio`
 3. prints how to connect to it, in the Unity Console
 4. gives **Tools → Germio → MCP Server → Stop MCP Server**, to end it
 
-This lets a game designer start the MCP server without ever leaving the
+This will let a game designer start the MCP server without ever leaving the
 Unity Editor.
 
 ---
 
-## Staying Neutral Across LLMs (G14)
+## No One LLM Over the Others (G14)
 
-Under **G14 (staying neutral across LLMs)**:
+Under **G14 (no one LLM over the others)**:
 
 + the MCP server is **one channel among others** — never a must
-+ all 6 tools are a thin layer sitting on top of `Germio.Core`'s own
++ all 7 tools are a thin layer sitting on top of `Germio.Core`'s own
   public methods
 + the same work can also be done through:
   + plain C# code (calling the API directly)
@@ -480,7 +490,7 @@ Phase 7 (after v1.0)**. This document sets out the shape of the API
 alone. The MCP server's own program, `McpToolDispatcher`, and the
 JSON-RPC transport layer are none of them built yet.
 
-The empty placeholder menu item in the Unity Editor (`McpServerMenu.cs`)
+The empty menu item in the Unity Editor (`MCPServerMenu.cs`)
 is built in P5-T8, only to hold this spot for later.
 
 ---
@@ -501,6 +511,6 @@ following tools, taken straight from the C# API finished in Phase 5:
 | `germio.export_schema` | `SchemaExporter.Export()` | gives back the JSON Schema (or a plain file) |
 
 Note: every tool name follows `germio.<verb>_<noun>`, in snake_case
-(under G17). An MCP client (such as Claude Desktop) sees the very same
+(under G17). An MCP program (such as Claude Desktop) sees the very same
 names the JSON Schema itself uses, so there is never a gap between one
 name and the other.

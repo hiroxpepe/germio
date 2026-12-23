@@ -3,6 +3,8 @@
 > A point to make better, found on 2026-12-10 at commit `ca1ef87`.
 > It is about the whole family, and is kept here as `germio` is its
 > base. Nothing in the repository was changed. The master decides.
+>
+> **Looked at again on 2026-12-23.** Row 1 is still so: `PHASE-03` has 1 task settled and 4 open, and nothing of it has begun. Rows 2 to 4 were not looked at again.
 
 ## What stands
 

@@ -2755,20 +2755,20 @@ These patterns use the `history.*` DSL functions brought in with Phase
 of events, in the order they happened), which lets a condition be built
 on order, time passed, or how many times something happened.
 
-**Limits on the DSL, in Phase 5.8 v2**:
+**Do not use these in a game yet (checked 2026-12-23).** The running game
+gives no history to the `condition` of a Rule, so a Rule with
+`history.*` in it never fires. `TASK-075` is to put this right. Until
+then, keep a count of your own with `update_counter`, and ask for that.
+
+**Limits on the DSL**:
 
 + the operators for sums (`-`, `+`, `*`, `/`) are not supported
 + `now()` has a place set aside for it in the spec, but is not yet built
   in ExprParser
 + a string in quotes is not supported (for example,
   `history.last(...).target_id == "shop"` will not parse)
-+ a `history.*` call **does not work nested inside `&&`, `||`, or `!`**
-  — the part of the evaluator that handles this falls back to a
-  state-only path, and the history node throws, giving back `false`
-  instead. Use these only at the top level (or right inside one
-  comparison). To check more than one history condition at once, split
-  them into separate rules, or work the result out ahead of time into a
-  `flag`.
++ a `history.*` call works nested inside `&&`, `||`, or `!` too, since
+  2026-08-22
 + `history.has(...)` can stand alone as a bool, but writing it as
   `history.count(...) >= 1` is the form we suggest, since it is safer
   for the Validator

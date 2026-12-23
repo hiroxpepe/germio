@@ -6,14 +6,15 @@ the change in as a commit.
 
 ## Before any change here is called done
 
-**Three test builds stand in `Tests~`, and all three must be green —
-not two.**
+**Two test builds stand in `Tests~`, and both must be green.**
 
 | Build             | What it holds | Checks                                   |
 | ----------------- | ------------- | ---------------------------------------- |
-| `ModelTests`      | 115 tests     | the model types, and their JSON          |
-| `CoreTests`       | 540 tests     | the Store, Executor, Validator, and more |
+| `CoreTests`       | 805 tests     | the Store, Executor, Validator, and more |
 | `ConventionTests` | **106 tests** | **how every line of C# here is written** |
+
+The 115 tests of `ModelTests` (the model types, and their JSON) run in
+`CoreTests`.
 
 One more check stands beside them: `Tests~/PackageTests/check_package.py`
 reads the package files (`package.json` and the `.asmdef` files). Run it
@@ -33,9 +34,9 @@ the end: a method named `CopyNeeds` where it should have been
 a section divider 4 letters short, `#nullable enable` in the wrong place,
 properties named `width` and `font` where neither word is allowed.
 
-**None of it would have shipped had the third build been run once.**
+**None of it would have shipped had `ConventionTests` been run once.**
 
-Run all three, every time, before calling anything done. A change to
+Run both, every time, before calling anything done. A change to
 one line of `Scripts/` is enough to need them.
 
 <!-- format: v2 | fields: status, id, title, phase, plan -->
@@ -46,7 +47,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-004 [PHASE-XX]: Build a germio.json viewer and editor with no Unity (done)
 + [~] TASK-005 [PHASE-XX] [PLAN-XX]: Move `tropika` off the git submodule of germio (`stemic` and `flugi` are done)
 + [ ] TASK-006 [PHASE-XX] [PLAN-XX]: Put the long roadmap into Basic English
-+ [ ] TASK-007 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` sections 0 to 4 up to the real code
++ [x] TASK-007 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` sections 0 to 4 up to the real code
 + [ ] TASK-010 [PHASE-03] [PLAN-XX]: Grow MusicClip from one true value to six, for stemic's own songs
 + [ ] TASK-011 [PHASE-03] [PLAN-XX]: Map SfxClip's own seven values against Signo's own eight SEType values
 + [ ] TASK-012 [PHASE-03] [PLAN-XX]: Replace SoundSystem's own inner true work with a Quyno.Bridge call
@@ -94,7 +95,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-066 [PHASE-XX] [PLAN-XX]: Rewrite check_package.py/check_manifest.py in JavaScript
 + [~] TASK-067 [PHASE-XX] [PLAN-XX]: Add the thin Unity edge that fills the world table at scene load
 + [ ] TASK-068 [PHASE-XX] [PLAN-XX]: Add a pool for anything made or gone while a game runs
-+ [ ] TASK-069 [PHASE-XX] [PLAN-XX]: Add a slow turn toward the act's own target, on purpose
++ [xx] TASK-069 [PHASE-XX] [PLAN-XX]: Add a slow turn toward the act's own target, on purpose
 + [x] TASK-070 [PHASE-XX] [PLAN-07]: Add IButtonState and its own computed fill-in, for an NPC
 + [ ] TASK-071 [PHASE-XX] [PLAN-07]: Add a kind-wide rule match, so one true rule set serves every NPC of one kind
 + [ ] TASK-072 [PHASE-XX] [PLAN-07]: Add UntilLogic, a real check for when a deed is Done or Failed
@@ -105,15 +106,15 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-107 [PHASE-XX] [PLAN-07]: Add MotionButtons, which turns a motion into the buttons held
 + [x] TASK-108 [PHASE-XX] [PLAN-07]: Add the length of the ground landed on, and jumps of each kind
 + [x] TASK-109 [PHASE-XX] [PLAN-07]: Add the room over the head on the way of a jump, to GroundProbe
-+ [ ] TASK-110 [PHASE-02] [PLAN-06]: Add the trace of a play by the master, one line a frame
-+ [ ] TASK-111 [PHASE-02] [PLAN-06]: Add the play back of a trace of the master, by the time of the level
-+ [ ] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
++ [x] TASK-110 [PHASE-02] [PLAN-06]: Add the trace of a play by the master, one line a frame
++ [~] TASK-111 [PHASE-02] [PLAN-06]: Add the play back of a trace of the master, by the time of the level
++ [~] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
 + [ ] TASK-113 [PHASE-XX] [PLAN-XX]: Stop the waste memory made while a game runs, with `UniRx` kept
 + [x] TASK-114 [PHASE-XX] [PLAN-XX]: Stop the browser editor from changing what it does not know
-+ [ ] TASK-115 [PHASE-XX] [PLAN-XX]: Put right how the body knows it is on the ground, so a jump is not stopped
++ [~] TASK-115 [PHASE-XX] [PLAN-XX]: Put right how the body knows it is on the ground, so a jump is not stopped
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
-+ [ ] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
++ [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
 + [x] TASK-044 [PHASE-XX]: List a node's own rules by actor, so each may be read apart
 + [xx] TASK-045 [PHASE-XX]: Take like beside target_id — dropped, wrong build
 + [x] TASK-051 [PHASE-XX]: Hold V007 back where a rule names an actor
@@ -124,10 +125,10 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-056 [PHASE-XX]: Check a deed condition after the mark is put in place
 + [x] TASK-057 [PHASE-XX]: Leave actor empty where a Zone fires the rule
 + [x] TASK-058 [PHASE-XX]: V036 — an actor no persona holds is an error
-+ [ ] TASK-077 [PHASE-XX] [PLAN-XX]: Put the paper on the scene sync into Basic English
-+ [ ] TASK-078 [PHASE-XX] [PLAN-XX]: Put the short English account and the safety paper into Basic English
-+ [ ] TASK-079 [PHASE-XX] [PLAN-XX]: Put the two papers on the language model into Basic English
-+ [ ] TASK-080 [PHASE-XX] [PLAN-XX]: Put the papers on saving, the server, and names into Basic English
++ [x] TASK-077 [PHASE-XX] [PLAN-XX]: Put the paper on the scene sync into Basic English
++ [x] TASK-078 [PHASE-XX] [PLAN-XX]: Put the short English account and the safety paper into Basic English
++ [x] TASK-079 [PHASE-XX] [PLAN-XX]: Put the two papers on the language model into Basic English
++ [x] TASK-080 [PHASE-XX] [PLAN-XX]: Put the papers on saving, the server, and names into Basic English
 + [ ] TASK-081 [PHASE-XX] [PLAN-XX]: Play the `flugi` fix for `request_notify` in a real Unity build
 + [ ] TASK-082 [PHASE-XX] [PLAN-XX]: Look into `request_notify` and `record_event` saying the same thing twice
 + [ ] TASK-083 [PHASE-XX] [PLAN-XX]: Run the `DSL` validator in an `AssetPostprocessor` on every save
@@ -140,10 +141,10 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-090 [PHASE-XX] [PLAN-02]: Add a Store event for each step of a timed line
 + [ ] TASK-091 [PHASE-XX] [PLAN-02]: Add Validator rules for a timed line of steps
 + [ ] TASK-092 [PHASE-XX] [PLAN-02]: Add the game side part that sends each named step on
-+ [ ] TASK-093 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` section 5 up to the real code
-+ [ ] TASK-094 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` section 6 up to the real code
-+ [ ] TASK-095 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` sections 7 and 8 up to the real code
-+ [ ] TASK-096 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` sections 9 to 14 up to the real code
++ [x] TASK-093 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` section 5 up to the real code
++ [x] TASK-094 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` section 6 up to the real code
++ [x] TASK-095 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` sections 7 and 8 up to the real code
++ [x] TASK-096 [PHASE-XX] [PLAN-03]: Bring `germio_roadmap.md` sections 9 to 14 up to the real code
 + [ ] TASK-097 [PHASE-XX] [PLAN-04]: Put right the guid drift in `tropika`, on a real Windows Unity
 + [ ] TASK-098 [PHASE-XX] [PLAN-04]: Check whether `ShaderSetUp` is truly needed, with the guids right
 + [ ] TASK-099 [PHASE-XX] [PLAN-XX]: Settle how the line over a head is drawn, on the master's word
@@ -718,6 +719,8 @@ Cut out of the old TASK-006 on 2026-11-14, so that each task is 8 hours or less.
 
 ### TASK-007
 
+**Done on 2026-12-23**, with TASK-093 to TASK-096: the state of each part is in `ROADMAP.md`, PLAN-03. The plan itself is kept as it was written.
+
 **Cut into PLAN-03 on 2026-11-21, so that each task is 8 hours or less.** This task now holds sections 0 to 4 (lines 1 to 429) alone; the rest are TASK-093 to TASK-096. **Done, once**: each part of sections 0 to 4 is marked done, still open, or no longer wanted.
 
 `germio_roadmap.md` (2326 lines) holds both a record of real, done
@@ -1147,7 +1150,7 @@ should never find it meaning something new.
 
 ### TASK-043
 
-**Done 2026-11-21, on the master's word.** The part of this task (the sums, `Scripts/Core/SpeechSize.cs`, 11 tests) is done; the drawing is TASK-059.
+**Done 2026-11-21, on the master's word.** The part of this task (the sums, `Scripts/SpeechSize.cs`, 11 tests) is done; the drawing is TASK-059.
 
 `Store.NotifyRequested` shows a line for the whole screen. There is no
 way to show a line over one character's head.
@@ -1163,7 +1166,7 @@ how big to draw it, and whether it is worth drawing at all, does not.
 
 | Part        | Where                        | Done?                               |
 | ----------- | ---------------------------- | ----------------------------------- |
-| The sums    | `Scripts/Core/SpeechSize.cs` | **yes** — 11 tests, no Unity at all |
+| The sums    | `Scripts/SpeechSize.cs`      | **yes** — 11 tests, no Unity at all |
 | The drawing | TASK-059 below               | no                                  |
 
 **Where it sits (not yet fixed, 2026-08-22).** `Scripts/` itself, beside
@@ -1355,10 +1358,12 @@ ready and idle, and every caller today goes on as it was.
 
 ### TASK-060
 
+**Done, checked on 2026-12-23.** The list of `stemic` names both files. `flugi` and `tropika` hold no such list.
+
 Two files stand here now that did not before:
 
     Scripts/Core/TargetMark.cs
-    Scripts/Core/SpeechSize.cs
+    Scripts/SpeechSize.cs
 
 **A game holding this build as a copy must be told about both.**
 `stemic` keeps its own list at
@@ -1752,6 +1757,8 @@ one seeking sees them; when shown, they are seen with a `kind` and `id`
 already in place, no read of `name` needed.
 
 ### TASK-069
+
+**Dropped.** The turn of a head is the work of `stemic`, and `Sight` (`Scripts/Sight.cs`) holds the five values. The words below say why.
 
 **Held wrong at first, set right 2026-09-21 — see `modio`'s own
 `docs/sight_checklist.md` §4.8, in that repository, for the full
@@ -2157,17 +2164,25 @@ sounds made ready; how they match is not yet settled. Do this after `signo`'s TA
 
 ### TASK-077
 
+**Done on 2026-12-23.** The check lets each paper of this task through, with no word put in any word list.
+
 Cut out of the old TASK-006 on 2026-11-14, so that each task is 8 hours or less. `docs/scene_code_sync_spec.md` (48) does not pass the Basic English check (the number is of words not allowed, counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: `tools/basic_english_cli.js` gives no error on each of these files, and the commit hook takes them.
 
 ### TASK-078
+
+**Done on 2026-12-23.** The check lets each paper of this task through, with no word put in any word list.
 
 Cut out of the old TASK-006 on 2026-11-14, so that each task is 8 hours or less. `overview_EN.md` (37), `docs/security_spec.md` (36) do not pass the Basic English check (the number is of words not allowed, counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: `tools/basic_english_cli.js` gives no error on each of these files, and the commit hook takes them.
 
 ### TASK-079
 
+**Done on 2026-12-23.** The check lets each paper of this task through, with no word put in any word list.
+
 Cut out of the old TASK-006 on 2026-11-14, so that each task is 8 hours or less. `docs/llm_design_spec.md` (30), `docs/llm_workflow_guide.md` (28) do not pass the Basic English check (the number is of words not allowed, counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: `tools/basic_english_cli.js` gives no error on each of these files, and the commit hook takes them.
 
 ### TASK-080
+
+**Done on 2026-12-23.** The check lets each paper of this task through, with no word put in any word list.
 
 Cut out of the old TASK-006 on 2026-11-14, so that each task is 8 hours or less. `docs/save_data_spec.md` (19), `docs/mcp_spec.md` (14), `docs/naming_spec.md` (12) do not pass the Basic English check (the number is of words not allowed, counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: `tools/basic_english_cli.js` gives no error on each of these files, and the commit hook takes them.
 
@@ -2667,6 +2682,8 @@ Put in on 2026-12-12, by the master's word ("go on"), for `modio`'s spec, §5.7.
 
 ### TASK-110
 
+**Done.** The three traces of the master (`Level_1` to `Level_3`, 2026-12-12) came out of it, and `modio` took the 10 jumps in them for its own numbers.
+
 Put in on 2026-12-12, by the master's word ("I will clear Level 1 to 3; put out what is done, all of it, in a trace log"). It is the first step of `PLAN-06`: the NPC is made from the play of the master, not from rules on the form of the pieces.
 
 **What is made:**
@@ -2689,6 +2706,8 @@ Put in on 2026-12-12, by the master's word ("I will clear Level 1 to 3; put out 
 **Checked on the PC:** the master plays `Level_1`, `Level_2` and `Level_3` to the clear, with `PlayTrace` put in by the MCP tools; each scene gives its file, and the console has the `[Germio Trace]` lines with no error.
 
 ### TASK-111
+
+**Where it stands, 2026-12-23.** The code is made, with its tests. No record says how the last run from the title to the ending went, so the check on the PC is open.
 
 Put in on 2026-12-12, by the master's word ("clear Level 1, 2 and 3 by itself, with no stop"; "go on from the title through Level 1, 2 and 3 to the ending; the next screen comes with the A or the start button"). It is the play back half of `TASK-103`, with the trace of `TASK-110` as the record. The game plays by itself, from the title to the ending; the MCP tools only start it and read the end.
 
@@ -2715,6 +2734,8 @@ The `a` button takes the game on to the next screen (`Scene.cs`: the start or th
 **Checked on the PC:** the three traces of the master are put in as `germio_master_Level_1.tsv`, `germio_master_Level_2.tsv` and `germio_master_Level_3.tsv`; the title scene is opened, an object named `PlayTraceDriver` with `PlayTraceDriver` (and `PlayTrace`) is put in by the MCP tools, and the play is started; the game goes from the title through Level 1, 2 and 3 to the ending with no hand on the keys.
 
 ### TASK-112
+
+**Where it stands, 2026-12-23.** The code is made (`c414d1a`), with its tests. No record says that the title scene was played after it, so the check on the PC is open.
 
 Put in on 2026-12-13, by the master's word ("put right the error of the run"; "final answer, zero GC, test first"). On the PC, the play of the title scene gave `NullReferenceException` at `Scripts/InputMapper.cs` line 287 (`_controls[4].Point(control: Gamepad.current.dpad.up)`). The tool `webio read-answer` (opinio `TASK-070`) found it by itself in the log of the editor, at 07:25:03 on 2026-12-13. `mapGamepad()` runs in every frame (`UpdateAsObservable` in `Start`), so the first error ends that stream, and the buttons are not read again in that play.
 

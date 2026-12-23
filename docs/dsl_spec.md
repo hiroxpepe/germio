@@ -1,7 +1,7 @@
 # Germio Condition DSL Specification
 
 > **Version**: 3.0 (after Phase 5.8 v2)
-> **Last updated**: 2026-05-02
+> **Last updated**: 2026-12-23
 
 ---
 
@@ -157,8 +157,6 @@ Other ways it can go wrong:
   time; if it slips through, the game gives back `false` at runtime
 + a `history.*` node is checked with no `History` object given → gives
   back `false` (an `InvalidOperationException` is thrown, then caught)
-+ a `history.*` node sits nested inside `&&`, `||`, or `!` → gives back
-  `false` (see the limit noted in §6)
 
 ---
 
@@ -168,6 +166,12 @@ The `history.*` family of functions reads from `Snapshot.history.entries`.
 To turn this on, pass a `History` object as the third argument to
 `Evaluator.Evaluate(condition, state, history)`.
 
+> **The running game does not turn it on yet (checked 2026-12-23).**
+> `Store.DispatchTrigger` gives no `History` when it reads the `condition`
+> of a Rule. So in a game today, a Rule whose `condition` calls
+> `history.*` never fires. `TASK-075` is to put this right. The tests give
+> a `History` themselves, so they pass.
+>
 > **Entries recorded on their own, against entries recorded by hand.** The
 > running game only records **one** kind of entry on its own:
 > `kind="rule_fire"` (added by `Store.DispatchTrigger` each time a rule
@@ -327,7 +331,7 @@ now() - history.time_since(kind=node_enter, target_id=shop) > 1800
 
 ## 7. AST Node Types
 
-The AST nodes are set out in `ExprAst.cs`:
+The AST nodes are set out in `ExprAST.cs`:
 
 ### 7.1 Nodes already there (from Phase 4)
 
@@ -356,7 +360,7 @@ The AST nodes are set out in `ExprAst.cs`:
 
 > **Not present in the code.** Even though `now_expr` has a place set
 > aside for it in the EBNF in §2, and §6.7 writes up `now()`, no
-> `NowNode` class exists in `ExprAst.cs`. Trying to use `now()` in a
+> `NowNode` class exists in `ExprAST.cs`. Trying to use `now()` in a
 > condition gives an `ExprParseException` ("Unknown history function")
 > — the parser simply does not know this word yet.
 
@@ -370,9 +374,9 @@ The AST nodes are set out in `ExprAst.cs`:
 | --- | --- | --- |
 | `Scripts/Core/ExprLexer.cs` | `Germio.Core` | breaks text into tokens |
 | `Scripts/Core/ExprParser.cs` | `Germio.Core` | builds a parse tree, following the EBNF, top-down |
-| `Scripts/Core/ExprAst.cs` | `Germio.Core` | the tree of AST node types |
+| `Scripts/Core/ExprAST.cs` | `Germio.Core` | the tree of AST node types |
 | `Scripts/Core/Evaluator.cs` | `Germio.Core` | checks the AST (given the state, and the history) |
-| `Scripts/Core/Validator.cs` | `Germio.Core` | checks the structure and the meaning (V000-V027) |
+| `Scripts/Core/Validator.cs` | `Germio.Core` | checks the structure and the meaning (V000-V037, with some gaps) |
 
 ---
 
@@ -395,7 +399,7 @@ where eps = 1e-6
 
 ## See Also
 
-+ `docs/dsl_cookbook.md` — 32 patterns, tried and checked with an LLM,
++ `docs/dsl_cookbook.md` — 34 patterns, tried and checked with an LLM,
   covering nearly every common way a game's flow is built (Section 7 uses
   `history.*`)
 + `docs/save_data_spec.md` — the JSON shape of Snapshot and History

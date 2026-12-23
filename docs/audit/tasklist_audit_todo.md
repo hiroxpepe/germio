@@ -2,6 +2,8 @@
 
 > A point to make better, found on 2026-12-10 at commit `ca1ef87`.
 > Nothing in the repository was changed. The master decides.
+>
+> **Looked at again on 2026-12-23.** Still so, and more: 70 tasks are done, 5 dropped, 5 done in part, and 33 open, in over 3,000 lines. The head of the file is put right (two test builds).
 
 ## What stands
 

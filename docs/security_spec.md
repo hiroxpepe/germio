@@ -2,7 +2,7 @@
 
 > **Version**: 2.2
 > **Base rule**: G6 (Pure Key Management)
-> **Meant for**: security reviewers, and anyone working with sensitive game data
+> **For**: those who look the security over, and anyone working with game data that must be kept safe
 
 ---
 
@@ -11,12 +11,12 @@
 ### 1.1 What Germio guards against
 
 + **A player editing the save file**: the AES-CBC encrypted save file
-  (`germio.dat`) cannot be usefully edited by hand without knowing the
+  (`germio.dat`) cannot be edited by hand to any use without knowing the
   AES key.
-+ **Reading spoilers or unlocked content by looking at the file directly**:
-  the progression tree, flag names, and unlock conditions are all closed
++ **Seeing what is still to come by looking at the file directly**:
+  the tree of the game, flag names, and the conditions that open things are all closed
   off inside the encrypted bytes.
-+ **Replaying old moves through the history log**: the
++ **Using old moves again through the history log**: the
   `Snapshot.history.entries` list keeps a record of every rule fired and
   every node entered, and this record is part of the encrypted data too.
 
@@ -27,11 +27,11 @@ at the level of the platform, or in how the Unity build itself is set up.
 
 | Threat | What to do about it |
 | --- | --- |
-| reading memory while the game runs | use Unity IL2CPP, plus anti-cheat middleware |
-| reverse-engineering the Unity build | use code obfuscation (Obfuscator-LLVM, and the like) |
-| a save clashing across more than one device | handle this in your own cloud-save layer |
-| pulling the key out of the built game | use the platform's own keystore, or a secure enclave |
-| someone reading network traffic | out of scope (Germio runs on the client side only) |
+| reading memory while the game runs | use `IL2CPP` of Unity, plus a product that stops false play |
+| reverse-engineering the Unity build | make the code hard to read (`Obfuscator-LLVM`, and the like) |
+| two saves that do not agree, on more than one device | handle this in your own cloud-save layer |
+| pulling the key out of the built game | use the key store of the platform itself |
+| someone reading network traffic | out of scope (Germio runs on the machine of the player only) |
 
 ---
 
@@ -41,7 +41,7 @@ at the level of the platform, or in how the Unity build itself is set up.
 | --- | --- | --- |
 | AES-256 (CBC mode) | .NET's own `System.Security.Cryptography` | `Vault.cs` and `Storage.cs`, to encrypt the save file |
 | Base64 | .NET's own `System.Convert` | writes the key as text, for the `GERMIO_AES_KEY` setting |
-| PBKDF2, or any other key-building step | not used | the key is given directly, with no extra step to build it |
+| `PBKDF2`, or any other key-building step | not used | the key is given directly, with no extra step to build it |
 | HMAC, or GCM | not used | see §6 for a note on CBC against GCM |
 
 ### 2.1 The size of the key
@@ -61,7 +61,7 @@ When this is written as Base64 text: `Convert.ToBase64String(key48bytes)`.
 
 `Vault.GetKey()` looks for the key in this order:
 
-1. **The setting** `GERMIO_AES_KEY` (Base64 text, decoding to 48 bytes)
+1. **The setting** `GERMIO_AES_KEY` (Base64 text that gives 48 bytes)
 
    — checked first. Fits CI/CD, a builder's own machine, and a build made
    to run on a server.
@@ -76,7 +76,7 @@ When this is written as Base64 text: `Convert.ToBase64String(key48bytes)`.
    — under G6, the old fallback to `PlayerPrefs` is fully taken out in
    v2.2.
 
-### 3.2 What v2.2 took out (G6: taking out PlayerPrefs)
+### 3.2 What v2.2 took out (G6: taking out `PlayerPrefs`)
 
 v1.0 and v2.0 both had a third fallback:
 
@@ -86,8 +86,8 @@ PlayerPrefs.GetString("germio_key")  // stored the AES key in plaintext on disk
 
 This was a **serious weak point**:
 
-+ on Windows, `PlayerPrefs` is stored in the registry, as plain text
-+ any program that can read the registry can pull the key out
++ on Windows, `PlayerPrefs` is stored in the `registry`, as plain text
++ any program that can read the `registry` can pull the key out
 + on Android, `PlayerPrefs` is stored in a SharedPreferences XML file with
   no encryption at all
 
@@ -103,7 +103,7 @@ rather than quietly falling back to a key that is not safe.
 | the Unity Editor's play mode | the `GERMIO_AES_KEY` setting |
 | a finished Windows 11 build | `StreamingAssets/germio_key.bin` (shipped with the build) |
 | a finished Android 14 build | `StreamingAssets/germio_key.bin` (inside the APK's assets) |
-| a CI/CD pipeline (automated tests) | the `GERMIO_AES_KEY` setting (held as a pipeline secret) |
+| tests that run by themselves on each push | the `GERMIO_AES_KEY` setting (held as a secret there) |
 
 ### 3.4 Changing the key later
 
@@ -118,7 +118,7 @@ key is thought to be found out by someone else:
 ### 3.5 A `.gitignore` rule
 
 `germio_key.bin` **must** be listed in `.gitignore`, and **must never** be
-committed. The CI pipeline should check for this on every push.
+committed. The tests that run on each push should check for this.
 
 ---
 
@@ -126,9 +126,9 @@ committed. The CI pipeline should check for this on every push.
 
 ### 4.1 Plain-text mode (while building)
 
-`germio.json` — UTF-8 JSON text, with no encryption at all.
+`germio.json` — `UTF-8` JSON text, with no encryption at all.
 `Storage.LoadAsync()` tries to read this JSON first, and only falls back
-to the encrypted `germio.dat` if it is not there. Nothing is migrated
+to the encrypted `germio.dat` if it is not there. Nothing is moved over
 between the two (see §4.3).
 
 ### 4.2 Encrypted mode (a finished build)
@@ -137,7 +137,7 @@ between the two (see §4.3).
 How it works: `Storage.cs` uses `System.Security.Cryptography.Aes.Create()`
 (CBC mode by default, with PKCS7 padding). The key and IV both come from
 `Vault.GetKey()` (a 32-byte key plus a 16-byte IV, taken from one 48-byte
-piece of data). The JSON is written as UTF-8 text, then encrypted. The IV
+piece of data). The JSON is written as `UTF-8` text, then encrypted. The IV
 is **not** placed before the encrypted bytes — the loader builds it again
 from that same shared 48-byte key data.
 
@@ -162,8 +162,8 @@ kinds of file.
 
 ### 4.4.1 Why the snapshot needs encryption too
 
-+ stops a speedrun record from being edited by hand (faking a timestamp)
-+ stops save-data cheating (changing a flag or a counter by hand)
++ stops the record of a quick run from being edited by hand (a false timestamp)
++ stops false play through the save data (changing a flag or a counter by hand)
 + stops the history from being edited to skip past an achievement's
   real unlock condition
 
@@ -172,9 +172,9 @@ kinds of file.
 | Mode | Scenario | Snapshot |
 | --- | --- | --- |
 | while building (the Editor) | germio.json (plain text) | snapshot_{slot}.json (plain text) |
-| a finished build | germio.dat (AES) | snapshot_{slot}.dat (AES) |
+| a finished build | `germio.dat` (AES) | `snapshot_{slot}.dat` (AES) |
 
-### 4.4.3 Keeping slots apart
+### 4.4.3 Keeping each slot apart
 
 More than one save slot can exist at once (`snapshot_{slot}.{json,dat}`,
 one per number `slot`), each kept apart from the rest. The key is shared
@@ -188,19 +188,19 @@ across every slot, but each file still stands on its own.
 found")`.
 `Storage.LoadAsync()` passes this error on, rather than catching it.
 **Why it is built this way**: the game should never start in a state
-where its data is left unguarded.
+where its data is open to all.
 
 ### 5.2 The key data is too short
 
-Both the setting path and the file path check that the decoded data is
+Both the setting path and the file path check that the data they give is
 exactly 48 bytes. If it is shorter, `Vault.GetKey()` throws
 `InvalidOperationException`.
 
 ### 5.3 A broken or edited save file
 
-.NET's AES-CBC decryption throws a `CryptographicException` when the
+The AES-CBC of .NET throws a `CryptographicException` when the
 padding does not check out. `Storage.LoadAsync()` does not quietly give
-back null here; the error is passed on. The game's own code should catch
+back `null` here; the error is passed on. The game's own code should catch
 `CryptographicException` at load time, and show the player a plain
 message such as "the save file is broken".
 
@@ -208,46 +208,47 @@ message such as "the save file is broken".
 
 `Storage.LoadAsync()` gives back `null` if neither `germio.json` nor
 `germio.dat` is found. This is the normal state on a first run; the game
-starts a fresh `Scenario`, filled in with the defaults built into the
+starts a fresh `Scenario`, filled in with the values built into the
 game.
 
 ---
 
 ## 6. Notes for an outside security review
 
-Anyone reviewing Germio's security should look closely at the following.
+Anyone looking over the security of Germio should look closely at the following.
 
 ### 6.1 CBC mode, against GCM
 
 Germio uses AES-CBC, which carries no built-in check that the data was not
 changed by someone else. A mode with such a check (AES-GCM) would catch
-tampering without needing to decrypt the data first. This is a **known
+a change without needing to decrypt the data first. This is a **known
 gap**.
 
 A path to close it: swap `Aes.Create()` (CBC plus PKCS7) for `AesGcm`
-(which checks for tampering; needs .NET 5 or later, and is supported from
+(which checks for a change; needs .NET 5 or later, and is supported from
 Unity 2021 on). This is tracked as something to improve after the v1.0
 release.
 
 ### 6.2 How the IV is handled
 
-.NET's own CBC build makes a fresh, random IV each time something is
-encrypted, and this IV is placed before the encrypted bytes. A reviewer
-should check that `Storage.SaveAsync()` never reuses the same IV across
-more than one save.
+The IV is not new for each save. It is the last 16 of the 48 bytes of key
+data (see §4.2), so every file is written with the same key and the same
+IV. This is a **known gap**: two files that start with the same text also
+start with the same bytes. A new IV for each save, kept at the front of
+the file, would close it. It is not built.
 
-### 6.3 PlayerPrefs
+### 6.3 `PlayerPrefs`
 
-Check, with `grep -rn "PlayerPrefs" game/Assets/Plugins/Germio/`, that no
+Check, with `grep -rn "PlayerPrefs\." Scripts/`, that no
 call to `PlayerPrefs.GetString/SetString` is left anywhere in Germio's own
 code. As of v2.2, this should turn up **zero** hits.
 
 ### 6.4 How well the tests cover this
 
 Tests that encrypt data, then decrypt it back, sit in:
-`game/tests/IntegrationTests/Scripts/Core/StorageEncryptionTests.cs`
+`Tests~/CoreTests/StorageEncryptionTests.cs`
 
 Tests for the order `Vault` looks for a key sit in:
-`game/tests/IntegrationTests/Scripts/Core/VaultTests.cs`
+`Tests~/CoreTests/VaultTests.cs`
 
 Run `dotnet test --filter "StorageEncryption|Vault"` to check these.

@@ -4,7 +4,7 @@
 > **Schema Version**: 1
 > **Format**: JSON (through Newtonsoft.Json), or bytes encrypted with
 > AES-CBC
-> **Last updated**: 2026-05-02
+> **Last updated**: 2026-12-23
 
 Phase 5.8 v2 brought in separate files for the Scenario and the Snapshot.
 The single-file form (`germio.json`, used in v2.x and earlier) is no
@@ -112,7 +112,7 @@ Phase 4, a change that breaks old files should be avoided from then on.
 
 ## 3. Examples of the JSON's Shape
 
-### 3.1 germio.json (the smallest working setup)
+### 3.1 germio.json (the smallest one that works)
 
 ```json
 {
@@ -246,14 +246,14 @@ Phase 4, a change that breaks old files should be avoided from then on.
 ### 4.5 Command
 
 Set exactly **one** state-changing field below to something other than
-null; `request_notify` may be set on its own, or alongside one of them,
+`null`; `request_notify` may be set on its own, or alongside one of them,
 since it changes no saved state:
 
 | Field | Type | What it is |
 | --- | --- | --- |
 | set_flag | SetFlag? | sets a flag to true or false |
 | update_counter | UpdateCounter? | adds to, takes from, or sets a counter |
-| update_inventory | UpdateInventory? | raises or lowers an inventory count |
+| update_inventory | UpdateInventory? | puts an inventory count up or down |
 | request_transition | string? | asks to move to the given Node ID |
 | request_notify | string? | asks for a one-time notify; a free-form id the game gives meaning to. Changes no saved state |
 | set_persistence | SetPersistence? | sets one key and value in persistence |
@@ -265,10 +265,10 @@ since it changes no saved state:
 | --- | --- | --- | --- |
 | flags | Dict<string, bool> | {} | bool flags |
 | counters | Dict<string, float> | {} | number counters |
-| inventory | Dict<string, int> | {} | how many of each item |
+| inventory | `Dict<string, int>` | {} | how many of each item |
 | current_node | a string | "" | the current Node's ID (renamed from `current_scene` in Phase 5.8) |
 | current_team | a string | "" | which side is deciding right now |
-| persistence | Dict<string, string> | {} | any data meant to last, key by key |
+| persistence | Dict<string, string> | {} | any data that is to last, key by key |
 
 **Counter keys set aside for a special use** (Phase 5.8 v2):
 
@@ -289,10 +289,10 @@ since it changes no saved state:
 
 | Field | Type | Default | What it is |
 | --- | --- | --- | --- |
-| entries | `List<HistoryEntry>` | [] | the event log, in the order things happened |
-| max_entries | a whole number | 1000 | the most entries kept (the oldest is dropped past this) |
+| entries | a list of `HistoryEntry` | [] | the event log, in the order things happened |
+| max_entries | a whole number | 1000 | the most entries kept (past this, the first one in is dropped) |
 
-### 4.9 HistoryEntry
+### 4.9 `HistoryEntry`
 
 | Field | Type | Default | What it is |
 | --- | --- | --- | --- |
@@ -410,14 +410,14 @@ running game itself):
 }
 ```
 
-### 5.3 No automatic conversion is given
+### 5.3 Nothing turns the old form into the new by itself
 
 The `Migrator` class was **taken out** in Phase 5.8 v2. Why: the schema
 was not yet public, so there was no promise to outside users to keep
 their old files working.
 
-For a file in the old form, convert it by hand, or ask an LLM (Claude or
-GPT-4) to do the conversion for you.
+For a file in the old form, change it by hand, or ask an LLM (Claude or
+`GPT-4`) to do it for you.
 
 ---
 
@@ -443,50 +443,48 @@ AES-CBC (a 256-bit key, a 128-bit IV). Built in `Vault.cs`.
 
 ### 6.4 How the IV is handled
 
-A fresh IV (16 random bytes) is made for each save, and placed before the
-encrypted bytes. `Vault.Decrypt()` reads the first 16 bytes back out as
-the IV.
+The IV is a part of the key data: `Vault.GetKey()` gives 48 bytes, of which
+the first 32 are the key and the last 16 are the IV. So every file is
+written with the same IV, and the IV is not kept in the file.
 
-Unlike the key itself, reusing the same IV would not truly break
-security here, but a new one is still made each time, to be careful.
+This is a known weak point: two files that start with the same text also
+start with the same bytes. A new IV for each save, kept at the front of the
+file, would put it right. It is not built. See `docs/security_spec.md` §6.2.
 
 ### 6.5 Why AES-CBC, and not AES-GCM
 
-+ AES-CBC together with HMAC would check for tampering too, but CBC
++ AES-CBC together with HMAC would find a change by another hand too, but CBC
   alone is used here, to keep the build simple
-+ Phase 5.8 does not call for catching tampering in the save data (a
-  player cheating on their own machine is allowed to stand)
-+ adding HMAC will be looked at again once keeping a speedrun record
-  free of tampering becomes something that is truly needed
++ Phase 5.8 does not call for finding such a change in the save data (a
+  player who changes the data on their own machine is let be)
++ adding HMAC will be looked at again once there is a true need to keep
+  the record of a quick run safe from such a change
 
 ### 6.6 Why the Snapshot needs encryption too
 
-+ stops a speedrun record from being edited by hand (faking a
++ stops the record of a quick run from being edited by hand (a false
   `HistoryEntry.timestamp`)
-+ stops save-data cheating (editing `State.flags` and `State.counters` by
++ stops false play through the save data (editing `State.flags` and `State.counters` by
   hand)
 + stops the history from being edited, to skip past an achievement's
   real unlock condition
 
 ---
 
-## 7. PlayerPrefs
+## 7. `PlayerPrefs`
 
-Phase 5.8 v2 does not use PlayerPrefs at all. Every read and write goes
+Phase 5.8 v2 does not use `PlayerPrefs` at all. Every read and write goes
 through Storage instead.
 
 To check this:
 
 ```sh
-grep -rn "PlayerPrefs.GetString\|PlayerPrefs.SetString" game/Assets/Plugins/Germio/
+grep -rn "PlayerPrefs.GetString\|PlayerPrefs.SetString" Scripts/
 ```
 
 This should turn up 0 hits (this is what G6 calls for).
 
-That said, a system-level piece such as `SceneLoader` may still use
-`PlayerPrefs` in a small, limited way, to hold a scene's name for a
-short time (`CURRENT_SCENE_KEY`). This falls to whoever is putting
-Germio into their own game, not to the Germio framework's own core.
+No part of the package uses it, `SceneLoader` with it (checked 2026-12-23).
 
 ---
 
@@ -506,7 +504,7 @@ Germio into their own game, not to the Germio framework's own core.
   (`schemas/germio.schema.json`) before you send it back
 + do **not** build the Snapshot part (state, history) at all — the
   Scenario alone
-+ keep the node tree to 5 layers deep or fewer (past this, Validator
++ keep the node tree to 5 layers deep or less (past this, Validator
   V025 gives a warning)
 + for a node you make up yourself, lean on the common `kind` names
   (world/level/title/ending/boss/shop/...) where they fit
@@ -525,7 +523,7 @@ store.scenario.initial_state.flags["test_flag"] = true;
 store.RecordHistoryEvent(kind: "test_event", target_id: "test_target");
 ```
 
-`store.state` (a shortcut that stood before the Phase 5.8 v2 fix) has
+`store.state` (a short way that stood before the Phase 5.8 v2 fix) has
 been **taken out**. Always write `store.scenario.initial_state` or
 `store.snapshot.state` out in full.
 
@@ -535,8 +533,8 @@ been **taken out**. Always write `store.scenario.initial_state` or
 
 + `docs/dsl_spec.md` — the full DSL spec (this holds the `history.*`
   functions too)
-+ `docs/dsl_cookbook.md` — 32 working patterns (Section 7 covers using
++ `docs/dsl_cookbook.md` — 34 working patterns (Section 7 covers using
   History)
 + `docs/security_spec.md` — encryption and how keys are handled, in full
-+ `docs/llm_design_spec.md` — G19/G20/G21 (Node recursion, keeping
-  static and dynamic apart, History as a first-class idea)
++ `docs/llm_design_spec.md` — G19/G20/G21 (a Node in a Node, keeping
+  what is fixed and what changes apart, History as a first-class idea)

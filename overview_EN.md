@@ -2,30 +2,30 @@
 
 ## 1. What is Germio?
 
-Germio is an **LLM-Native game progression framework**. Its data model and DSL are designed from the ground up so that LLMs such as Claude, GPT, and Gemini can generate a correct `germio.json` from a natural-language description alone.
+Germio is an **LLM-Native framework for how a game moves forward**. Its data model and DSL are designed from the ground up so that an LLM such as Claude, GPT, and Gemini can make a correct `germio.json` from a natural-language description alone.
 
-> Not JSON that is easy for humans to write — **JSON that is easy for LLMs to write** to describe Unity game progression.
+> Not JSON that is easy for a human to write — **JSON that is easy for an LLM to write**, to say how a Unity game moves forward.
 
 ### Four Concepts
 
 | Concept | C# class | Role |
-|---------|----------|------|
+| --- | --- | --- |
 | `State` | `Germio.Model.State` | All runtime values (flags / counters / inventory / persistence) |
-| `Rule` | `Germio.Model.Rule` | Event-driven state mutation (conditional) |
+| `Rule` | `Germio.Model.Rule` | A change of state, set off by an event, if its condition is true |
 | `Command` | `Germio.Model.Command` | The action a Rule performs |
-| `Next` | `Germio.Model.Next` | Conditional transition to another Node |
+| `Next` | `Germio.Model.Next` | A transition to another Node, with a condition |
 
 ### LLM-Native Characteristics
 
-+ Unified `snake_case` — C# property names and JSON keys match 1:1
-+ Public JSON Schema (`schemas/germio.schema.json`) — embeddable in LLM prompts
-+ Static validation V000–V026 — `ToLlmReadable()` produces self-correctable output for direct LLM injection
-+ Closed DSL — 3 accessor prefixes (`flags` / `counters` / `inventory`) + `history.*` function family (for condition evaluation)
-+ Bidirectional Mermaid visualisation — export scenarios as flowcharts
++ The same `snake_case` everywhere — C# property names and JSON keys match 1:1
++ Public JSON Schema (`schemas/germio.schema.json`) — can be put in the prompt of an LLM
++ Static validation V000–V037 — `ToLlmReadable()` gives text that an LLM can take as it is, and put its own errors right
++ Closed DSL — 3 first words (`flags` / `counters` / `inventory`) + `history.*` function family (for condition evaluation)
++ Mermaid both ways — a Scenario as a chart, and a chart as a Scenario
 
 ### Design Principles
 
-See [`docs/llm_first_design.md`](../../../../../../docs/llm_first_design.md) for principles G9–G21.
+See [`docs/llm_design_spec.md`](docs/llm_design_spec.md) for principles G9–G21.
 
 ---
 
@@ -33,13 +33,13 @@ See [`docs/llm_first_design.md`](../../../../../../docs/llm_first_design.md) for
 
 Game structure is managed as a **single recursive tree** (`Scenario.root`).
 
-```
+```text
 Scenario
 ├── schema_version  : 1
 ├── initial_state   : State (initial values for flags, counters, inventory, persistence)
 └── root            : Node (root node)
     ├── children[]  : Node[] (recursive; nodes with children act as logical groups)
-    ├── next[]      : Next[] (conditional transitions)
+    ├── next[]      : Next[] (transitions with a condition)
     └── rules[]     : Rule[] (trigger-driven rules)
 ```
 
@@ -47,23 +47,23 @@ Leaf nodes (empty `children`) correspond 1:1 with Unity Scenes (non-empty `scene
 
 ### File Layout
 
-| File | Role | LLM-editable |
-|---|---|---|
-| `StreamingAssets/germio.json` | Scenario definition (static, plaintext) | ✅ Yes |
+| File | Role | Can an LLM change it |
+| --- | --- | --- |
+| `StreamingAssets/germio.json` | Scenario definition (static, plain text) | ✅ Yes |
 | `StreamingAssets/germio.dat` | Scenario, AES-CBC encrypted (release builds) | ❌ No |
-| `StreamingAssets/snapshot_{slot}.json` | Runtime snapshot per save slot (plaintext) | ❌ No |
+| `StreamingAssets/snapshot_{slot}.json` | Runtime snapshot per save slot (plain text) | ❌ No |
 | `StreamingAssets/snapshot_{slot}.dat` | Runtime snapshot per save slot (AES-CBC encrypted) | ❌ No |
-| `StreamingAssets/germio_key.bin` | AES-256 key (48 bytes; fallback when `GERMIO_AES_KEY` env var is unset) | ❌ No |
-| `schemas/germio.schema.json` | Public JSON Schema (Draft 2020-12) for LLMs and IDEs | ✅ Reference |
+| `StreamingAssets/germio_key.bin` | AES-256 key (48 bytes; used when `GERMIO_AES_KEY` is not set) | ❌ No |
+| `schemas/germio.schema.json` (in the repository of the game) | Public JSON Schema (Draft 2020-12) for LLMs and IDEs | ✅ Reference |
 
 ---
 
 ## 3. Sample JSON
 
 > **Note on `next[].condition` in the samples below.**
-> The sample scenarios show `next[]` arrays with `condition` strings to communicate the intended progression flow. **At runtime the engine does not evaluate `next[].condition`** — `Store.DispatchTrigger` fires `rules[]` only, and node transitions occur when a Rule's `command.request_transition` is executed. Treat `next[]` here as documentation/visualisation structure consumed by the Validator and the Mermaid `Grapher`. To make any of these samples actually transition between scenes, add Rules whose `command.request_transition` targets the next node (the shipped `Assets/StreamingAssets/germio.json` shows this canonical form). See `docs/germio_dsl_spec.md` §1 and `docs/germio_cookbook.md` (top callout).
+> The samples show `next[]` lists with `condition` strings, to say how the game is to move forward. **While the game runs, the engine does not read `next[].condition`** — `Store.DispatchTrigger` fires `rules[]` only, and a change of node comes only when the `command.request_transition` of a Rule is run. Take `next[]` here as words for the Validator and for the Mermaid `Grapher`. To make any of these samples truly go from one scene to the next, add a Rule whose `command.request_transition` names the next node (the `Assets/StreamingAssets/germio.json` of a game shows this form). See `docs/dsl_spec.md` §1 and the top of `docs/dsl_cookbook.md`.
 
-### 3.1 RPG (Dragon Quest style)
+### 3.1 A game of a long journey (in the way of Dragon Quest)
 
 ```json
 {
@@ -134,7 +134,7 @@ Leaf nodes (empty `children`) correspond 1:1 with Unity Scenes (non-empty `scene
 }
 ```
 
-### 3.2 ADV (Mystery adventure style)
+### 3.2 A game of finding things out
 
 ```json
 {
@@ -181,7 +181,7 @@ Leaf nodes (empty `children`) correspond 1:1 with Unity Scenes (non-empty `scene
 }
 ```
 
-### 3.3 Action (Side-scrolling platformer style)
+### 3.3 An action game (seen from the side, with jumps)
 
 ```json
 {
@@ -234,21 +234,21 @@ Leaf nodes (empty `children`) correspond 1:1 with Unity Scenes (non-empty `scene
 
 Condition expressions are used in `Next.condition` and `Rule.condition`.
 
-### 4.1 Accessor Prefixes (available in condition evaluation)
+### 4.1 First words that a condition can read
 
-| Prefix | Type | Default | Example |
-|--------|------|---------|---------|
+| First word | Type | Default | Example |
+| --- | --- | --- | --- |
 | `flags.KEY` | bool | false | `flags.boss_defeated` |
 | `counters.KEY` | float | 0.0 | `counters.score >= 100` |
-| `inventory.KEY` | int | 0 | `inventory.potions > 0` |
+| `inventory.KEY` | whole number | 0 | `inventory.potions > 0` |
 
-> `persistence` exists in the `State` model and is writable via `Command.set_persistence`, but is not currently supported in condition evaluation (`AccessorNode`).
+> `persistence` exists in the `State` model and can be written through `Command.set_persistence`, but a condition cannot read it today (`AccessorNode`).
 
 ### 4.2 history.* Function Family
 
-`history.*` functions work when a `History` object is explicitly passed to `Evaluator.Evaluate(condition, state, history)`. Use them in top-level comparisons (e.g. `history.count(...) >= 3`).
+`history.*` functions work when a `History` object is given to `Evaluator.Evaluate(condition, state, history)`, and they work anywhere in a condition. **The running game does not give one for the `condition` of a Rule today**, so there they always come out `false` (`TASK-075`).
 
-```
+```text
 history.count(kind=node_fail, target_id=stage_01) >= 5
 history.has(kind=rule_fire, target_id=secret_rule)
 history.last(kind=node_enter).target_id
@@ -260,11 +260,11 @@ history.total_play_time() > 3600
 ### 4.3 Operators
 
 | Category | Operators |
-|----------|-----------|
+| --- | --- |
 | Comparison | `==`  `!=`  `>`  `<`  `>=`  `<=` |
 | Logical | `&&`  `\|\|`  `!` |
 
-See `docs/germio_dsl_spec.md` for the full EBNF grammar.
+See `docs/dsl_spec.md` for the full EBNF grammar.
 
 ---
 
@@ -273,31 +273,31 @@ See `docs/germio_dsl_spec.md` for the full EBNF grammar.
 ### Editor menus
 
 | Menu path | Source | Role |
-|---|---|---|
+| --- | --- | --- |
 | `Germio > Dashboard` | `Editor/Dashboard.cs` | Load `germio.json`, run validation, view scenario tree |
-| `Tools > Germio > Export Schema to Clipboard` | `Editor/SchemaExportMenu.cs` | Copy current `germio.schema.json` to clipboard for LLM prompt |
-| `Tools > Germio > Sync Scene Code` | `Editor/SceneCodeSyncMenu.cs` | Synchronise C# Scene classes under `Assets/Scripts/Scenes/` with `germio.json` (Phase 5.19) |
-| `Tools > Germio > MCP Server > Start MCP Server` | `Editor/McpServerMenu.cs` | *(stub — full launch implementation targeted at Phase 7)* |
-| `Tools > Germio > MCP Server > Stop MCP Server` | `Editor/McpServerMenu.cs` | *(stub — full stop implementation targeted at Phase 7)* |
+| `Tools > Germio > Export Schema to Clipboard` | `Editor/SchemaExportMenu.cs` | Copy current `germio.schema.json` , for the prompt of an LLM |
+| `Tools > Germio > Sync Scene Code` | `Editor/SceneCodeSyncMenu.cs` | Keeps the C# Scene classes in step, under `Assets/Scripts/Scenes/` with `germio.json` (Phase 5.19) |
+| `Tools > Germio > MCP Server > Start MCP Server` | `Editor/MCPServerMenu.cs` | *(does nothing yet — Phase 7)* |
+| `Tools > Germio > MCP Server > Stop MCP Server` | `Editor/MCPServerMenu.cs` | *(does nothing yet — Phase 7)* |
 
 ### Development
 
 1. Place plain JSON at `Assets/StreamingAssets/germio.json`
 2. Open Unity Editor menu `Germio > Dashboard` to load and run validation
-3. Run in Unity to verify behaviour directly from JSON
+3. Run in Unity to check it, straight from the JSON
 
 ### Production (Release)
 
 1. Export `germio.dat` (AES-CBC encrypted) from Dashboard
 2. Include as `Assets/StreamingAssets/germio.dat` in the build
-3. `Storage.LoadAsync()` auto-detects and decrypts `.json` then `.dat` in order
-4. Do not include plain JSON in the build artefact
+3. `Storage.LoadAsync()` looks for `.json` first, then for `.dat`, and turns that one back into plain text
+4. Do not put the plain JSON in the build
 
 ---
 
 ## 6. Summary
 
-+ Germio is an LLM-Native framework that describes game progression in **JSON optimised for LLM generation**
-+ Scenarios are managed as a `root/children` tree in a single file (`germio.json`)
-+ V000–V026 static validation enables LLM-generated JSON to be self-corrected
-+ Plain JSON in development; AES-encrypted binary in production
++ Germio is an LLM-Native framework that says how a game moves forward in **JSON made for an LLM to write**
++ A Scenario is kept as a `root/children` tree in a single file (`germio.json`)
++ V000–V037 static validation lets an LLM put its own JSON right
++ Plain JSON in development; a file encrypted with AES in production

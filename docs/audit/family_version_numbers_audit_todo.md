@@ -3,6 +3,8 @@
 > A point to make better, found on 2026-12-10 at commit `ca1ef87`.
 > It is about the whole family, and is kept here as `germio` is its
 > base. Nothing in the repository was changed. The master decides.
+>
+> **Looked at again on 2026-12-23.** `README.md` now shows the number of `package.json` in rows 1 to 4 (0.1.0, 0.1.0, 0.1.5, 0.0.1), so the two agree. Two points are left: `docs/standard/badge_convention.md` still says the number moves at every commit, and the head of `CHANGELOG.md` of `animo` is v0.3.0.
 
 ## What stands
 

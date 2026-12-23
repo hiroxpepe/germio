@@ -4,15 +4,27 @@
 
 ### New
 
-+ `WorldNames` (`Scripts/Core/WorldNames.cs`), a table of the kind and id of each thing in the world, built once at scene load, with 5 tests.
++ `WorldNames` (`Scripts/Core/WorldNames.cs`), a table of the kind and id of each thing in the world, with 5 tests. The part that fills it at scene load is not built.
 + `Sight` (`Scripts/Sight.cs`), a plain data holder for how far, and how wide, one character sees.
 + `V037`, a check on each Need name, that runs only where the names each persona holds are handed in from outside.
 + A function that reads a whole `germio.json` string, turns it into a `Scenario`, and runs `Validate` on it, with no Unity call at all.
 + `ShaderSetUp` (`Scripts/Editor/ShaderSetUp.cs`), which keeps every shader under `Shaders/` in the list of shaders always included.
++ `IButtonState`, `ComputedButtonState`, `ButtonSet`, and `UseButtonSet` on `InputMapper`: the buttons of a body can come from a set, and not from a device, so an NPC runs through the same `Human` as a player.
++ `GroundProbe` and `MotionButtons`: the ground ahead as numbers, and a motion turned into buttons.
++ The record of a play (`PlayRecord` and the classes beside it), the numbers of a look (`PlayLook`), the trace of a play (`PlayTrace`), and its play back (`PlayTraceDriver`).
++ `FootState` (`Scripts/Core/FootState.cs`), the one place that says if a body is on the ground.
 
 ### Changed
 
 + `ShaderRegistrar` is now `ShaderSetUp`. The package type now includes runtime shader assets, and the `.meta` files of the whole package were made new at one time.
++ `package.json` asks for Unity 6 (6000.0), and names `com.unity.inputsystem` and `com.unity.ugui`.
++ A body is stopped at every landing in the same way, on a ground and on a block. More than 0.1 seconds after it leaves the ground, it cannot jump.
+
+### Put right
+
++ A jump that touched the next floor while going up was stopped as a landing (not yet checked in Unity).
++ `mapGamepad()` gave an error in every frame when a pad was named and none was there.
++ The browser editor dropped `request_deed` and `update_need` on a save.
 
 ## [0.1.0] - 2026-08-23
 

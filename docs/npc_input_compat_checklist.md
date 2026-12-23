@@ -3,14 +3,18 @@
 > Made 2026-09-22, after a hard look at whether an NPC (an enemy or a
 > friend, run by animo's own Engine) could ever move, jump, and climb
 > the very same way `Pete` (the player) does, through the very same
-> `Human` code. No line of this is built yet. This is the family's
-> first attempt at this — no other repository here has ever done it.
+> `Human` code. Checked again on 2026-12-23: the way in is built. The
+> three questions are `IButtonState`, the worked out button is
+> `ComputedButtonState` (`TASK-070`), `InputMapper` reads all 19 buttons
+> through it, and `UseButtonSet` points them at a set (`TASK-100`). The
+> NPC of `modio` runs through `Human` this way in `stemic`. `TASK-071`
+> to `TASK-075` (the rules for more than one NPC) are not built.
 
 ---
 
 ## The true finding, held first
 
-`Human : InputMapper` reads its own five buttons
+On 2026-09-22, `Human : InputMapper` read its own buttons
 (`Up`/`Down`/`Left`/`Right`/`Y`/`B`) straight off a real device,
 through `Keyboard.current` / `Gamepad.current` — Unity's own single,
 shared pointer to *the one* real device in play. `mapGamepad()`
@@ -60,56 +64,35 @@ never needs to change at all — it already only ever reads these
 three, off a field; only the field's own type, and what fills it,
 must change.
 
-## What still stands in the way, found live, not yet settled
+## What stood in the way, and where each point is on 2026-12-23
 
-+ [ ] `mapGamepad()` holds no `virtual` mark at all today (nor any
-      access mark past its own default), so nothing may yet stand in
-      for it. It must be opened up before an NPC's own fill-in can
-      exist at all.
-+ [ ] `VirtualControllerObject` is found once, by name
++ [x] `mapGamepad()` had no way for something else to give the buttons.
+      Now `UseButtonSet(ButtonSet? set)` points every field at a set,
+      and `mapGamepad()` stops at once while a set is in use.
++ [x] `VirtualControllerObject` is found one time, by name
       (`Find(name: "VController")`), and is a single, shared UI
-      object — the player's own on-screen touch pad. An NPC calling
-      `mapGamepad()` unchanged would fight the player over showing
-      and hiding this same object, every frame. An NPC's own fill-in
-      must never touch it at all.
-+ [ ] The vibration calls set up in `Start()` (phone vibration on a
-      button press) read the very same button fields. Given to an
-      NPC unchanged, they hold no true meaning, and must be held out
-      of whatever an NPC's own `Start()` truly runs.
-+ [ ] `protected static bool Look` is shared across every instance of
-      `Human` at once — checked live, nothing anywhere sets it true,
-      so it is dead, not yet a true bug. But it is a real, waiting
-      one: the day anything sets it, one body's own "looking" would
-      read true for every body at once, NPCs included. Held here so
-      it is not found the hard way later.
-+ [ ] `Human` is a `partial class`, split across several files
-      (`Human_DoUpdate.cs`, `Human_DoFixedUpdate.cs`,
-      `Human_Acceleration.cs`, `Human_Extensions.cs`). Whether an NPC
-      stands as `Human` itself (given a computed fill-in for its own
-      buttons) or as a true child class has not yet been checked against
-      how a `partial class` truly splits.
-+ [ ] The computed fill-in's own three true answers
-      (`isPressed`/`wasPressedThisFrame`/`wasReleasedThisFrame`) must
-      be worked out from one plain, given "is this held down right
-      now" signal, held by the fill-in itself, checked once a frame
-      against its own last-held value — not asked of Unity at all.
-+ [ ] Where the "is this held down" signal itself comes from — how
-      `germio`'s own `Deed` (a direction to move, a wish to jump)
-      turns into five true button-shaped answers — is not yet
-      worked out at all.
-+ [ ] Zero-garbage, for whatever an NPC's own fill-in turns out to
-      be, is not yet checked. `UniRx`'s own `Where`/`Subscribe`
-      chain, checked live against its own held source
-      (`Plugins/UniRx/Scripts/Operators/Where.cs`), holds true
-      already — every true piece is made once, at `Subscribe` time,
-      never again on a tick. Whatever new code an NPC's own fill-in
-      adds must be checked the same true way, by a real run, not by
-      eye.
-+ [ ] Many bodies at once (a large NPC count named outright) has not
-      been checked against `Start()`'s own per-instance cost (each
-      one still calls `Find(name: "VController")` once, at its own
-      start) — a one-time cost, not a tick cost, but not yet held
-      true by a real number either.
+      object: the on-screen touch pad of the player. A body with a set
+      never shows or hides it.
++ [x] The phone vibration on a button press is held back while a set is
+      in use.
++ [ ] `protected static bool Look` is shared by every `Human` at once.
+      `CameraSystem` puts it on while the player looks around, so in that
+      time an NPC stops taking its buttons too (`Ready` and
+      `ReadyForAnyGround` ask for no `Look`). Read from the code, not
+      seen in a run.
++ [x] An NPC is a `Human` as it stands, with a `ButtonSet` of its own.
+      No child class is needed.
++ [x] The three answers of a button come from one "is it held now", asked
+      one time in each frame and set against the last frame
+      (`ComputedButtonState`).
++ [x] What is held comes from the caller. `modio` works out its own
+      buttons, and `MotionButtons` (`TASK-107`) turns a motion into
+      buttons.
++ [ ] Zero garbage in a true Unity run is not measured. The new parts
+      make nothing in the tests of `CoreTests`. The places in `Human` and
+      `InputMapper` that do make garbage are in `TASK-113`.
++ [ ] Many bodies at once is not measured. Each one still calls
+      `Find(name: "VController")` one time, at its start.
 
 ## How a body gets onto a block, and its odd ways
 
@@ -140,7 +123,8 @@ the body on the ground by itself.
 
 The speed of Freeze has the up and down speed in it, so a body in the
 middle of a jump is never frozen. Holding up also makes a jump lower:
-`JumpPower` is `1.25` times more when neither up nor down is held.
+`JumpPower` is `1.25` times more when `y` is held, or when neither up
+nor down is held.
 
 What Climb does:
 

@@ -1,7 +1,7 @@
 # Germio Naming Convention
 
 > **Version**: 2.2
-> **Base rules**: G16 (Four-Layer Naming Consistency), G17 (snake_case Throughout), G18 (Layered Namespace Architecture)
+> **Base rules**: G16 (Four-Layer Naming Consistency), G17 (snake_case Throughout), G18 (Namespaces in Layers)
 
 ---
 
@@ -27,7 +27,7 @@ turn one name into another. This raises the error rate.
 | --- | --- | --- |
 | `DataRoot` | `Scenario` | C# class + JSON root + Schema |
 | `DataState` | `State` | C# class + JSON + Schema |
-| `DataLevel` | `Level` | C# class + JSON + Schema |
+| `DataLevel` | `Level`, then `Node` (Phase 5.8 v2) | C# class + JSON + Schema |
 | `DataAction` | `Command` | C# class + JSON + Schema |
 | `DataEvent` | `Rule` | C# class + JSON + Schema |
 | `setFlag` | `set_flag` | JSON key + Schema property + DSL |
@@ -40,7 +40,7 @@ turn one name into another. This raises the error rate.
 | `VolumeTrigger` / `VolumeTrigger.cs` | `Zone` / `Zone.cs` | C# class + file |
 | `triggerId` / `trigger_id` | `zone_id` | a method's argument + JSON |
 | `events` (a list, in Level) | `rules` | JSON key + Schema property |
-| `actions` (a list, in Rule) | `commands` | JSON key + Schema property |
+| `actions` (a list, in Rule) | `command` (one, not a list) | JSON key + Schema property |
 
 ### New in v2.2's Phase 5 (more snake_case properties added)
 
@@ -60,25 +60,25 @@ Every name shown in JSON is written in `snake_case`. No exceptions.
 ### What counts as "shown in JSON"
 
 + a C# model class's properties (they turn straight into JSON, through
-  Newtonsoft.Json)
+  `Newtonsoft.Json`)
 + JSON keys in `germio.json`
 + property names in the Schema, `germio.schema.json`
 + the words a DSL accessor starts with: `flags`, `counters`, `inventory`
 
 ### What is NOT written in snake_case
 
-+ C# class names: `PascalCase` (`Scenario`, `State`, `Level`, `Rule`,
++ C# class names: `PascalCase` (`Scenario`, `State`, `Node`, `Rule`,
   `Command`)
 + C# enum values: `PascalCase` (`CounterOp.Add`, `CounterOp.Sub`,
   `CounterOp.Set`)
 + Unity `MonoBehaviour` method names: follow Unity's own rule for these
-+ private fields in game scripts: `_snake_case` (with a leading
-  underscore)
-+ Inspector (`[SerializeField]`) fields: `_ALL_CAPS`
++ private fields in game scripts: `_snake_case` (it starts
+  with `_`)
++ Fields shown in the Inspector (`[SerializeField]`) fields: `_ALL_CAPS`
 
 ---
 
-## 3. Layered Namespaces (G18)
+## 3. Namespaces in Layers (G18)
 
 ```text
 Germio (the root)             <- Env, Utils, Extensions, Enums, InputMapper, Scene, GermioLog, UnityUtils
@@ -95,18 +95,18 @@ GameDev                       <- depends on Germio.* (code built for this one ga
 
 ### Namespace to file location
 
-| Namespace | Folder | Main classes (P5 additions marked with a star, P5.8 v2 additions marked with a diamond) |
+| Namespace | Folder | Main classes (P5 additions marked with `★`, P5.8 v2 additions marked with `◇`) |
 | --- | --- | --- |
-| `Germio` | `game/Assets/Plugins/Germio/Scripts/` | Env, Utils, Extensions, Enums, InputMapper, Scene, ◇GermioLog, ◇UnityUtils |
-| `Germio.Model` | `game/Assets/Plugins/Germio/Scripts/Model/` | Scenario, ◇Node (took the place of World+Level), Next, Rule, Command, SetFlag, UpdateCounter, UpdateInventory, ★SetPersistence, ◇RecordEvent, ◇Snapshot, State, ◇History, ◇HistoryEntry, CounterOp |
-| `Germio.Core` | `game/Assets/Plugins/Germio/Scripts/Core/` | Evaluator, Executor, Validator, Grapher, Storage, Vault, Store, ExprLexer, ExprParser, ExprAst, ★MermaidParser, ◇ScenarioNavigator |
-| `Germio.Schema` | `game/Assets/Plugins/Germio/Scripts/Schema/` | SchemaExporter |
-| `Germio.Systems` | `game/Assets/Plugins/Germio/Scripts/Systems/` | GameSystem, CameraSystem, NoticeSystem, SoundSystem, SceneLoader, Bus (was TriggerHub), Zone (was VolumeTrigger) |
-| `Germio.Triggers` | `game/Assets/Plugins/Germio/Scripts/Triggers/` | Despawn, Home |
-| `Germio.Players` | `game/Assets/Plugins/Germio/Scripts/Players/` | Human (a partial base class), Human_Extensions, States/ (Human_Acceleration, Human_DoUpdate, Human_DoFixedUpdate) |
-| `Germio.Levels` | `game/Assets/Plugins/Germio/Scripts/Levels/` | Block, Common |
-| `Germio.Editor` | `game/Assets/Plugins/Germio/Scripts/Editor/` | Dashboard, SchemaExportMenu, ★McpServerMenu, ◇SceneCodeSyncer, ◇SceneCodeSyncMenu |
-| `GameDev` | `game/Assets/Scripts/` | Human_Abilities (a partial class: Abilities/Human_Abilities, Abilities/Human_Climbable), Scenes/* (World, Title, Select, Ending, Levels, Level1, Level2, Level3 — this tree was added in Phase 5.10) |
+| `Germio` | `Scripts/` | Env, Utils, Extensions, Enums, InputMapper, Scene, ◇GermioLog, ◇UnityUtils, Sight, SpeechSize, ControlButtonState, PlayTrace, PlayTraceDriver |
+| `Germio.Model` | `Scripts/Model/` | Scenario, ◇Node (took the place of World+Level), Next, Rule, Command, SetFlag, UpdateCounter, UpdateInventory, ★SetPersistence, ◇RecordEvent, UpdateNeed, RequestDeed, Target, Until, ◇Snapshot, State, ◇History, ◇HistoryEntry, CounterOp |
+| `Germio.Core` | `Scripts/Core/` | Evaluator, Executor, Validator, Grapher, Storage, Vault, Store, ExprLexer, ExprParser, ExprAST, ★MermaidParser, ◇ScenarioNavigator, TargetMark, WorldNames, FootState, GroundProbe, MotionButtons, PadPick, IButtonState, ComputedButtonState, ButtonSet, ButtonBeat, and the `Play...` classes (the record, the look, and the trace of a play) |
+| `Germio.Schema` | `Scripts/Schema/` | `SchemaExporter` |
+| `Germio.Systems` | `Scripts/Systems/` | `GameSystem`, `CameraSystem`, `NoticeSystem`, `SoundSystem`, `SceneLoader`, Bus (was TriggerHub), Zone (was VolumeTrigger) |
+| `Germio.Triggers` | `Scripts/Triggers/` | Despawn, Home |
+| `Germio.Players` | `Scripts/Players/` | Human (a base class in more than one file), Human_Extensions, States/ (Human_Acceleration, Human_DoUpdate, Human_DoFixedUpdate) |
+| `Germio.Levels` | `Scripts/Levels/` | Block, Common |
+| `Germio.Editor` | `Scripts/Editor/` | Dashboard, SchemaExportMenu, ★MCPServerMenu, ◇SceneCodeSyncer, ◇SceneCodeSyncMenu, ShaderSetUp |
+| `GameDev` | `game/Assets/Scripts/` | Human_Abilities (a class in more than one file: Abilities/Human_Abilities, Abilities/Human_Climbable), Scenes/* (World, Title, Select, Ending, Levels, Level1, Level2, Level3 — this tree was added in Phase 5.10) |
 
 ### Rules
 
@@ -116,6 +116,7 @@ GameDev                       <- depends on Germio.* (code built for this one ga
   `Germio.Levels`.
 + `Germio.Schema` and `Germio.Editor` may only `using` `Germio.Model` and
   `Germio.Core`.
++ The root `Germio` may `using` `Germio.Core` (`InputMapper` does).
 + `Germio.Systems`, `Germio.Triggers`, `Germio.Players`, and
   `Germio.Levels` may `using` `Germio.Model` and `Germio.Core`.
 + `GameDev` scripts may `using` `Germio.Model`, `Germio.Core`, and any
@@ -137,7 +138,7 @@ project's own custom:
 | a method's argument | `snake_case` | `level_id`, `world_id` |
 | a public property (in `GameDev`) | `camelCase` | `home`, `beat`, `mode` |
 | a Model property (shown in JSON) | `snake_case` | `current_node`, `set_flag` |
-| a field shown in the Unity Inspector | `_ALL_CAPS` | `_JUMP_POWER`, `_FORWARD_SPEED_LIMIT` |
+| a field shown in the `Inspector` of Unity | `_ALL_CAPS` | `_JUMP_POWER`, `_FORWARD_SPEED_LIMIT` |
 | a constant | `ALL_CAPS`, held in the static `Env` class | `GAME_SYSTEM`, `LEVEL_TYPE` |
 
 ---
@@ -150,7 +151,7 @@ plus GameDev) must name its arguments:
 ```csharp
 // correct
 await Storage.LoadAsync(base_path: path);
-Validator.Validate(root: data);
+Validator.Validate(scenario: data);
 new SceneLoader(store: _store, load_scene: fn);
 
 // wrong
@@ -159,7 +160,7 @@ Validator.Validate(data);
 ```
 
 **This rule does not cover** calls into the .NET base class library, the
-Unity API, or Newtonsoft.Json.
+Unity API, or `Newtonsoft.Json`.
 
 ---
 
@@ -170,27 +171,27 @@ The property names on `DataRoot` (now called `Scenario`) — `state`,
 inside it, are all **part of a public promise to whoever holds a save
 file**.
 
-+ Renaming a JSON key **breaks** any save file already made.
-+ If a rename truly must happen, build a migration path first, so an old
++ A new name for a JSON key **breaks** any save file already made.
++ If a name truly must change, first build a way to turn the old form into the new, so an old
   save file can still be read in.
 
 ---
 
-## Where things stand now (as of v2.2 / Phase 5.14)
+## Where things stand now (counted on 2026-12-23)
 
-The G18 layered-namespace plan is built in full:
+The G18 plan of namespaces in layers is built in full:
 
 | Folder | Namespace | Number of files |
 | --- | --- | --- |
-| `Scripts/` | `Germio` | 8 |
-| `Scripts/Core/` | `Germio.Core` | 12 |
+| `Scripts/` | `Germio` | 13 |
+| `Scripts/Core/` | `Germio.Core` | 36 |
 | `Scripts/Model/` | `Germio.Model` | 1 (`Data.cs` holds every Model class) |
 | `Scripts/Schema/` | `Germio.Schema` | 1 |
 | `Scripts/Systems/` | `Germio.Systems` | 7 |
 | `Scripts/Triggers/` | `Germio.Triggers` | 2 |
 | `Scripts/Players/` | `Germio.Players` | 5 |
 | `Scripts/Levels/` | `Germio.Levels` | 2 |
-| `Scripts/Editor/` | `Germio.Editor` | 3 |
+| `Scripts/Editor/` | `Germio.Editor` | 6 |
 
 The test namespaces follow the same pattern (`Germio.Tests.Core` /
 `Tests.Model` / `Tests.Schema` / `Tests.Systems`).
@@ -202,15 +203,15 @@ last place where G18 was not being followed.
 In Phase 5.8 v2, the `World` and `Level` model classes were folded into
 one, recursive `Node` class, and `Migrator.cs` was taken out. Phase 5.10
 brought in the `Scenes/` tree under `GameDev` (stand-alone classes, each
-inheriting down the line `Scene → World → Title/Select/Ending/Levels →
-Level1/2/3`, taking the place of the earlier partial-class way of doing
+built one on the other, down the line `Scene → World → Title/Select/Ending/Levels →
+Level1/2/3`, taking the place of the earlier way, one class in many files, of doing
 it).
 
 ---
 
 ## Where these rules came from
 
-The naming theorem and the layered namespaces came about in three steps:
+The naming theorem and the namespaces in layers came about in three steps:
 
 1. **G16 (Four-Layer Naming Consistency)**: first put into words once the
    team saw that `[JsonProperty(...)]` attributes were quietly breaking
@@ -219,8 +220,8 @@ The naming theorem and the layered namespaces came about in three steps:
 2. **G17 (snake_case Throughout)**: taken up to make the four-layer match
    exact, letter for letter, rather than only close in shape.
 
-3. **G18 (Layered Namespace)**: forced by the `DataLevel` to `Level`
-   rename, which ran into an existing MonoBehaviour class also named
+3. **G18 (Namespaces in Layers)**: forced by the change of `DataLevel` to
+   `Level`, which ran into an existing `MonoBehaviour` class also named
    `Level`. Rather than make up a second word for the same idea (such as
    `Stage`), namespaces were used instead, so both layers could keep the
    one name, "Level".

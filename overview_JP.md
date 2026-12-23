@@ -9,7 +9,7 @@ Germio は **LLM-Native なゲーム進行フレームワーク** です。Claud
 ### 4 つの概念
 
 | 概念 | C# クラス | 役割 |
-|------|----------|------|
+| --- | --- | --- |
 | `State` | `Germio.Model.State` | すべての実行時値（フラグ・カウンター・インベントリ・永続値） |
 | `Rule` | `Germio.Model.Rule` | トリガー駆動の状態変更（条件付き） |
 | `Command` | `Germio.Model.Command` | Rule が実行するアクション |
@@ -19,13 +19,13 @@ Germio は **LLM-Native なゲーム進行フレームワーク** です。Claud
 
 + `snake_case` で統一 — C# プロパティ名と JSON キーが 1:1 で一致
 + 公開 JSON Schema (`schemas/germio.schema.json`) — プロンプトに埋め込み可能
-+ 静的バリデーション V000–V026 — `ToLlmReadable()` で LLM に直接貼れる自己修正可能形式
++ 静的バリデーション V000–V037 — `ToLlmReadable()` で LLM に直接貼れる自己修正可能形式
 + 閉じた DSL — 3 プレフィックス（`flags` / `counters` / `inventory`）+ `history.*` 関数族（条件評価）
 + Mermaid 双方向可視化 — シナリオをフローチャートとしてエクスポート
 
 ### 設計原則
 
-詳細は [`docs/llm_first_design.md`](../../../../../../docs/llm_first_design.md) を参照（G9〜G21 原則）。
+詳細は [`docs/llm_design_spec.md`](docs/llm_design_spec.md) を参照（G9〜G21 原則）。
 
 ---
 
@@ -33,7 +33,7 @@ Germio は **LLM-Native なゲーム進行フレームワーク** です。Claud
 
 ゲーム構成は **単一の再帰ツリー**（`Scenario.root`）で管理します。
 
-```
+```text
 Scenario
 ├── schema_version  : 1
 ├── initial_state   : State（フラグ・カウンター・インベントリ・永続値の初期値）
@@ -48,20 +48,20 @@ Scenario
 ### ファイル構成
 
 | ファイル | 役割 | LLM 編集 |
-|---|---|---|
-| `StreamingAssets/germio.json` | シナリオ定義（静的・平文）| ✅ 可 |
-| `StreamingAssets/germio.dat` | シナリオ AES-CBC 暗号版（リリースビルド用）| ❌ 不可 |
-| `StreamingAssets/snapshot_{slot}.json` | セーブスロット別の実行時スナップショット（平文）| ❌ 不可 |
-| `StreamingAssets/snapshot_{slot}.dat` | セーブスロット別の実行時スナップショット（AES-CBC 暗号）| ❌ 不可 |
-| `StreamingAssets/germio_key.bin` | AES-256 鍵（48 バイト・`GERMIO_AES_KEY` 環境変数未設定時のフォールバック）| ❌ 不可 |
-| `schemas/germio.schema.json` | 公開 JSON Schema（Draft 2020-12）— LLM/IDE 用 | ✅ 参照 |
+| --- | --- | --- |
+| `StreamingAssets/germio.json` | シナリオ定義（静的・平文） | ✅ 可 |
+| `StreamingAssets/germio.dat` | シナリオ AES-CBC 暗号版（リリースビルド用） | ❌ 不可 |
+| `StreamingAssets/snapshot_{slot}.json` | セーブスロット別の実行時スナップショット（平文） | ❌ 不可 |
+| `StreamingAssets/snapshot_{slot}.dat` | セーブスロット別の実行時スナップショット（AES-CBC 暗号） | ❌ 不可 |
+| `StreamingAssets/germio_key.bin` | AES-256 鍵（48 バイト・`GERMIO_AES_KEY` 環境変数未設定時のフォールバック） | ❌ 不可 |
+| `schemas/germio.schema.json`（ゲーム側のリポジトリ） | 公開 JSON Schema（Draft 2020-12）— LLM/IDE 用 | ✅ 参照 |
 
 ---
 
 ## 3. サンプル JSON
 
 > **下記サンプル中の `next[].condition` についての注意。**
-> 以下のサンプルは進行フローを示すため `next[]` に `condition` を書いていますが、**ランタイムでは `next[].condition` は評価されません** — `Store.DispatchTrigger` は `rules[]` のみを発火し、ノード遷移は Rule の `command.request_transition` 実行時に起こります。`next[]` は Validator と Mermaid 出力（`Grapher`）が読む構造ヒントとして扱ってください。実際にシーン遷移させるには、`command.request_transition` を持つ Rule を追加します（`Assets/StreamingAssets/germio.json` がその正しい形）。詳細は `docs/germio_dsl_spec.md` §1 と `docs/germio_cookbook.md` 冒頭の注意を参照。
+> 以下のサンプルは進行フローを示すため `next[]` に `condition` を書いていますが、**ランタイムでは `next[].condition` は評価されません** — `Store.DispatchTrigger` は `rules[]` のみを発火し、ノード遷移は Rule の `command.request_transition` 実行時に起こります。`next[]` は Validator と Mermaid 出力（`Grapher`）が読む構造ヒントとして扱ってください。実際にシーン遷移させるには、`command.request_transition` を持つ Rule を追加します（`Assets/StreamingAssets/germio.json` がその正しい形）。詳細は `docs/dsl_spec.md` §1 と `docs/dsl_cookbook.md` 冒頭の注意を参照。
 
 ### 3.1 RPG（ドラゴンクエスト風）
 
@@ -319,7 +319,7 @@ Scenario
 ### 4.1 アクセサープレフィックス（条件評価で使用可能）
 
 | プレフィックス | 型 | デフォルト | 例 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `flags.KEY` | bool | false | `flags.boss_defeated` |
 | `counters.KEY` | float | 0.0 | `counters.score >= 100` |
 | `inventory.KEY` | int | 0 | `inventory.potions > 0` |
@@ -328,9 +328,9 @@ Scenario
 
 ### 4.2 history.* 関数族
 
-`history.*` 関数は `Evaluator.Evaluate(condition, state, history)` で `History` オブジェクトを明示的に渡した場合に動作します。トップレベルの比較（例: `history.count(...) >= 3`）で使用してください。
+`history.*` 関数は `Evaluator.Evaluate(condition, state, history)` で `History` オブジェクトを渡した場合に動作し、条件のどこに書いても使えます。**ただし、動いているゲームは Rule の `condition` に History を渡していません**。そのため、ゲームの中では常に `false` になります（`TASK-075` で直します）。
 
-```
+```text
 history.count(kind=node_fail, target_id=stage_01) >= 5
 history.has(kind=rule_fire, target_id=secret_rule)
 history.last(kind=node_enter).target_id
@@ -342,11 +342,11 @@ history.total_play_time() > 3600
 ### 4.3 演算子
 
 | 種別 | 演算子 |
-|---|---|
+| --- | --- |
 | 比較 | `==`  `!=`  `>`  `<`  `>=`  `<=` |
 | 論理 | `&&`  `\|\|`  `!` |
 
-詳細な EBNF 仕様は `docs/germio_dsl_spec.md` を参照してください。
+詳細な EBNF 仕様は `docs/dsl_spec.md` を参照してください。
 
 ---
 
@@ -355,12 +355,12 @@ history.total_play_time() > 3600
 ### エディターメニュー
 
 | メニュー | ソース | 役割 |
-|---|---|---|
+| --- | --- | --- |
 | `Germio > Dashboard` | `Editor/Dashboard.cs` | `germio.json` 読み込み・バリデーション・シナリオツリー表示 |
-| `Tools > Germio > Export Schema to Clipboard` | `Editor/SchemaExportMenu.cs` | 現在の `germio.schema.json` をクリップボードに転送（LLM プロンプト用）|
-| `Tools > Germio > Sync Scene Code` | `Editor/SceneCodeSyncMenu.cs` | `Assets/Scripts/Scenes/` 配下の C# Scene クラスを `germio.json` と同期（Phase 5.19）|
-| `Tools > Germio > MCP Server > Start MCP Server` | `Editor/McpServerMenu.cs` | *(スタブ — 起動本体は Phase 7 実装予定)* |
-| `Tools > Germio > MCP Server > Stop MCP Server` | `Editor/McpServerMenu.cs` | *(スタブ — 停止本体は Phase 7 実装予定)* |
+| `Tools > Germio > Export Schema to Clipboard` | `Editor/SchemaExportMenu.cs` | 現在の `germio.schema.json` をクリップボードに転送（LLM プロンプト用） |
+| `Tools > Germio > Sync Scene Code` | `Editor/SceneCodeSyncMenu.cs` | `Assets/Scripts/Scenes/` 配下の C# Scene クラスを `germio.json` と同期（Phase 5.19） |
+| `Tools > Germio > MCP Server > Start MCP Server` | `Editor/MCPServerMenu.cs` | *(スタブ — 起動本体は Phase 7 実装予定)* |
+| `Tools > Germio > MCP Server > Stop MCP Server` | `Editor/MCPServerMenu.cs` | *(スタブ — 停止本体は Phase 7 実装予定)* |
 
 ### 開発時
 
@@ -381,5 +381,5 @@ history.total_play_time() > 3600
 
 + Germio は **LLM が生成しやすい JSON** でゲーム進行を記述する LLM-Native フレームワーク
 + シナリオは `root/children` ツリー構造の単一ファイル（`germio.json`）で管理
-+ V000–V026 の静的バリデーションにより、LLM が生成した JSON のエラーを自己修正できる
++ V000–V037 の静的バリデーションにより、LLM が生成した JSON のエラーを自己修正できる
 + 開発時は JSON 平文、製品版は AES 暗号化バイナリで安全に運用

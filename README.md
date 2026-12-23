@@ -45,16 +45,17 @@ flowchart TB
 
 ## What has been measured
 
-Measured on 2026-12-22, on the master branch. Rows 1 and 2 were run
-with `dotnet test`. Rows 3 to 5 were counted.
+Measured on 2026-12-23, on the master branch. Rows 1 and 2 were run
+with `dotnet test`. Rows 3 to 5 were counted, and row 6 was run with `npm test`.
 
 | No. | What | Result |
 | --- | --- | --- |
-| 1 | `Tests~/CoreTests` | 778 tests, all passed |
+| 1 | `Tests~/CoreTests` | 805 tests, all passed |
 | 2 | `Tests~/ConventionTests` (how every line of C# in `Scripts/` is written) | 106 tests, all passed |
-| 3 | C# files in `Scripts/` | 72 |
+| 3 | C# files in `Scripts/` | 73 |
 | 4 | Different Validator codes (`V…`) that appear in `Scripts/` | 29 |
 | 5 | Ready-made patterns in the [pattern list](docs/dsl_cookbook.md) | 34 |
+| 6 | The browser editor (`Editor/`) | 177 tests, all passed |
 
 Not measured here: speed, and memory use while a game runs.
 
@@ -381,9 +382,9 @@ flowchart TB
     classDef normal fill:#EEF0F4,stroke:#343A4A,color:#343A4A
 
     MODEL["Germio.Model<br/>Scenario · Node · Rule · Command<br/>Target · Until · State · Snapshot · History"]:::normal
-    CORE["Germio.Core<br/>Storage · Vault · Store<br/>Validator · Evaluator · Executor<br/>Grapher · MermaidParser<br/>ExprLexer · ExprParser · ExprAst<br/>ScenarioNavigator · TargetMark · WorldNames"]:::normal
+    CORE["Germio.Core<br/>Storage · Vault · Store<br/>Validator · Evaluator · Executor<br/>Grapher · MermaidParser<br/>ExprLexer · ExprParser · ExprAST<br/>ScenarioNavigator · TargetMark · WorldNames<br/>ButtonSet · FootState"]:::normal
     SCHEMA["Germio.Schema<br/>SchemaExporter"]:::normal
-    EDITOR["Germio.Editor<br/>Dashboard · McpServerMenu<br/>SceneCodeSyncer · SceneCodeSyncMenu<br/>SchemaExportMenu · ShaderSetUp"]:::normal
+    EDITOR["Germio.Editor<br/>Dashboard · MCPServerMenu<br/>SceneCodeSyncer · SceneCodeSyncMenu<br/>SchemaExportMenu · ShaderSetUp"]:::normal
     SYSTEMS["Germio.Systems<br/>GameSystem · SceneLoader · Bus<br/>Zone · SoundSystem · CameraSystem · NoticeSystem"]:::normal
     GAMEDEV["GameDev<br/>scripts made for one game alone"]:::normal
 
@@ -516,8 +517,8 @@ For rows 3 and 4, the `.asmdef` file must have the name in the table.
 | [Save Data Format](docs/save_data_spec.md) | the snapshot's own form and schema |
 | [Scene Code Sync](docs/scene_code_sync_spec.md) | how the C# Scene classes are kept in step with `germio.json` |
 | [MCP Design](docs/mcp_spec.md) | a future MCP server design (Phase 7) |
-| [NPC Input Checklist](docs/npc_input_compat_checklist.md) | a design for an NPC to run through the same `Human` code as a player (not built yet) |
-| [Detailed Plan](docs/germio_roadmap.md) | the older, detailed plan, in phases |
+| [NPC Input Checklist](docs/npc_input_compat_checklist.md) | how an NPC runs through the same `Human` code as a player, and the odd ways of that body |
+| [Detailed Plan](docs/germio_roadmap.md) | the older, detailed plan, kept as a record; `ROADMAP.md`, PLAN-03, says where each part of it stands |
 
 **A game built to show this working**:
 [Stemic](https://github.com/hiroxpepe/stemic) — a full Unity 3D
