@@ -26,7 +26,9 @@ State on 2026-12-23, checked against the code.
 
 ## Next move
 
-**First:** `TASK-115`, a bug of `Human.cs`: a jump next to the line of two floors was taken as a landing and stopped. The code is made with tests (`bfc026a`, 2026-12-23), and is not built in Unity yet. Next: the four checks on the PC, in the order of `TASK-115`. Row 1 is with the old `Human.cs`.
+**First:** `TASK-115`, a bug of `Human.cs`: a jump next to the line of two floors was taken as a landing and stopped. The code is made with tests (`bfc026a`, 2026-12-23), and Unity made it with no error on 2026-12-24, in `tropika`. Next: the four checks on the PC, in the order of `TASK-115`. Row 1 is with the old `Human.cs`.
+
+**In thought, and not a task:** the climb goes into Germio, with a value of each block that says if a hand holds on it. Read `docs/climb_draft.md`. Its section 5 has what the master has to settle, and row 1 of it is the next question.
 
 **Then**, each on its own GO of the master:
 
