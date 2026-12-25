@@ -22,7 +22,7 @@ State on 2026-12-25, checked against the code.
 | 3 | The Package move | `stemic` and `flugi` take `germio` in through the Package Manager; `tropika` names the package and still holds its submodule line (`TASK-005`, `TASK-097`) |
 | 4 | An NPC in the body of a player | Built: `InputMapper` reads every button through `IButtonState`, and `UseButtonSet` points the buttons at a `ButtonSet` (`TASK-070`, `TASK-100`). The NPC of `modio` runs this way in `stemic`. Not built: `TASK-071` to `TASK-075` |
 | 5 | The play of the master as data | Built: the record, its numbers, the meter, the trace, and the play back of a trace (`TASK-101`, `102`, `104`, `105`, `110`, `111`). Not built: the part in the scene (`TASK-103`) |
-| 6 | The tests | 843 in `Tests~/CoreTests` (with the 115 of `Tests~/ModelTests`), 106 in `Tests~/ConventionTests`: all pass (2026-12-25). 177 in `Editor`: all pass (2026-12-23) |
+| 6 | The tests | 849 in `Tests~/CoreTests` (with the 115 of `Tests~/ModelTests`), 106 in `Tests~/ConventionTests`: all pass (2026-12-25). 177 in `Editor`: all pass (2026-12-23) |
 
 ## Next move
 

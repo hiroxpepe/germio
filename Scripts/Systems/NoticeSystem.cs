@@ -37,6 +37,16 @@ namespace Germio.Systems {
         /// </summary>
         float _elapsed_time;
 
+        /// <summary>
+        /// Gets the mode that is on the screen now.
+        /// </summary>
+        string? _mode_shown;
+
+        /// <summary>
+        /// Gets whether the mode was put on the screen at least one time.
+        /// </summary>
+        bool _mode_told;
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // protected Fields
 
@@ -206,8 +216,13 @@ namespace Germio.Systems {
         /// Updates the game mode status display.
         /// </summary>
         void updateGameStatus() {
-            ModeText.text = string.Format("Mode: {0}", GameSystem.Mode);
-            switch (GameSystem.Mode) {
+            // A text is made only when the mode is another one, and not in each frame (TASK-113).
+            string? mode = GameSystem.Mode;
+            if (_mode_told && mode == _mode_shown) { return; }
+            _mode_shown = mode;
+            _mode_told = true;
+            ModeText.text = string.Format("Mode: {0}", mode);
+            switch (mode) {
                 case MODE_EASY: ModeText.color = Yellow; break;
                 case MODE_NORMAL: ModeText.color = Green; break;
                 case MODE_HARD: ModeText.color = Purple; break;
@@ -227,9 +242,12 @@ namespace Germio.Systems {
             _frame_count++;
             _elapsed_time += Time.deltaTime;
             if (_elapsed_time >= 1.0f) {
-                float fps = 1.0f * _frame_count / _elapsed_time;
-                string fps_rate = $"FPS {fps.ToString(format: "F2")}";
-                FpsText.text = fps_rate;
+                // With no one to see it, no text is made (TASK-113).
+                if (FpsText.isActiveAndEnabled) {
+                    float fps = 1.0f * _frame_count / _elapsed_time;
+                    string fps_rate = $"FPS {fps.ToString(format: "F2")}";
+                    FpsText.text = fps_rate;
+                }
                 _frame_count = 0;
                 _elapsed_time = 0f;
             }

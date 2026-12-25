@@ -109,6 +109,7 @@
     <Compile Include="PieceKindsTests.cs" />
     <Compile Include="DelayLineTests.cs" />
     <Compile Include="CameraSystemSourceTests.cs" />
+    <Compile Include="NoticeSystemSourceTests.cs" />
     <Compile Include="CommonSourceTests.cs" />
     <Compile Include="FootStateTests.cs" />
     <Compile Include="HumanSourceTests.cs" />
