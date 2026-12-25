@@ -2863,6 +2863,8 @@ Put in on 2026-12-22, on the word of the master.
 | 4 | `Scripts/Systems/CameraSystem.cs`, the fade of a wall | An array and a list of the materials, each time | `GetMaterials` puts them in a list that is made once |
 | 5 | `Scripts/Players/Human.cs`, the stop of a jump | `Observable.Timer` for each step in which the stop waits | `DelayLine` keeps the times. The stop comes after the same 0.05 seconds, and as many times as before |
 
+**One more, on 2026-12-25, on the GO of the master.** It is not memory, but work for nothing. `Scripts/Levels/Common.cs` began three streams for each block, and they do a thing only when `_CAN_HOLD` is on. The level of `sn2` has about 400 blocks, so there were about 1,200. Now a block that is not taken up begins none, and 14 blocks of that level still do. The test is `CommonSourceTests.cs`. The value is read one time, at the start: a block that gets it on in play is not able to be taken up. No game of the family does that. Unity has not run it.
+
 What is not the same as before:
 
 1. A pad whose name comes later than the pad itself is known up to 30 frames later.

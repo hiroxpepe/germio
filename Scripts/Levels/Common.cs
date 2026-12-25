@@ -106,21 +106,23 @@ namespace Germio.Levels {
             /// <summary>
             /// Sets up hand objects and initializes hold state if the item is holdable.
             /// </summary>
-            if (_CAN_HOLD) {
-                IsGrounded = true;
-                // Creates left and right hand objects.
-                GameObject left_hand_game_object = new(name: "LeftHand");
-                GameObject right_hand_game_object = new(name: "RightHand");
-                // Gets the hand transforms.
-                _left_hand_transform = left_hand_game_object.transform;
-                _right_hand_transform = right_hand_game_object.transform;
-                // Sets hands as children of this object.
-                _left_hand_transform.parent = transform;
-                _right_hand_transform.parent = transform;
-                // Sets hands to default position.
-                _left_hand_transform.localPosition = new(x: 0f, y: 0f, z: 0f);
-                _right_hand_transform.localPosition = new(x: 0f, y: 0f, z: 0f);
+            // The three streams under this do a thing only for a block that is taken up, so all others begin none.
+            if (!_CAN_HOLD) {
+                return;
             }
+            IsGrounded = true;
+            // Creates left and right hand objects.
+            GameObject left_hand_game_object = new(name: "LeftHand");
+            GameObject right_hand_game_object = new(name: "RightHand");
+            // Gets the hand transforms.
+            _left_hand_transform = left_hand_game_object.transform;
+            _right_hand_transform = right_hand_game_object.transform;
+            // Sets hands as children of this object.
+            _left_hand_transform.parent = transform;
+            _right_hand_transform.parent = transform;
+            // Sets hands to default position.
+            _left_hand_transform.localPosition = new(x: 0f, y: 0f, z: 0f);
+            _right_hand_transform.localPosition = new(x: 0f, y: 0f, z: 0f);
 
             /// <summary>
             /// Sets the grounded flag to false when the player becomes the parent.
