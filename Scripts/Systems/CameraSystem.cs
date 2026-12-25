@@ -85,15 +85,13 @@ namespace Germio.Systems {
             /// </summary>
             this.UpdateAsObservable()
                 .Subscribe(_ => {
-                    if (X_Button.wasReleasedThisFrame) {
-                        resetLookAround();
-                        Look = false;
-                        return;
-                    }
                     if (X_Button.isPressed) {
                         Look = true;
                         lookAround();
-                        return;
+                    } else if (Look) {
+                        // Not by the release: it is not seen when the pad goes, or another one is read (TASK-117).
+                        resetLookAround();
+                        Look = false;
                     }
                 }).AddTo(gameObjectComponent: this);
 

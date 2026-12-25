@@ -22,7 +22,7 @@ State on 2026-12-25, checked against the code.
 | 3 | The Package move | `stemic` and `flugi` take `germio` in through the Package Manager; `tropika` names the package and still holds its submodule line (`TASK-005`, `TASK-097`) |
 | 4 | An NPC in the body of a player | Built: `InputMapper` reads every button through `IButtonState`, and `UseButtonSet` points the buttons at a `ButtonSet` (`TASK-070`, `TASK-100`). The NPC of `modio` runs this way in `stemic`. Not built: `TASK-071` to `TASK-075` |
 | 5 | The play of the master as data | Built: the record, its numbers, the meter, the trace, and the play back of a trace (`TASK-101`, `102`, `104`, `105`, `110`, `111`). Not built: the part in the scene (`TASK-103`) |
-| 6 | The tests | 864 in `Tests~/CoreTests` (with the 115 of `Tests~/ModelTests`), 106 in `Tests~/ConventionTests`: all pass (2026-12-25). 177 in `Editor`: all pass (2026-12-23) |
+| 6 | The tests | 871 in `Tests~/CoreTests` (with the 115 of `Tests~/ModelTests`), 106 in `Tests~/ConventionTests`: all pass (2026-12-26). 177 in `Editor`: all pass (2026-12-23) |
 
 ## Next move
 
@@ -33,7 +33,7 @@ State on 2026-12-25, checked against the code.
 **Then**, each on its own GO of the master:
 
 1. `TASK-113`: the memory made while a game runs. The code of five places is made (2026-12-25), and the check on the PC is open
-2. `TASK-111` and `TASK-112`: the code is made, and the check on the PC is open
+2. `TASK-111`, `TASK-112` and `TASK-117`: the code is made, and the check on the PC is open
 3. `TASK-103`: the part in the scene that records a play
 4. `TASK-001`: the check of the scene set-up
 5. `TASK-005`: `tropika` off its submodule

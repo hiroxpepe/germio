@@ -109,6 +109,13 @@ namespace Germio.Tests.Core {
             Assert.That(Regex.IsMatch(body, @"if \(_pad_names\.Asks\([^{]*\{[^}]*GetJoystickNames\("), Is.True, "the names are not read under _pad_names.Asks(");
         }
 
+        [Test, Description("A pad that works is found, also when the last one that was used has gone (TASK-117)")]
+        public void MapGamepad_LooksAtAllPads() {
+            string body = mapGamepadBody();
+            Assert.That(body.Contains("Gamepad.all"), Is.True, "only the last pad that was used is looked at");
+            Assert.That(body.Contains("PadPick.HasName("), Is.True, "only the first name is looked at");
+        }
+
         [Test, Description("mapGamepad() writes the facts one time in the log (TASK-112)")]
         public void MapGamepad_WritesTheFactsOneTime() {
             string body = mapGamepadBody();

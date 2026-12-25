@@ -28,9 +28,9 @@ namespace Germio.Tests.Core {
             Assert.That(PadPick.Of(pad_named: false, pad_present: true, on_windows: false), Is.EqualTo(PadSource.VirtualAndPad));
         }
 
-        [Test, Description("Row 4: no name, a pad, Windows: the keys")]
-        public void Of_NoName_Pad_Windows_IsKeys() {
-            Assert.That(PadPick.Of(pad_named: false, pad_present: true, on_windows: true), Is.EqualTo(PadSource.Keys));
+        [Test, Description("Row 4: no name, a pad, Windows: the pad. The name says nothing there (TASK-117)")]
+        public void Of_NoName_Pad_Windows_IsPadOnly() {
+            Assert.That(PadPick.Of(pad_named: false, pad_present: true, on_windows: true), Is.EqualTo(PadSource.PadOnly));
         }
 
         [Test, Description("Row 5: a name, no pad, not Windows: the virtual controller only")]
@@ -51,6 +51,16 @@ namespace Germio.Tests.Core {
         [Test, Description("Row 8: a name, a pad, Windows: the pad")]
         public void Of_Name_Pad_Windows_IsPadOnly() {
             Assert.That(PadPick.Of(pad_named: true, pad_present: true, on_windows: true), Is.EqualTo(PadSource.PadOnly));
+        }
+
+        [TestCase(new string[0], false)]
+        [TestCase(new[] { "" }, false)]
+        [TestCase(new[] { "Controller" }, true)]
+        [TestCase(new[] { "", "Controller" }, true)]
+        [TestCase(new[] { "", "" }, false)]
+        [Description("A pad that went off leaves an empty name in its place, and the next one comes after it (TASK-117)")]
+        public void HasName_LooksAtAllNames(string[] names, bool want) {
+            Assert.That(PadPick.HasName(names: names), Is.EqualTo(want));
         }
     }
 }

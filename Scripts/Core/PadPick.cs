@@ -35,13 +35,25 @@ namespace Germio.Core {
         /// <param name="pad_present">True when the new input system has a gamepad device.</param>
         /// <param name="on_windows">True on a Windows player or the Windows editor.</param>
         public static PadSource Of(bool pad_named, bool pad_present, bool on_windows) {
-            if (pad_named && pad_present) {
+            // On Windows the name says nothing: a pad that went off leaves an empty one (TASK-117).
+            if (pad_present && (pad_named || on_windows)) {
                 return PadSource.PadOnly;
             }
             if (on_windows) {
                 return PadSource.Keys;
             }
             return pad_present ? PadSource.VirtualAndPad : PadSource.VirtualOnly;
+        }
+
+        /// <summary>Says if one of the names is there.</summary>
+        /// <param name="names">What `Input.GetJoystickNames()` gave.</param>
+        public static bool HasName(string[] names) {
+            for (int i = 0; i < names.Length; i++) {
+                if (names[i] != "") {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

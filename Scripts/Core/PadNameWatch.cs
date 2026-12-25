@@ -53,7 +53,7 @@ namespace Germio.Core {
         }
 
         /// <summary>Takes what was read.</summary>
-        /// <param name="named">True when the first name is not empty.</param>
+        /// <param name="named">True when a name is there.</param>
         public void Take(bool named) {
             Named = named;
             _frames = 0;

@@ -113,6 +113,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-114 [PHASE-XX] [PLAN-XX]: Stop the browser editor from changing what it does not know
 + [~] TASK-115 [PHASE-XX] [PLAN-XX]: Put right how the body knows it is on the ground, so a jump is not stopped
 + [~] TASK-116 [PHASE-XX] [PLAN-XX]: Keep a body that is shifted by force out of walls and floors
++ [~] TASK-117 [PHASE-XX] [PLAN-XX]: Read a pad that came back, and end the look when its button is up
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -2751,7 +2752,7 @@ Cause: `mapGamepad()` takes the way of the pad whenever the first name of `Input
 | 1 | false | false | false | `VirtualOnly` | The virtual controller is on, no pad is read, and it stops. Put right: it fell before |
 | 2 | false | false | true | `Keys` | The virtual controller is off, the keys are read, and it stops. The same as before |
 | 3 | false | true | false | `VirtualAndPad` | The virtual controller is on, and the pad is read. The same as before |
-| 4 | false | true | true | `Keys` | The same as row 2. The same as before |
+| 4 | false | true | true | `PadOnly` | The same as row 7. Changed by `TASK-117`: it was `Keys` |
 | 5 | true | false | false | `VirtualOnly` | The same as row 1. Put right: it fell before |
 | 6 | true | false | true | `Keys` | The same as row 2. Put right: it fell before (this is the error of the PC) |
 | 7 | true | true | false | `PadOnly` | The virtual controller is off, and the pad is read. The same as before |
@@ -2775,7 +2776,7 @@ Cause: `mapGamepad()` takes the way of the pad whenever the first name of `Input
 1. `PadPick.Of(pad_named: false, pad_present: false, on_windows: false)` is `PadSource.VirtualOnly`
 2. `PadPick.Of(false, false, true)` is `PadSource.Keys`
 3. `PadPick.Of(false, true, false)` is `PadSource.VirtualAndPad`
-4. `PadPick.Of(false, true, true)` is `PadSource.Keys`
+4. `PadPick.Of(false, true, true)` is `PadSource.PadOnly` (`TASK-117`)
 5. `PadPick.Of(true, false, false)` is `PadSource.VirtualOnly`
 6. `PadPick.Of(true, false, true)` is `PadSource.Keys`
 7. `PadPick.Of(true, true, false)` is `PadSource.PadOnly`
@@ -3105,3 +3106,20 @@ Put in on 2026-12-25, on the GO of the master. He played `tropika`, and the body
 How far and when Freeze shifts a body is as before. Where there is room, a game plays as it did.
 
 **Done, once**: `CrashWalk` of `tropika` runs the body into walls in all 24 levels. With the old code it has to go through some, and with this code through none. Then `stemic` is played one time.
+
+### TASK-117
+
+Put in on 2026-12-26, on the word of the master, while he played `tropika`: the controller does nothing at times, and after a look around the camera does not come back and the buttons do nothing.
+
+**The causes, read from the code.** Neither was seen on the PC yet.
+
+| No. | Where | What it did | What it does now |
+| --- | --- | --- | --- |
+| 1 | `mapGamepad()` | It looked only at the first name of `Input.GetJoystickNames()`. A pad that goes off leaves an empty name in its place, and when it comes back its name is after that. So the keys were read, and not the pad, till Unity was started again | It looks at all names |
+| 2 | `PadPick.Of` | On Windows, a pad with no name gave the keys | On Windows, a pad that is there is read. The name says nothing |
+| 3 | `mapGamepad()` | Only `Gamepad.current` was looked at | When that one has gone, the first pad that is there is read |
+| 4 | `CameraSystem.cs` | The look ended only in the one frame of the release of the button. When the pad went, or another one was read, that frame did not come. `Look` was on for ever, and with it all walking, turning and jumping were off | The look ends when the button is not down |
+
+Number 4 is the reason for the second word of the master, and it comes out of the same change of pad as the first one.
+
+**Done, once**: `ClimbWalk` of `tropika` takes the buttons away in the middle of a look, and the camera comes back and the cat walks. Then the master plays with a pad that was off and on again. `stemic` has the same code, and is played one time.

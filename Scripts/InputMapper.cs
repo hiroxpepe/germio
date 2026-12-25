@@ -266,11 +266,15 @@ namespace Germio {
             }
             // Checks if a physical gamepad is connected, and picks what is read (TASK-112).
             Gamepad? pad = Gamepad.current;
+            // The last one that was used may be gone, while another one is there (TASK-117).
+            for (int i = 0; i < Gamepad.all.Count && (pad is null || !pad.added); i++) {
+                pad = Gamepad.all[i];
+            }
             bool pad_present = pad is not null && pad.added && pad.dpad is not null && pad.rightStick is not null;
             // A read of the names makes an array, so it is done only when there is news (TASK-113).
             if (_pad_names.Asks(present: pad_present, changed: !ReferenceEquals(pad, _pad_last))) {
                 string[] controller_names = Input.GetJoystickNames();
-                _pad_names.Take(named: controller_names.Length > 0 && controller_names[0] != "");
+                _pad_names.Take(named: PadPick.HasName(names: controller_names));
             }
             _pad_last = pad;
             bool pad_named = _pad_names.Named;

@@ -40,6 +40,12 @@ namespace Germio.Tests.Core {
             Assert.That(_text.Contains("ToOpaque()"), Is.True);
         }
 
+        [Test, Description("The look ends when the button is not down, and does not wait for the one frame of its release (TASK-117)")]
+        public void Camera_EndsTheLookByTheStateOfTheButton() {
+            Assert.That(_text.Contains("X_Button.wasReleasedThisFrame"), Is.False, "a release that is not seen keeps the player in the look");
+            Assert.That(_text.Contains("X_Button.isPressed"), Is.True);
+        }
+
         [Test, Description("The names are read in one place, before play")]
         public void PieceBook_ReadsTheNamesBeforePlay() {
             Assert.That(File.Exists(BOOK), Is.True, "Scripts/PieceBook.cs is not there");
