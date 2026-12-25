@@ -203,5 +203,25 @@ namespace Germio.Tests.Systems {
             Assert.That(_store.Scenario.initial_state.counters["hit_count"], Is.EqualTo(1f),
                 "G2 Layer-2 once-guard must block re-entry even after area exit");
         }
+
+        // -----------------------------------------------------------------------------------------
+        // Memory: a press of a button is a signal, and it comes many times in a play
+
+        [Test]
+        public void Publish_WithNoRuleForIt_MakesNothing() {
+            _hub.Publish(signal_id: "signal_btn_up_pressed");
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++) { _hub.Publish(signal_id: "signal_btn_up_pressed"); }
+            Assert.That(System.GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void OnZoneEnter_WithNoRuleForIt_MakesNothing() {
+            _hub.OnZoneEnter(zone_id: "vol_other");
+            _hub.OnZoneExit(zone_id: "vol_other");
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++) { _hub.OnZoneEnter(zone_id: "vol_other"); _hub.OnZoneEnter(zone_id: "vol_other"); _hub.OnZoneExit(zone_id: "vol_other"); }
+            Assert.That(System.GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+        }
     }
 }

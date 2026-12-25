@@ -54,10 +54,14 @@ namespace Germio.Systems {
         public void OnZoneEnter(string zone_id) {
             // G2 Layer-1: HashSet.Add returns false if already present → suppress duplicate
             if (!_active_zones.Add(zone_id)) {
-                Germio.GermioLog.Write(message: $"[Germio Bus] OnZoneEnter('{zone_id}') de-duplicated");
+                if (Germio.GermioLog.Detailed) {
+                    Germio.GermioLog.Write(message: $"[Germio Bus] OnZoneEnter('{zone_id}') de-duplicated");
+                }
                 return;
             }
-            Germio.GermioLog.Write(message: $"[Germio Bus] OnZoneEnter('{zone_id}')");
+            if (Germio.GermioLog.Detailed) {
+                Germio.GermioLog.Write(message: $"[Germio Bus] OnZoneEnter('{zone_id}')");
+            }
             _store.DispatchTrigger(trigger_id: zone_id);
         }
 
@@ -82,7 +86,9 @@ namespace Germio.Systems {
         /// rules answer. See modio's own docs/modio_spec.md §7.10.
         /// </param>
         public void Publish(string signal_id, string actor = "") {
-            Germio.GermioLog.Write(message: $"[Germio Bus] Publish('{signal_id}', actor='{actor}')");
+            if (Germio.GermioLog.Detailed) {
+                Germio.GermioLog.Write(message: $"[Germio Bus] Publish('{signal_id}', actor='{actor}')");
+            }
             _store.DispatchTrigger(trigger_id: signal_id, actor: actor);
         }
 

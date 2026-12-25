@@ -5,7 +5,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Germio.Model;
 
@@ -177,7 +176,9 @@ namespace Germio.Core {
                 Germio.GermioLog.Write(message: $"[Germio Store] DispatchTrigger('{trigger_id}'): node '{current_id}' not found");
                 return;
             }
-            Germio.GermioLog.Write(message: $"[Germio Store] DispatchTrigger('{trigger_id}') on '{current_id}' ({node.rules.Count} rules)");
+            if (Germio.GermioLog.Detailed) {
+                Germio.GermioLog.Write(message: $"[Germio Store] DispatchTrigger('{trigger_id}') on '{current_id}' ({node.rules.Count} rules)");
+            }
 
             int matched = 0;
             foreach (var rule in node.rules) {
@@ -186,29 +187,30 @@ namespace Germio.Core {
                 // A rule with no actor belongs to the world, and fires whoever calls.
                 // A rule naming an actor fires only when that same actor calls.
                 if (!string.IsNullOrEmpty(value: rule.actor) && rule.actor != actor) {
-                    Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (actor '{rule.actor}' does not match '{actor}')");
+                    if (Germio.GermioLog.Detailed) {
+                        Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (actor '{rule.actor}' does not match '{actor}')");
+                    }
                     continue;
                 }
 
                 matched++;
 
-                if (rule.once) {
-                    if (_snapshot != null) {
-                        bool already_fired = _snapshot.history.entries.Any(
-                            entry => entry.kind == "rule_fire" && entry.target_id == rule.id
-                        );
-                        if (already_fired) {
-                            Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (once + already fired)");
-                            continue;
-                        }
+                if (rule.once && hasFired(rule_id: rule.id)) {
+                    if (Germio.GermioLog.Detailed) {
+                        Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (once + already fired)");
                     }
+                    continue;
                 }
 
                 bool condition_ok = Evaluator.Evaluate(condition: rule.condition, state: _scenario.initial_state);
-                Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' trigger matched, condition='{rule.condition}' → {condition_ok}");
+                if (Germio.GermioLog.Detailed) {
+                    Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' trigger matched, condition='{rule.condition}' → {condition_ok}");
+                }
                 if (!condition_ok) { continue; }
 
-                Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' executing command ({rule.command?.ToLogString() ?? "(none)"})");
+                if (Germio.GermioLog.Detailed) {
+                    Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' executing command ({rule.command?.ToLogString() ?? "(none)"})");
+                }
                 Executor.Execute(command: rule.command, store: this);
 
                 if (rule.once) {
@@ -217,7 +219,9 @@ namespace Germio.Core {
             }
 
             if (matched == 0) {
-                Germio.GermioLog.Write(message: $"[Germio Store]   no rules with trigger='{trigger_id}'");
+                if (Germio.GermioLog.Detailed) {
+                    Germio.GermioLog.Write(message: $"[Germio Store]   no rules with trigger='{trigger_id}'");
+                }
             }
         }
 
@@ -352,6 +356,17 @@ namespace Germio.Core {
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private Methods [verb]
+
+        /// <summary>
+        /// True when a rule that fires once has fired in this session. A loop, so that a signal makes no memory.
+        /// </summary>
+        bool hasFired(string rule_id) {
+            if (_snapshot == null) { return false; }
+            foreach (var entry in _snapshot.history.entries) {
+                if (entry.kind == "rule_fire" && entry.target_id == rule_id) { return true; }
+            }
+            return false;
+        }
 
         /// <summary>
         /// Recursive helper for FindNode.

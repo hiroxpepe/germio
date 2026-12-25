@@ -2865,6 +2865,16 @@ Put in on 2026-12-22, on the word of the master.
 
 **One more, on 2026-12-25, on the GO of the master.** It is not memory, but work for nothing. `Scripts/Levels/Common.cs` began three streams for each block, and they do a thing only when `_CAN_HOLD` is on. The level of `sn2` has about 400 blocks, so there were about 1,200. Now a block that is not taken up begins none, and 14 blocks of that level still do. The test is `CommonSourceTests.cs`. The value is read one time, at the start: a block that gets it on in play is not able to be taken up. No game of the family does that. Unity has not run it.
 
+**Measured on 2026-12-25.** The test bed of `modio` played `sn2` in Unity. In the list of the report there is nothing from the five places. More than half of all that was made came from the log: each press of up or down gave a text to the file and to the editor, near 17000 bytes. On the GO of the master:
+
+| No. | Place | What it does now |
+| --- | --- | --- |
+| 1 | `Scripts/Systems/Bus.cs` and `DispatchTrigger` in `Scripts/Core/Store.cs` | A signal and a rule are written only when `GermioLog.Detailed` is on. It is off when nothing is set |
+| 2 | `DispatchTrigger`: has a rule that fires once been fired | A loop, and no `Any` with a function. It made memory for each rule, also for those that were not asked for |
+| 3 | `Scripts/GermioLog.cs` | `Enabled` is on in the editor and in a build for tests only. A game that is sold writes nothing |
+
+What the start of a game and a change of level write is as before. **To look for a fault in the rules, set `GermioLog.Detailed` to true.**
+
 What is not the same as before:
 
 1. A pad whose name comes later than the pad itself is known up to 30 frames later.
@@ -2875,7 +2885,7 @@ What is left:
 
 1. **On the PC:** measure `sn2` with its `PlayMeter`, with `c8f4eb0` and then with this code, in a build for tests. The number after it has to be 0 in a frame with no press of a button.
 2. **On the PC:** play `stemic` and `tropika` one time. The jump, the walk beside a block, and the fade of a wall have to be as before.
-3. Places 2, 3, 6 and 7 of the list under this one. A press of `A`, `start`, `select`, up or down gives a signal to the `Bus`, and that makes memory (6 and 7).
+3. Places 2, 3, 6 and 7 of the list under this one. A press of `A`, `start`, `select`, up or down gives a signal to the `Bus`, and that made memory. The log (7) is done; the condition of a rule (6) is left.
 4. `Scripts/Players/Human.cs`: `Observable.TimerFrame` when `Y` is let go. It is only so on a phone.
 
 **`UniRx` is kept.** A run of 25 streams of `Where` and `Subscribe` in .NET 8 made 0 bytes in a frame, so a move to R3 does not take away any waste memory. `UniRx` has had no new work since February 2024, and its maker points to R3. The move is looked at again only when a new Unity stops `UniRx`, or when `Scripts/Players` is written again.
@@ -2888,7 +2898,7 @@ The places that make waste memory (read from the code; the sizes are from .NET 8
 4. `Scripts/Extensions.cs`, `Like`: each read of `name` makes a new string. The bodies and the camera do not use it any more; the triggers and the blocks in the hands do.
 5. `Scripts/Players/Human.cs`: `Observable.Timer` in the stop of a jump, near 800 bytes each time.
 6. `Scripts/Core/Evaluator.cs`: `Evaluate` reads the text of the condition again each time, near 1209 bytes. It is 0 when the tree is kept.
-7. `GermioLog` is on when nothing is set.
+7. `GermioLog` is on when nothing is set. Done on 2026-12-25.
 
 **Done, once**: each place has a measure in a true Unity before and after its change, and the one after is 0.
 

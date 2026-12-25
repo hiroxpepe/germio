@@ -13,6 +13,7 @@
 namespace Germio {
     public static class GermioLog {
         public static bool enabled = false;
+        public static bool Detailed = false;
         public static void Write(string message) {
             // No-op in dotnet test environment.
             // Real Germio.GermioLog (with file I/O + Debug.Log) is used at Unity runtime.

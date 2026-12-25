@@ -40,8 +40,17 @@ namespace Germio {
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public static Fields
 
-        /// <summary>Enable / disable the logger globally.</summary>
-        public static bool Enabled = true;
+        /// <summary>
+        /// Enable / disable the logger globally. A game that is sold writes nothing: on a phone there is no
+        /// folder to write in beside the game.
+        /// </summary>
+        public static bool Enabled = isForWork();
+
+        /// <summary>
+        /// True to write each signal and each rule too. These come with each press of a button, and a text is
+        /// made for each, so it is off. Turn it on to look for a fault in the rules.
+        /// </summary>
+        public static bool Detailed = false;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public static Methods [verb]
@@ -68,6 +77,17 @@ namespace Germio {
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private static Methods [verb]
+
+        /// <summary>
+        /// True in the editor and in a build for tests.
+        /// </summary>
+        static bool isForWork() {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return true;
+#else
+            return false;
+#endif
+        }
 
         static void closeWriter() {
             _writer?.Close();
