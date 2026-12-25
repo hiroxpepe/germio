@@ -39,6 +39,16 @@ namespace Germio {
         bool _pad_missing_noted;
 
         /// <summary>
+        /// Says when the name of the pad has to be read (TASK-113).
+        /// </summary>
+        readonly PadNameWatch _pad_names = new();
+
+        /// <summary>
+        /// The pad of the frame before (TASK-113).
+        /// </summary>
+        Gamepad? _pad_last;
+
+        /// <summary>
         /// The buttons worked out in code, when they are given (TASK-100).
         /// While a set is given, the 19 fields read it and not the devices.
         /// </summary>
@@ -255,10 +265,15 @@ namespace Germio {
                 return;
             }
             // Checks if a physical gamepad is connected, and picks what is read (TASK-112).
-            string[] controller_names = Input.GetJoystickNames();
             Gamepad? pad = Gamepad.current;
-            bool pad_named = controller_names.Length > 0 && controller_names[0] != "";
             bool pad_present = pad is not null && pad.added && pad.dpad is not null && pad.rightStick is not null;
+            // A read of the names makes an array, so it is done only when there is news (TASK-113).
+            if (_pad_names.Asks(present: pad_present, changed: !ReferenceEquals(pad, _pad_last))) {
+                string[] controller_names = Input.GetJoystickNames();
+                _pad_names.Take(named: controller_names.Length > 0 && controller_names[0] != "");
+            }
+            _pad_last = pad;
+            bool pad_named = _pad_names.Named;
             PadSource source = PadPick.Of(
                 pad_named: pad_named,
                 pad_present: pad_present,

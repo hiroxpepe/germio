@@ -62,6 +62,9 @@
     <Compile Include="..\..\Scripts\Core\ComputedButtonState.cs" />
     <Compile Include="..\..\Scripts\Core\ButtonSet.cs" />
     <Compile Include="..\..\Scripts\Core\PadPick.cs" />
+    <Compile Include="..\..\Scripts\Core\PadNameWatch.cs" />
+    <Compile Include="..\..\Scripts\Core\PieceKinds.cs" />
+    <Compile Include="..\..\Scripts\Core\DelayLine.cs" />
     <Compile Include="..\..\Scripts\Core\FootState.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRecord.cs" />
     <Compile Include="..\..\Scripts\Core\PlayRecordReader.cs" />
@@ -102,6 +105,10 @@
     <Compile Include="ButtonSetTests.cs" />
     <Compile Include="ControlButtonStateSourceTests.cs" />
     <Compile Include="PadPickTests.cs" />
+    <Compile Include="PadNameWatchTests.cs" />
+    <Compile Include="PieceKindsTests.cs" />
+    <Compile Include="DelayLineTests.cs" />
+    <Compile Include="CameraSystemSourceTests.cs" />
     <Compile Include="FootStateTests.cs" />
     <Compile Include="HumanSourceTests.cs" />
     <Compile Include="CallerCompatTests.cs" />

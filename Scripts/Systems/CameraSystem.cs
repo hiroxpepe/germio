@@ -4,13 +4,12 @@
 #nullable enable
 
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using static UnityEngine.Vector3;
 using UniRx;
 using UniRx.Triggers;
 using Germio;
-using static Germio.Env;
+using Germio.Core;
 
 namespace Germio.Systems {
     ///////////////////////////////////////////////////////////////////////////////////////////////////
@@ -49,6 +48,11 @@ namespace Germio.Systems {
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Fields
+
+        /// <summary>
+        /// The materials of the piece that is made transparent, in a list made once (TASK-113).
+        /// </summary>
+        readonly List<Material> _materials = new(capacity: 16);
 
         /// <summary>
         /// Gets the default local position of the camera.
@@ -112,74 +116,45 @@ namespace Germio.Systems {
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
-            /// Makes the wall transparent when the camera collides with it.
+            /// Makes a wall, a ground or a block transparent when the camera collides with it. The names were read before play (TASK-113).
             /// </summary>
+            PieceBook.ReadAll();
             this.OnTriggerEnterAsObservable()
                 .Where(predicate: x => 
-                    x.Like(type: WALL_TYPE))
+                    PieceBook.Of(one: x.gameObject) != PieceKind.None)
                 .Subscribe(onNext: x => {
-                    List<Material> material_list = x.gameObject.Get<MeshRenderer>().materials.ToList();
-                    material_list.ForEach(action: x => { x.ToTransparent(); });
+                    fade(piece: x, transparent: true);
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
-            /// Restores the wall to opaque when the camera leaves it.
+            /// Restores it to opaque when the camera leaves it.
             /// </summary>
             this.OnTriggerExitAsObservable()
                 .Where(predicate: x => 
-                    x.Like(type: WALL_TYPE))
+                    PieceBook.Of(one: x.gameObject) != PieceKind.None)
                 .Subscribe(onNext: x => {
-                    List<Material> material_list = x.gameObject.Get<MeshRenderer>().materials.ToList();
-                    material_list.ForEach(action: x => { x.ToOpaque(); });
-                }).AddTo(gameObjectComponent: this);
-
-            /// <summary>
-            /// Makes the ground transparent when the camera collides with it.
-            /// </summary>
-            this.OnTriggerEnterAsObservable()
-                .Where(predicate: x => 
-                    x.Like(type: GROUND_TYPE))
-                .Subscribe(onNext: x => {
-                    List<Material> material_list = x.gameObject.Get<MeshRenderer>().materials.ToList();
-                    material_list.ForEach(action: x => { x.ToTransparent(); });
-                }).AddTo(gameObjectComponent: this);
-
-            /// <summary>
-            /// Restores the ground to opaque when the camera leaves it.
-            /// </summary>
-            this.OnTriggerExitAsObservable()
-                .Where(predicate: x => 
-                    x.Like(type: GROUND_TYPE))
-                .Subscribe(onNext: x => {
-                    List<Material> material_list = x.gameObject.Get<MeshRenderer>().materials.ToList();
-                    material_list.ForEach(action: x => { x.ToOpaque(); });
-                }).AddTo(gameObjectComponent: this);
-
-            /// <summary>
-            /// Makes the block transparent when the camera collides with it.
-            /// </summary>
-            this.OnTriggerEnterAsObservable()
-                .Where(predicate: x => 
-                    x.Like(type: BLOCK_TYPE))
-                .Subscribe(onNext: x => {
-                    List<Material> material_list = x.gameObject.Get<MeshRenderer>().materials.ToList();
-                    material_list.ForEach(action: x => { x.ToTransparent(); });
-                }).AddTo(gameObjectComponent: this);
-
-            /// <summary>
-            /// Restores the block to opaque when the camera leaves it.
-            /// </summary>
-            this.OnTriggerExitAsObservable()
-                .Where(predicate: x => 
-                    x.Like(type: BLOCK_TYPE))
-                .Subscribe(onNext: x => {
-                    List<Material> material_list = x.gameObject.Get<MeshRenderer>().materials.ToList();
-                    material_list.ForEach(action: x => { x.ToOpaque(); });
+                    fade(piece: x, transparent: false);
                 }).AddTo(gameObjectComponent: this);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private Methods [verb]
+
+        /// <summary>
+        /// Makes all materials of a piece transparent, or opaque again.
+        /// </summary>
+        /// <param name="piece">The piece.</param>
+        /// <param name="transparent">If it is to be seen through.</param>
+        void fade(Collider piece, bool transparent) {
+            piece.gameObject.Get<MeshRenderer>().GetMaterials(_materials);
+            for (int i = 0; i < _materials.Count; i++) {
+                if (transparent) {
+                    _materials[i].ToTransparent();
+                } else {
+                    _materials[i].ToOpaque();
+                }
+            }
+        }
 
         /// <summary>
         /// Rotates the camera view based on the input.

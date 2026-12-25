@@ -4,7 +4,6 @@
 #nullable enable
 
 using System;
-using System.Collections.Generic;
 using static System.Math;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -36,9 +35,9 @@ namespace Germio.Players {
         readonly FootState _foot = new();
 
         /// <summary>
-        /// The ids of the grounds and blocks that were touched.
+        /// The stops of a jump that wait for their time (TASK-113).
         /// </summary>
-        readonly HashSet<int> _pieces = new();
+        readonly DelayLine _stops = new(seconds: 0.05f, size: 32);
 
         /// <summary>
         /// The contacts of one touch, in an array made once.
@@ -405,16 +404,20 @@ namespace Germio.Players {
                 .Where(predicate: _ => 
                     !DoUpdate.Climbing && DoFixedUpdate.AbortJump)
                 .Subscribe(onNext: _ => {
-                    const float ADJUST_VALUE = 0.05f;
-                    Observable.Timer(TimeSpan.FromSeconds(value: ADJUST_VALUE))
-                        .Subscribe(onNext: _ => {
-                            if (!isDown()) {
-                                rb.useGravity = true;
-                                Vector3 velocity = rb.linearVelocity;
-                                rb.linearVelocity = new(x: velocity.x, y: 0, z: velocity.z);
-                            }
-                            DoFixedUpdate.Cancel(type: FixedUpdate.AbortJump);
-                        }).AddTo(gameObjectComponent: this);
+                    _stops.Begin(now: Time.time);
+                }).AddTo(gameObjectComponent: this);
+
+            // It comes after all Update functions and before the position of the frame is kept, as the timer did.
+            this.LateUpdateAsObservable()
+                .Subscribe(onNext: _ => {
+                    while (_stops.TryEnd(now: Time.time)) {
+                        if (!isDown()) {
+                            rb.useGravity = true;
+                            Vector3 velocity = rb.linearVelocity;
+                            rb.linearVelocity = new(x: velocity.x, y: 0, z: velocity.z);
+                        }
+                        DoFixedUpdate.Cancel(type: FixedUpdate.AbortJump);
+                    }
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
@@ -443,19 +446,19 @@ namespace Germio.Players {
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
-            /// When touching grounds and blocks. The kind is read by name here only, one time for a touch.
+            /// When touching grounds and blocks. The names were read before play (TASK-113).
             /// </summary>
+            PieceBook.ReadAll();
             this.OnCollisionEnterAsObservable()
                 .Where(predicate: x => 
-                    x.Like(type: GROUND_TYPE) || x.Like(type: BLOCK_TYPE))
+                    PieceBook.IsFloor(one: x.gameObject))
                 .Subscribe(onNext: x => {
-                    _pieces.Add(item: x.gameObject.GetInstanceID());
                     takeTouch(touch: x, rb: rb);
                 }).AddTo(gameObjectComponent: this);
 
             this.OnCollisionStayAsObservable()
                 .Where(predicate: x => 
-                    _pieces.Contains(item: x.gameObject.GetInstanceID()))
+                    PieceBook.IsFloor(one: x.gameObject))
                 .Subscribe(onNext: x => {
                     takeTouch(touch: x, rb: rb);
                 }).AddTo(gameObjectComponent: this);
@@ -466,8 +469,8 @@ namespace Germio.Players {
             /// </summary>
             this.OnCollisionExitAsObservable()
                 .Where(predicate: x => 
-                    x.Like(type: BLOCK_TYPE) && 
-                    !DoUpdate.Climbing)
+                    !DoUpdate.Climbing &&
+                    (PieceBook.Of(one: x.gameObject) & PieceKind.Block) != 0)
                 .Subscribe(onNext: x => {
                     rb.useGravity = true;
                 }).AddTo(gameObjectComponent: this);
@@ -477,10 +480,10 @@ namespace Germio.Players {
             /// </summary>
             this.OnCollisionStayAsObservable()
                 .Where(predicate: x => 
-                    (x.Like(type: GROUND_TYPE) || x.Like(type: BLOCK_TYPE)) && 
-                    gameObject.IsHitSide(target: x.gameObject) && 
                     (Up_Button.isPressed || Down_Button.isPressed) && 
-                    !DoUpdate.Climbing && !DoUpdate.Facing && !DoUpdate.Pushing && Acceleration.Freeze)
+                    !DoUpdate.Climbing && !DoUpdate.Facing && !DoUpdate.Pushing && Acceleration.Freeze &&
+                    PieceBook.IsFloor(one: x.gameObject) && 
+                    gameObject.IsHitSide(target: x.gameObject))
                 .Subscribe(onNext: x => {
                     double reach = gameObject.GetReach(target: x.gameObject); // FIXME: Case the block size is other than 1.
                     // Moves left or right.

@@ -109,7 +109,7 @@ one line of `Scripts/` is enough to need them.
 + [x] TASK-110 [PHASE-02] [PLAN-06]: Add the trace of a play by the master, one line a frame
 + [~] TASK-111 [PHASE-02] [PLAN-06]: Add the play back of a trace of the master, by the time of the level
 + [~] TASK-112 [PHASE-XX] [PLAN-XX]: Put right the fall of `mapGamepad()` when `Gamepad.current` is `null`
-+ [ ] TASK-113 [PHASE-XX] [PLAN-XX]: Stop the waste memory made while a game runs, with `UniRx` kept
++ [~] TASK-113 [PHASE-XX] [PLAN-XX]: Stop the waste memory made while a game runs, with `UniRx` kept
 + [x] TASK-114 [PHASE-XX] [PLAN-XX]: Stop the browser editor from changing what it does not know
 + [~] TASK-115 [PHASE-XX] [PLAN-XX]: Put right how the body knows it is on the ground, so a jump is not stopped
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
@@ -2851,7 +2851,30 @@ Cause (read from the code; the run on the PC checks it): since TASK-110 (`d9fe87
 
 ### TASK-113
 
-Put in on 2026-12-22, on the word of the master. **Not started: it needs its own GO, and a spec for each place before any code.**
+Put in on 2026-12-22, on the word of the master.
+
+**Where it stands, 2026-12-25.** The master saw the spec of five places and gave his GO. Their code is made, with tests first. Nothing was measured in Unity, so it is not done. All games get the same change, and nothing in how a game plays or looks is to be another.
+
+| No. | Place | What made memory | What it does now |
+| --- | --- | --- | --- |
+| 1 | `Scripts/InputMapper.cs`, `mapGamepad()` | The name of each pad was read in every frame | `PadNameWatch` says when to read: in the first frame, when a pad comes or goes or is another one, and each 30 frames while a pad is there with no name |
+| 2 | `Scripts/Players/Human.cs`, a touch that goes on | The name of the piece was read in each step | `PieceBook` has the kind of each piece by its id |
+| 3 | `Scripts/Players/Human.cs` and `Scripts/Systems/CameraSystem.cs`, a touch that begins or ends | The same | `PieceBook` reads all names one time, before play. A piece that is made in play is read at its first touch |
+| 4 | `Scripts/Systems/CameraSystem.cs`, the fade of a wall | An array and a list of the materials, each time | `GetMaterials` puts them in a list that is made once |
+| 5 | `Scripts/Players/Human.cs`, the stop of a jump | `Observable.Timer` for each step in which the stop waits | `DelayLine` keeps the times. The stop comes after the same 0.05 seconds, and as many times as before |
+
+What is not the same as before:
+
+1. A pad whose name comes later than the pad itself is known up to 30 frames later.
+2. An object that gets another name in play keeps its first kind. No game of the family does that.
+3. The first fade of each piece still makes its own materials, as before. That is one time for a piece.
+
+What is left:
+
+1. **On the PC:** measure `sn2` with its `PlayMeter`, with `c8f4eb0` and then with this code, in a build for tests. The number after it has to be 0 in a frame with no press of a button.
+2. **On the PC:** play `stemic` and `tropika` one time. The jump, the walk beside a block, and the fade of a wall have to be as before.
+3. Places 2, 3, 6 and 7 of the list under this one. A press of `A`, `start`, `select`, up or down gives a signal to the `Bus`, and that makes memory (6 and 7).
+4. `Scripts/Players/Human.cs`: `Observable.TimerFrame` when `Y` is let go. It is only so on a phone.
 
 **`UniRx` is kept.** A run of 25 streams of `Where` and `Subscribe` in .NET 8 made 0 bytes in a frame, so a move to R3 does not take away any waste memory. `UniRx` has had no new work since February 2024, and its maker points to R3. The move is looked at again only when a new Unity stops `UniRx`, or when `Scripts/Players` is written again.
 
@@ -2860,7 +2883,7 @@ The places that make waste memory (read from the code; the sizes are from .NET 8
 1. `Scripts/InputMapper.cs`, `mapGamepad()`: `Input.GetJoystickNames()` makes an array in every frame. This one comes first.
 2. `FindState` of `SimpleAnimation`: 88 bytes for each call of `Play`. It is in the games, not here: see `stemic` TASK-034.
 3. `Scripts/Systems/NoticeSystem.cs`: `string.Format` for the mode text, 48 bytes each time.
-4. `Scripts/Extensions.cs`, `Like`: each read of `name` makes a new string.
+4. `Scripts/Extensions.cs`, `Like`: each read of `name` makes a new string. The bodies and the camera do not use it any more; the triggers and the blocks in the hands do.
 5. `Scripts/Players/Human.cs`: `Observable.Timer` in the stop of a jump, near 800 bytes each time.
 6. `Scripts/Core/Evaluator.cs`: `Evaluate` reads the text of the condition again each time, near 1209 bytes. It is 0 when the tree is kept.
 7. `GermioLog` is on when nothing is set.

@@ -102,6 +102,13 @@ namespace Germio.Tests.Core {
             Assert.That(body.Contains("pad.rightStick is not null"), Is.True, "pad.rightStick is not checked");
         }
 
+        [Test, Description("mapGamepad() reads the names only when PadNameWatch asks for them (TASK-113)")]
+        public void MapGamepad_ReadsTheNamesOnlyWhenAsked() {
+            string body = mapGamepadBody();
+            Assert.That(Regex.Matches(body, @"GetJoystickNames\(").Count, Is.EqualTo(1));
+            Assert.That(Regex.IsMatch(body, @"if \(_pad_names\.Asks\([^{]*\{[^}]*GetJoystickNames\("), Is.True, "the names are not read under _pad_names.Asks(");
+        }
+
         [Test, Description("mapGamepad() writes the facts one time in the log (TASK-112)")]
         public void MapGamepad_WritesTheFactsOneTime() {
             string body = mapGamepadBody();

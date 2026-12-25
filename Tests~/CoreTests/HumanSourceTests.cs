@@ -53,6 +53,27 @@ namespace Germio.Tests.Core {
             Assert.That(stay.Value.Contains("Like("), Is.False);
         }
 
+        [TestCase("Like("), TestCase(".name"), TestCase("Observable.Timer("), TestCase("HashSet")]
+        [Description("Nothing that makes memory is in a touch or in the stop of a jump (TASK-113)")]
+        public void Human_MakesNothingInATouchOrAStop(string word) {
+            Assert.That(_text.Contains(word), Is.False, word);
+        }
+
+        [Test, Description("The stop of a jump comes before the position of the frame is kept, as it did with the timer (TASK-113)")]
+        public void Human_StopsAJumpBeforeThePositionIsKept() {
+            int stop = _text.IndexOf("_stops.TryEnd(");
+            Assert.That(stop, Is.GreaterThanOrEqualTo(0), "_stops.TryEnd( is not found");
+            Assert.That(stop, Is.LessThan(_text.IndexOf("cashPreviousPosition();")));
+            Assert.That(_text.Contains("DelayLine _stops = new(seconds: 0.05f"), Is.True, "the time is not 0.05 seconds");
+        }
+
+        [Test, Description("The names are read before the first touch (TASK-113)")]
+        public void Human_ReadsTheNamesBeforeTheFirstTouch() {
+            int read = _text.IndexOf("PieceBook.ReadAll()");
+            Assert.That(read, Is.GreaterThanOrEqualTo(0), "PieceBook.ReadAll() is not found");
+            Assert.That(read, Is.LessThan(_text.IndexOf("OnCollisionEnterAsObservable()")));
+        }
+
         [Test, Description("The trace of a check is read when it is there, so the trace of the master stays")]
         public void PlayTraceDriver_ReadsTheTraceOfACheckFirst() {
             string driver = File.ReadAllText(path: Path.Combine(SCRIPTS_DIR, "PlayTraceDriver.cs"));
