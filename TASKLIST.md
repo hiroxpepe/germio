@@ -112,6 +112,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-113 [PHASE-XX] [PLAN-XX]: Stop the waste memory made while a game runs, with `UniRx` kept
 + [x] TASK-114 [PHASE-XX] [PLAN-XX]: Stop the browser editor from changing what it does not know
 + [~] TASK-115 [PHASE-XX] [PLAN-XX]: Put right how the body knows it is on the ground, so a jump is not stopped
++ [~] TASK-116 [PHASE-XX] [PLAN-XX]: Keep a body that is shifted by force out of walls and floors
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3088,3 +3089,19 @@ These tests hold the rule only. How it is tied to Unity is checked on the PC.
 For rows 1 and 2, the buttons come from `PlayTraceDriver`. It reads `Logs/germio_check_<scene>.tsv` when that file is there, and the file of the master (`germio_master_<scene>.tsv`) when it is not, so the plays of the master are never written over. The file of the check is taken away after it.
 
 **Done, once**: the tests are green, the four checks on the PC are good, and the words on Freeze in `docs/npc_input_compat_checklist.md` say the new state.
+
+### TASK-116
+
+Put in on 2026-12-25, on the GO of the master. He played `tropika`, and the body went through blocks and walls when it was run into them hard.
+
+**The cause, read from the code.** When a body is stopped at the side of a block, "Freeze" in `Scripts/Players/Human.cs` puts it in another place by the transform: `0.12` meter down or `0.24` meter up in one step of the engine, and that for each block that it touches. Nothing looked if there was room. The body is `0.15` meter from its middle to its side, so its middle was in the floor after one or two steps, and the engine then sends it out on any side. The reach of a block is made for blocks 1 meter high, and `tropika` has blocks up to 9 meters high.
+
+| No. | Part | What it does now |
+| --- | --- | --- |
+| 1 | `Scripts/Core/ShiftRoom.cs` | Says if a body may be shifted: it may touch a thing (`0.02` meter), and come out of one, but not go deeper. A long shift is cut into parts of `0.03` meter |
+| 2 | `Scripts/Players/BodyShift.cs` | Shifts the body as far as there is room. A game may use it too |
+| 3 | `Scripts/Players/Human_Extensions.cs` | `MoveUp`, `MoveDown` and `MoveLeftOrRight` go by it |
+
+How far and when Freeze shifts a body is as before. Where there is room, a game plays as it did.
+
+**Done, once**: `CrashWalk` of `tropika` runs the body into walls in all 24 levels. With the old code it has to go through some, and with this code through none. Then `stemic` is played one time.

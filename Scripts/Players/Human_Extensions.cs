@@ -43,8 +43,7 @@ namespace Germio.Players {
         /// <param name="self">The player GameObject.</param>
         internal static void MoveUp(this GameObject self) {
             const float MOVE_VALUE = 12.0f;
-            Vector3 new_position = self.transform.position + Vector3.up * MOVE_VALUE * Time.deltaTime;
-            self.transform.position = new_position;
+            BodyShift.Go(self: self, way: Vector3.up * (MOVE_VALUE * Time.deltaTime));
         }
 
         /// <summary>
@@ -53,8 +52,7 @@ namespace Germio.Players {
         /// <param name="self">The player GameObject.</param>
         internal static void MoveDown(this GameObject self) {
             const float MOVE_VALUE = 6.0f;
-            Vector3 new_position = self.transform.position - Vector3.up * MOVE_VALUE * Time.deltaTime;
-            self.transform.position = new_position;
+            BodyShift.Go(self: self, way: Vector3.down * (MOVE_VALUE * Time.deltaTime));
         }
 
         /// <summary>
@@ -81,20 +79,17 @@ namespace Germio.Players {
         /// <param name="direction">The player's direction.</param>
         internal static void MoveLeftOrRight(this GameObject self, Direction direction) {
             const float MOVE_VALUE = 0.3f;
-            Vector3 new_position = self.transform.position;
             float move_amount = MOVE_VALUE * Time.deltaTime;
             // Z-axis positive and negative.
             if (direction == Direction.PositiveZ || direction == Direction.NegativeZ) {
                 float move_direction = (self.transform.forward.x < 0f) ? -1.0f : 1.0f;
-                new_position += new Vector3(x: move_amount * move_direction, y: 0f, z: 0f);
+                BodyShift.Go(self: self, way: new Vector3(x: move_amount * move_direction, y: 0f, z: 0f));
             }
             // X-axis positive and negative.
             else if (direction == Direction.PositiveX || direction == Direction.NegativeX) {
                 float move_direction = (self.transform.forward.z < 0f) ? -1.0f : 1.0f;
-                new_position += new Vector3(x: 0f, y: 0f, z: move_amount * move_direction);
+                BodyShift.Go(self: self, way: new Vector3(x: 0f, y: 0f, z: move_amount * move_direction));
             }
-            // Moves to a new position.
-            self.transform.position = new_position;
         }
     }
 }

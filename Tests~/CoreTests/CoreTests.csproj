@@ -58,6 +58,7 @@
     <Compile Include="..\..\Scripts\Core\Validator.cs" />
     <Compile Include="..\..\Scripts\Core\Grapher.cs" />
     <Compile Include="..\..\Scripts\Core\WorldNames.cs" />
+    <Compile Include="..\..\Scripts\Core\ShiftRoom.cs" />
     <Compile Include="..\..\Scripts\Core\IButtonState.cs" />
     <Compile Include="..\..\Scripts\Core\ComputedButtonState.cs" />
     <Compile Include="..\..\Scripts\Core\ButtonSet.cs" />
@@ -110,6 +111,8 @@
     <Compile Include="DelayLineTests.cs" />
     <Compile Include="CameraSystemSourceTests.cs" />
     <Compile Include="NoticeSystemSourceTests.cs" />
+    <Compile Include="ShiftRoomTests.cs" />
+    <Compile Include="BodyShiftSourceTests.cs" />
     <Compile Include="CommonSourceTests.cs" />
     <Compile Include="FootStateTests.cs" />
     <Compile Include="HumanSourceTests.cs" />
