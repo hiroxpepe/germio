@@ -11,20 +11,377 @@
 | No. | Point | What it says |
 | --- | --- | --- |
 | 1 | From zero | Models, bones, motions, pictures, levels and game code are made new for each game |
-| 2 | What is used as it is | The packages and tools of the family (section 3), and the shared frame of a repository: hooks, word lists, convention tests |
+| 2 | What is used as it is | The packages and tools of the family (section 6), and the shared frame of a repository: hooks, word lists, convention tests |
 | 3 | What is only read | The games before: `stemic`, `sn2`, `tropika`. Take the numbers and the faults from them, and no file |
 | 4 | `stemic` is right | When a body does not move as it has to, put all its values beside those of `stemic` first |
 | 5 | One Germio | No game has a Germio of its own. A game changes the values of its objects and its own code. A change of `germio` is for a bug, and needs the word of the owner |
-| 6 | The look | N64 and PS1. Too pretty is a fault |
-| 7 | The owner | He says if it is good, if he likes it, and what comes next. The LLM makes it, and proves that it works |
+| 6 | **The look comes first** | N64 and PS1, with the grid of STUDIO MeowToon. Section 2 is read before any model, bone, motion or picture is begun. Too pretty is a fault |
+| 7 | **The levels** | They go the way of `Tomb Raider` 1, 2 and 3, and not of `Super Mario 64`, because the tricks of blocks come to life there (section 3) |
+| 8 | **Real places** | Papers and pictures of ruins and towns are collected before the levels are planned (section 4) |
+| 9 | The owner | He says if it is good, if he likes it, and what comes next. The LLM makes it, and proves that it works |
 
 ---
 
-## 2. The whole way
+## 2. The look: N64 and PS1. Read this before any model, bone or motion
+
+**All that is made for the game has the feel of the Nintendo 64 and the first PlayStation.** It is not a style that is put on at the end. It says how many triangles a model has, how it is cut, how its bones hold it, how it moves, how its picture is made, and how it is lighted. A model that was begun with no thought of it has to be thrown away.
+
+"Too pretty is a trouble" is the word of the owner. He turned down each of the first samples that looked like a game of today.
+
+### 2.1 What it is made of
+
+| No. | Part | The rule | Who says so |
+| --- | --- | --- | --- |
+| 1 | Form | Few triangles, and great simple faces. The outline is seen, with its corners. "Very few triangles is what sells it" | Owner |
+| 2 | Color | A level gets its colors from the grid of `latiso` (2.3) | Owner |
+| 3 | Picture | Small. Each point of it is seen. No soft edge | Owner |
+| 4 | Light | One tone for one face, and the light is written in the points of the model. A light goes on and off, with nothing between | Owner |
+| 5 | Move | Few poses, with nothing between them, for plants, cloths and fires. One beat for all | Owner |
+| 6 | Far away | One color of mist, so that what is far goes away in it | Seen in two games |
+| 7 | Screen | Flat pictures of a few faces with one color each, and no dark line round them | Owner |
+
+### 2.2 The numbers for a model
+
+| No. | Thing | Old games | Our games |
+| --- | --- | --- | --- |
+| 1 | The one that is played | `Tomb Raider` 546, `Super Mario 64` 752 or 838 | 198 and 736. A figure of the owner that he liked has 158 |
+| 2 | An enemy, great and small | 244 to 631, and 58 to 144 | 736 (`sn2`) |
+| 3 | A statue, a boat, a round rock | 112 to 156, 76, 64 | |
+| 4 | A tree | 52 | 198 for a tree of the south: 5 sticks and 7 leaves |
+| 5 | A column, a chest, a plant, a chair | 50, 36, 32, 22 | A leaf 14, a flower 14, a shell 24, a round stick 20 |
+| 6 | A bridge, a door, a fence, a small round plant | 12 | A block 12 |
+| 7 | A key, a thing to take | 56 to 130 | 8 for the simplest piece |
+| 8 | One level | `Tomb Raider` 11,448 to 25,864, `Super Mario 64` 608 to 962 | 5,228 to 15,460 |
+| 9 | The greatest picture of a model | 32 by 32 to 112 by 112 | A block has 128 by 128 |
+
+All numbers of rows 1 to 8 are triangles. Where they are from is in `benchmark.md` of `petro`.
+
+| No. | How a model is cut | Rule |
+| --- | --- | --- |
+| 1 | A round thing | 6 sides. 8 when it is great |
+| 2 | A face | Has its own tone. The tone does not go over bit by bit to the next face |
+| 3 | A body | Put together from simple forms: a head, a body, sticks for arms and legs. In the old games a body is hard pieces, one put to the other, and no skin goes over a joint |
+| 4 | A joint | A point of the body goes with one bone. With two bones on a point, look first if the joint gets soft |
+| 5 | A leaf, a cloth | One face, seen from its two sides, with the light of its front |
+| 6 | A small mark | In the picture, not in the form |
+| 7 | A plant with flowers | The place and the turn of each flower count for more than its form |
+| 8 | The face of a character | A picture that is changed. The owner draws it |
+
+### 2.3 The grid: the taste of STUDIO MeowToon
+
+**The look of a grid, two colors in checks with the corners a little out of place, is the taste of STUDIO MeowToon.** It is what makes our games not look like others. All blocks, walls, plants and cloths have it. A character may have flat colors: the figure of 158 triangles that the owner liked has five. The tool for it is `latiso`, made by the owner.
+
+| No. | Point | Rule | How it came |
+| --- | --- | --- | --- |
+| 1 | Size of a check | 8 checks for 1 `m`, so 0.125 `m`. On great faces of walls and floors 4 for 1 `m`, so 0.25 `m`. The same size on all things of one place | Read from the blocks of `stemic`, and from the worlds that the owner made |
+| 2 | Two colors | Next to each other in the ring of colors: `Green` and `Lime`, `Amber` and `Orange`. The difference is small | Owner, in the form of `latiso` |
+| 3 | A second grid on it | 4 checks for 1 `m`, with .25 to .45 of its color, in a third color. It takes away the feeling of a board for a game | Used |
+| 4 | Corners out of place | .12 of a check. The owner saw .12, .22 and .32 side by side, and took .12. With 0 it is "far too much in order" | Owner |
+| 5 | No two blocks the same | One picture holds 4 by 4 blocks, all different. A face takes its part of the picture from its place in the level, so lines go on over the edge of a block | Owner pointed it out |
+| 6 | A leaf | The checks lean out from its middle line, like the lines of a leaf | Used, and liked |
+| 7 | A shell | The checks go out from one point | Used, and liked |
+| 8 | A block that is used | Has a line of 3 points round it: light at the top and the left, dark at the foot and the right. So single blocks are seen, and the player is able to count them | Used |
+| 9 | A great face of a wall or a floor | Has no line for each block. The small grid is made weak, and a grid of great checks with two tones is put over it | Used |
+| 10 | Rock of nature | Long lines down, dark and light, that go a little to the side each quarter of a meter | Used |
+
+**What the look says about play.** The player reads the block before he reads any word:
+
+| No. | Look | What it says |
+| --- | --- | --- |
+| 1 | Grid with a line round each block | A hand holds on it |
+| 2 | Polished: blue, with white bands from corner to corner | No hand holds on it |
+| 3 | A mark on the block: a point that says which way, a hand, a crack | It is pushed, taken up, breaks |
+| 4 | Gold | It moves by itself |
+| 5 | The ground of the world that hangs over the edge of the top in points | A floor, and an edge to get onto |
+
+A new game may choose other looks for the rows. **Choose them before the first level, and use each for one thing only.**
+
+### 2.4 To make a picture with `latiso`
+
+```sh
+dotnet run --project Latiso.CLI -- blocks.json out
+```
+
+```json
+[
+  { "name": "stone", "width": 256, "height": 256, "seed": 101, "tile": true,
+    "range_value": 0.03, "adjust_saturation": -0.66, "adjust_value": -0.22,
+    "layers": [
+      { "pieces_x": 4, "pieces_y": 8, "primary": "Azure", "secondary": "Purple", "swing": 4 },
+      { "pieces_x": 4, "pieces_y": 4, "primary": "Orange", "secondary": "Azure", "alpha": 0.3, "swing": 8 } ] }
+]
+```
+
+| No. | Name | What it is |
+| --- | --- | --- |
+| 1 | `seed` | The same number gives the same picture each time |
+| 2 | `tile` | The edges go together. The number of checks has to be even |
+| 3 | `range_value` | How far the light of a check goes up and down by chance: 0.02 to 0.05 |
+| 4 | `adjust_saturation`, `adjust_value` | How strong and how light the colors are. Stone and old things: -0.4 to -0.7 of the first. Plants: near 0 |
+| 5 | `pieces_x`, `pieces_y` | How many checks. More one way than the other gives bricks (4 and 8), boards (8 and 2) or the lines of a leaf (2 and 10) |
+| 6 | `primary`, `secondary` | The two colors, by name |
+| 7 | `alpha` | How much of an upper grid is seen |
+| 8 | `swing` | How far a corner goes, in points of the picture |
+
+Colors that went well in one world, to put beside a new one. No new game takes them as they are: its worlds need colors of their own, and **the main color of one world is not that of another.**
+
+| No. | Thing | Two colors, and the third |
+| --- | --- | --- |
+| 1 | Grass, and what grows on wet stone | `Green` and `Lime`. `Green` and `Turquoise`, with `Lime` |
+| 2 | Soil, sand | `Amber` and `Orange`, with `Rose`. `Amber` and `Yellow`, with `Orange` |
+| 3 | Brick, old stone in the dark | `Orange` and `Amber`, with `Amber`. The same, with `Purple`, and dark |
+| 4 | Stone of a castle, white stone | `Azure` and `Purple`, with `Orange`, weak colors. `Blue` and `Amber`, with `White`, very weak colors |
+| 5 | Snow, ice | `Azure` and `White`, with `White`. `Azure` and `Turquoise`, with `White` |
+| 6 | What a fire has left, hot black rock | `Red` and `Purple`. `Purple` and `Rose`, with `Red`, dark |
+
+### 2.5 In Unity
+
+| No. | What | Value |
+| --- | --- | --- |
+| 1 | Picture | `filterMode` `Point`, `wrapMode` `Repeat`, `textureCompression` `Uncompressed`, `mipmapEnabled` on. A rule of the editor sets it for a folder, and no hand |
+| 2 | Edge of a picture on a face | The face takes its part a little way in from the edge. At the very edge a point took the color of the other side |
+| 3 | Material | One shader of the game for all: picture, times the light of the points, times the sun. No second picture for bumps |
+| 4 | Sun | One, with hard shadows |
+| 5 | A thing near the camera | From 0.9 `m` on it is left out point by point in a square of 4 by 4, with points of 2 by 2 on the screen. Not half clear |
+| 6 | Water, by `sn2` | Its picture goes over it in squares of 12.5 `cm`, 10 steps in a second. White marks of 25 by 12.5 `cm` on 1 of 100 of it. Under it all goes over to one blue, from 2 to 13 `m`. 32 steps for red, green and blue |
+| 7 | Never | Bumps, metal, glass, soft shadows |
+| 8 | Edges of the screen picture | Not made soft by a filter. Not settled for the phone |
+
+### 2.6 How things move
+
+| No. | What | Rule |
+| --- | --- | --- |
+| 1 | Plants, cloths, flags | Bones. One motion of 2 seconds with 20 poses, 10 poses in a second, nothing between them. All go to one beat |
+| 2 | A tree | 3 bones in its body and one for each leaf |
+| 3 | A cloth | 2 to 4 bones in a chain. On a wall it goes out, and never in |
+| 4 | Fire | A solid form with 2 bones that goes bright and back |
+| 5 | The light of a fire, a piece to take | Two states, 0.8 second each for a piece. A piece turns its colors a little and gets darker. White was too much |
+| 6 | The character | Clear poses that are read from behind. In the two games its motions go from pose to pose with no steps, and the owner said nothing against it. If it is to go in steps too: ask him with a sample in Unity |
+
+### 2.7 What was turned down
+
+Do not make these again. Each one cost a round with the owner.
+
+| No. | What | His word, or the cause |
+| --- | --- | --- |
+| 1 | Water with a white edge at the land, small lights, a picture of the sky in it and rays of light | Too pretty |
+| 2 | Grass where each leaf bends by itself, many small waves of the wind | It is a game of today |
+| 3 | A shader that moves the points of a plant | It pulled the cat out of its form. Bones, as the final answer |
+| 4 | A fire on a flat card with small pictures | Not natural. A solid form |
+| 5 | Light that goes slowly from one state to the next | On and off |
+| 6 | Small pictures on the screen with a strong dark line | It is the look of the Super Nintendo |
+| 7 | The grid cut into triangles and fans | He tried it before, and it did not go well |
+| 8 | Straight checks, and one picture for each block | Too much in order |
+| 9 | A figure with many small parts | It does not go with the world |
+| 10 | An island with many small sweet things | The wrong way: see section 3 |
+| 11 | A web page as a sample of a move | No help. Show it in Unity |
+
+### 2.8 The board: the first thing that is made
+
+Before the plan of the levels, and before any body, make one picture with these on it, side by side at one size, and ask the owner. This step is put forward by the assistant. It was not done in the games before, and rows 1 to 8 of 2.7 are what it would have shown.
+
+1. Each sort of block, in the look that says what it does.
+2. A wall, a floor and a roof of one room, 5 by 5 `m`, with one fire in it.
+3. One thing with a character of its own from a real place (section 4), one plant, one cloth.
+4. A plain figure of 0.8 `m` for the size.
+5. The colors of all worlds, one beside the other.
+
+Then ask of each thing: is it seen at 10 `m` what it is? Is it seen what the player is able to do with it? Does it need all its triangles? Would it be taken for a game of 1996 to 1998?
+
+---
+
+## 3. The levels: Tomb Raider 1, 2 and 3, and not Super Mario 64
+
+**The point to look at for the levels is `Tomb Raider` 1, 2 and 3. It is not `Super Mario 64`.** The owner has said so for `tropika`, and for each game after it. The cause: **our play is in the blocks, and that sort of level is where blocks come to life.** One block is one step, one leap, one thing to push. In an open field with hills a block is only a box that stands there.
+
+It is a point to look at. No room, no trick in its form, no name and no figure is taken over.
+
+### 3.1 The two ways, side by side
+
+| No. | Point | `Super Mario 64` | `Tomb Raider` 1, 2 and 3 | Our games |
+| --- | --- | --- | --- | --- |
+| 1 | The place | An open field round a hill, seen as a whole | Rooms, halls and ways that go one into the other, with some open places | As in `Tomb Raider` |
+| 2 | What it stands on | Free slopes | A grid of squares. The height goes by quarters of a square | Blocks of 1 `m`, thin walls of 0.25 `m` |
+| 3 | What the player does | Runs, and tries what is fun | Stops, looks, measures, and then does it | Stops and looks. One thing to think about in each level |
+| 4 | The leap | Free, with much room to put it right in the air | Goes by the squares | See 3.3 |
+| 5 | The goal | One of many stars. Then the level begins again | A way through, with keys, levers and doors | Three pieces, a door, and tricks on the way |
+| 6 | The feeling | Bright, many small friends | Alone in an old place that no one was in for a long time | Old places, and a bright south. The light stays bright: the owner needs that |
+| 7 | Triangles of a level | 608 to 962 | 11,448 to 25,864 | 5,228 to 15,460 |
+
+### 3.2 What each of the three gives
+
+| No. | Game | What to look at | What our games take from it |
+| --- | --- | --- | --- |
+| 1 | The first (1996) | Old halls under the earth. One hall in the middle, and rooms round it, each with its own thing to think about. Water that is let up so that a high place is reached. Blocks that are pushed and pulled to make a step | The bones of a level: a hall, rooms, one trick for each room, and a way that opens at the end |
+| 2 | The second (1997) | True places: the Great Wall, `Venice`, a ship on the floor of the sea, the snow of `Tibet`. The sky comes in, and the way goes from outside to inside and back | Each world has a real place under it (section 4). A level goes in and out |
+| 3 | The third (1998) | A forest with an old temple, a desert, a great town by night, ice. The ground is cut into triangles, so earth and rock are not only steps. The light has colors | Rock and earth that are not blocks, beside blocks that are. A color of light for each place |
+
+### 3.3 The measure: what makes it work
+
+In those games the body and the grid were made together. The one that is played is three quarters of a square high, gets hold of an edge one and a half squares up, and a leap from a run with a hand at the end goes over about 3 to 4 squares. The player counts squares, and knows.
+
+| No. | What | Those games, in squares | Our body, in blocks of 1 `m` |
+| --- | --- | --- | --- |
+| 1 | How high the body is | 0.75 | 0.80 |
+| 2 | An edge that is got hold of | 1.5 up | A wall of any height is climbed, when a hand holds on it |
+| 3 | A leap from a stand or a walk | About 2 | 1.3 to 2.9 |
+| 4 | A leap from a run | About 3, and with a hand at the end up to 4 | 2.9 to 4.4 with a short press, up to 5.9 with a long one |
+| 5 | **Is the same leap always the same** | **Yes** | **No** |
+
+**Row 5 is the greatest gap between our games and this sort of level.** The speed of our run goes up and down between 3.1 and 4.9 `m` in a second, so the player is not able to count blocks. What follows from it today:
+
+1. A gap that has to be leapt over is 1 or 2 `m`, and the place to land is 2 `m` deep.
+2. The thing to think about is in the blocks and the order, and not in the length of a leap.
+3. To make the run even is a change of `germio`. It is the word of the owner, and it is not asked for here. He has said that the leap and the speed stay.
+
+### 3.4 The tricks with blocks
+
+These were made and work in Unity. They are the words of our levels. A new game takes some, leaves some, and finds new ones.
+
+| No. | Trick | What the player has to see |
+| --- | --- | --- |
+| 1 | Push a block to a wall, and use it as a step | One step is missing |
+| 2 | Pull a block out of a wall | There is one more stone, and it is in the wall |
+| 3 | Push stones onto plates | How many plates, how many stones |
+| 4 | A stone on ice goes on till it hits something | Which way first |
+| 5 | Carry blocks, and put one on the other | Two make a height that one does not |
+| 6 | Water comes up, and blocks come up with it | What is a floor later |
+| 7 | Blocks that move by themselves | In what order to ride |
+| 8 | A floor that falls behind the foot | A way with no way back |
+| 9 | Dig in sand | What is under it |
+| 10 | Carry fire to ice | Which ice first |
+| 11 | Water on hot rock makes a floor | Where to send it |
+| 12 | A lever makes a bridge longer, one piece for each room | Four rooms round one hall |
+| 13 | Floors that are there by day, and others by night | Two ways in one place |
+| 14 | A room that moves, and joins two ways | The room is the lift |
+| 15 | The way out is locked for a cat with its hands full | Make the way back before the key is taken |
+
+**Put them together.** The best of them is not one trick but two: push, then climb, then see from up there where the next one goes. In `tropika` 11 of 24 levels have no trick at all, and those are the ones that feel empty. This is what the assistant sees, and not the word of the owner.
+
+### 3.5 How a level is drawn
+
+1. **One line for the level:** what the player has to see. If it cannot be said in one line, it is two levels.
+2. **The goal is seen early**, and it is not reached: a door high on a wall, a key behind bars, a light on the other side of the water.
+3. **A hall and its rooms.** One place that the player comes back to. Each room gives one thing, and changes the hall: a bridge gets longer, water comes up, a gate opens.
+4. **Back to a known place from another side.** A window high up shows the hall from before.
+5. **In and out.** A dark room after an open place, and an open place after a dark way. The numbers of before: outside the eye goes 24 `m` far, inside 4 `m`.
+6. **Up and down more than along.** Lay floors over each other. Let the player see the floor he came from.
+7. **Look, then do.** At each trick there is a place to stand with no danger, from which all of it is seen.
+8. **A fall costs a way, and not the game**, till the last part of a level.
+9. **No sign and no words.** Light, a block of another color, and the edge of a floor show the way.
+10. **A level of twice the size has twice as many rooms and tricks, and not twice as much grass.**
+
+| No. | Part | Size that felt right |
+| --- | --- | --- |
+| 1 | Room | 4 to 7 `m` wide, 3 to 6 `m` high |
+| 2 | Way between rooms | 1 to 4 `m` wide, 2 `m` high |
+| 3 | Great hall | 7 `m` wide and up to 37 `m` long, 6 `m` high, with a floor 5 `m` down |
+| 4 | Open place | 24 to 30 `m` to a side. Greater was not tried |
+| 5 | Outer wall of an open place | Rock of nature, 5 to 10 `m` high, that no hand holds. No wall that is not seen |
+
+### 3.6 What not to do
+
+| No. | Do not | Do |
+| --- | --- | --- |
+| 1 | An island with small sweet things here and there | An old place with a plan: a gate, a yard, a hall, a way under it |
+| 2 | Blocks in the air with no cause | Blocks that are a part of a wall, a stair, a bridge that broke |
+| 3 | Hills to run up and down | Steps, walls, floors one over the other |
+| 4 | Things to take, all over the field | Three pieces, each at the end of something that was thought out |
+| 5 | A wide place to make it great | One more floor, one more room |
+| 6 | One room with a broken roof, 24 times | Places that are not the same: outside, inside, both |
+
+---
+
+## 4. Real places: ruins and towns
+
+**Each world has a real place under it: a ruin, a temple, an old town.** It gives the world its plan, its forms, its colors and its small things. A world that is only "sand" or "ice" looks like every other one. Collect papers and pictures of the place **before** the plan of the levels and before any model.
+
+### 4.1 What to collect
+
+| No. | What | Why | How many, put forward by the assistant |
+| --- | --- | --- | --- |
+| 1 | Pictures from far away | The outline: what is this place known by | 3 |
+| 2 | Pictures from the inside, at the height of the eye | Rooms, light, how high a door is | 5 |
+| 3 | Pictures of one thing from near | Forms for models | 1 or more for each thing that is made |
+| 4 | A plan from over it, and a cut from the side | Which room is beside which, and what is under it | 1 of each. **This is what gives the level** |
+| 5 | What stone, wood and color it is made of | The two colors of the grid | |
+| 6 | What the place was for, and what stood in it | So that nothing is put where it makes no sense | One page of text |
+| 7 | What lives and lies there today | Roots, sand, cats, washing, boats | |
+
+### 4.2 How
+
+1. Write the names of 3 places for a world, and show the owner pictures of each. He is not able to say yes to a name. **He says which place.**
+2. Look on `Wikimedia Commons` first, since its files say who made them and what is allowed. Other pages: read them, and keep the link only.
+3. **Look at each picture with your own eyes, and write what is seen on it.** A picture that the LLM has not looked at is of no use: the owner said so.
+4. Keep them in the repository of the game, in `docs/reference/<world>/`, small (1280 points wide), with one table for the folder.
+
+   `file | place | who made it | license | link | what is seen | what it becomes`
+
+5. When the shell of the LLM gets no page of the web, the PC gets it by Webio with `curl`. A command has no `%` in it, and a push takes 50 `MB`.
+
+   `https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrsearch=<words with +>&gsrlimit=15&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1280`
+
+6. A picture is something to look at. It does not go into the game, not on a model and not as a grid. The forms are made new, from numbers, with our triangles and our grid.
+
+| No. | Take care | What to do |
+| --- | --- | --- |
+| 1 | The license of a file | Each file on `Commons` has its own. Write down the maker and the license with it, also when the game does not show it |
+| 2 | A building or a work of art of our time | It may belong to someone, and the law is not the same in each country. Take old places |
+| 3 | A place that people pray in today | Take the form of the building. Do not make a god, a place of the dead or a sign of what they believe into a thing that is pushed or broken. Ask the owner |
+| 4 | Two places in one world | Do not put things of one people into the house of another |
+| 5 | Level of another game at the same place | Do not look at it for forms |
+
+### 4.3 From a place to a level
 
 ```mermaid
 flowchart TD
-    A["1. Plan<br/>worlds, acts, numbers to reach"] --> B{"Owner: GO?"}
+    A["Pictures and the plan of the place"] --> B["Its outline<br/>what is it known by from 50 m"]
+    B --> C["Its plan<br/>gate, yard, hall, rooms, what is under it"]
+    C --> D["Cut into blocks of 1 m and thin walls"]
+    D --> E["The trick that this place gives<br/>its water, its bridge, its gate"]
+    A --> F["Things with a character<br/>one great one, some of middle size"]
+    A --> G["Things that give life<br/>small, many"]
+    E --> H["The level"]
+    F --> H
+    G --> H
+    classDef find fill:#FFE0C2,stroke:#F7893B,color:#343A4A
+    classDef make fill:#EEF0F4,stroke:#343A4A,color:#343A4A
+    class A find
+    class B,C,D,E,F,G,H make
+```
+
+A level is made of two sorts of form: plain ones (the block, the board, the stick), which are the same in all worlds, and forms with a character. **What makes one world different from another is what is not a block.**
+
+| No. | Sort | What it does | How many in a level | Triangles | Rule |
+| --- | --- | --- | --- | --- | --- |
+| 1 | The one great thing | It says where we are. Seen from the start, and from many places | 1 | Up to 600 | Made of blocks and a few great forms. It is climbed, or the way goes through it |
+| 2 | Things with a character | A gate, a statue, a column, a boat, a well | 3 to 5 sorts | 50 to 160 | **Give each a use in play if it has one**: a statue that is pushed, a boat that floats, a well that goes down |
+| 3 | Things that give life | Pots, cloths, baskets, plants, fires, birds | 6 to 10 sorts, 20 to 60 in all | 12 to 50 | Each has a cause: a fire where people went, pots at a wall, cloths over a street. Never before a door, a climb or a piece |
+
+The numbers of this table are put forward by the assistant, from the old games and from `tropika`. The owner has not said yes to them.
+
+Some places, to show how it is read. Look each of them up before it is used:
+
+| No. | Sort of place | Its plan | Things with a character | Things that give life | What trick it asks for |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A temple that the forest has taken | Walls one in the other, a tower in the middle, water round it | A gate with a tower, a rail in the form of a snake, a wall with roots over it | Roots, green on wet stone, fallen stones, birds | Blocks that fell are the stairs. Roots are climbed |
+| 2 | A temple by a river in a desert | Gate, yard, hall of columns, small dark room: each is lower and darker | A tall pointed stone, a row of stone animals, columns like plants | Sand in the rooms, pots, boats, oil lights | Dig out a door. Stones on plates |
+| 3 | A town in the water | Narrow ways, bridges, yards, steps into the water | A bridge with an arch, a boat, a post with colored bands, a well | Cloths over the way, windows with light, baskets | Water goes up and down. Boats are floors |
+| 4 | A castle on a hill with a town | Walls, gates one after the other, a way that goes round and up | A tower with a pointed roof, a bridge that is let down, a great wheel | Flags, boxes, carts, cats | Go in by the roof. Four rooms and one bridge |
+| 5 | A town cut in the rock | Rooms under rooms, holes for air, round stone doors | A front cut in the rock, a round stone door, steps in a hole | Cloths on the floor, pots, birds | A round stone rolls before a way. Floors over floors |
+
+What to ask at the end: with all blocks in one color and no name on it, is it clear which place this is? If not, the great thing or the plan is not right yet.
+
+---
+
+## 5. The whole way
+
+```mermaid
+flowchart TD
+    P["0. Look and places<br/>the board of the look, pictures of real ruins and towns"] --> Q{"Owner: this look?<br/>these places?"}
+    Q -->|no| P
+    Q -->|yes| A["1. Plan<br/>worlds, acts, numbers to reach"]
+    A --> B{"Owner: GO?"}
     B -->|no| A
     B -->|yes| C["2. Frame<br/>repository, hooks, tests, Unity project"]
     C --> D["3. A grey level<br/>one floor, one wall, one block, a door"]
@@ -43,24 +400,25 @@ flowchart TD
     M --> N["10. The phone and the store"]
     classDef owner fill:#FBD0D5,stroke:#DD4656,color:#343A4A
     classDef work fill:#EEF0F4,stroke:#343A4A,color:#343A4A
-    class B,F,I,K owner
-    class A,C,D,E,G,H,J,L,M,N work
+    class Q,B,F,I,K owner
+    class P,A,C,D,E,G,H,J,L,M,N work
 ```
 
-Two things in this order are not as they were done before, and both cost much:
+Three things in this order are not as they were done before, and each of them cost much:
 
-1. **Play one world to the door before the others are made.** In `tropika` all 24 levels were made first, and each fault was then in all 24.
-2. **Try one small build on a phone at step 4**, and not at step 10. No game of the family was on a phone till now.
+1. **The look and the places come before the plan.** Before, the models were begun first, and most of them were turned down.
+2. **Play one world to the door before the others are made.** In `tropika` all 24 levels were made first, and each fault was then in all 24.
+3. **Try one small build on a phone at step 4**, and not at step 10. No game of the family was on a phone till now.
 
 ---
 
-## 3. What the family gives
+## 6. What the family gives
 
 | No. | Repository | What it gives to a game | State |
 | --- | --- | --- | --- |
 | 1 | `germio` | The rules file `germio.json`, the change of scenes, the state that is kept, and the base of the body, the camera, the buttons, the sounds and the texts | Used in all games |
 | 2 | `briko` | A level from a scene to JSON and back. It knows floors, blocks and marks of places, in steps of 0.25 `m` and four turns | Works in tests. Not used in `sn2` and `tropika`: free plants, thin walls and blocks that change were not in it |
-| 3 | `modio` | The test bed (section 14), and an NPC that goes to its goal by itself | The test bed is seen in `sn2`. The NPC gets to the goal in `stemic`, 8 times of 10 in `Level_1` |
+| 3 | `modio` | The test bed (section 16), and an NPC that goes to its goal by itself | The test bed is seen in `sn2`. The NPC gets to the goal in `stemic`, 8 times of 10 in `Level_1` |
 | 4 | `animo` | What an NPC wants, from JSON | Works in tests. No game has it at work till now |
 | 5 | `latiso` | The pictures of the blocks: a grid of two colors with moved corners | Used |
 | 6 | `quyno`, `signo` | Music and sounds made in play | Not joined to a game till now. The older games play sound files |
@@ -71,7 +429,7 @@ What no package gives today, so each game writes it: **the climb, the push and t
 
 ---
 
-## 4. The rules of the work
+## 7. The rules of the work
 
 These are words of the owner. A break of one of them has stopped the work each time.
 
@@ -95,30 +453,31 @@ These are words of the owner. A break of one of them has stopped the work each t
 
 ---
 
-## 5. Step 1: the plan
+## 8. Step 1: the plan
 
-Do not begin with levels. Get an answer to each row, one at a time, and write it in `docs/`. Rows 9 to 18 were not in the plan of `tropika`, and were found missing after 24 levels were made.
+Do not begin with levels, and do not begin before the look and the places are there (sections 2 and 4). Get an answer to each row, one at a time, and write it in `docs/`. Rows 10 to 19 were not in the plan of `tropika`, and were found missing after 24 levels were made.
 
 | No. | What the plan has to say | What helps |
 | --- | --- | --- |
 | 1 | What the player does again and again, in one line | "See how to get to the door, and do it" |
-| 2 | What it is like, and what it is not like | A name of an old game is good for a feeling. No form is taken from it |
-| 3 | How many worlds and levels, and how great a level is | `tropika`: 8 worlds, 3 levels each, 24 to 30 `m` to a side |
-| 4 | How long a level takes | See section 6.3. The numbers of before are too small |
-| 5 | The acts of the body, all of them, as one list | Each act costs code, motions, a hint, a step of the test bed and a button |
-| 6 | The one thing that only one world has | A table with a row for each world. An empty row is a hole |
-| 7 | How a level ends | Three pieces open the door, in the two games of before |
-| 8 | What is not climbed, and how it is seen | One look for all of it: polished blocks |
-| 9 | How the player learns each button | A place for the first time of each act |
-| 10 | What a fall costs | The start of the level, or the last safe place |
-| 11 | How the game goes on after it was closed | `germio` is able to keep the state. The game has to say when |
-| 12 | What easy, normal and hard do | If nothing, leave them out |
-| 13 | The music: how many songs, and from where | |
-| 14 | Enemies and other people: yes or no | |
-| 15 | The buttons on the screen of a phone | All acts have to go with two thumbs |
-| 16 | The order of difficulty over all levels | A line that goes up, with rests |
-| 17 | What is for the work only, and goes out before the sale | A key that goes to the next level, the number of frames |
-| 18 | The numbers to reach, with who measures them and how | Section 6 |
+| 2 | What it is like, and what it is not like | The levels: `Tomb Raider` 1, 2 and 3, and not `Super Mario 64` (section 3). No form is taken from them |
+| 3 | The real place under each world | A ruin or an old town, with its pictures and its plan (section 4) |
+| 4 | How many worlds and levels, and how great a level is | `tropika`: 8 worlds, 3 levels each, 24 to 30 `m` to a side |
+| 5 | How long a level takes | See section 9.3. The numbers of before are too small |
+| 6 | The acts of the body, all of them, as one list | Each act costs code, motions, a hint, a step of the test bed and a button |
+| 7 | The one thing that only one world has | A table with a row for each world. An empty row is a hole |
+| 8 | How a level ends | Three pieces open the door, in the two games of before |
+| 9 | What is not climbed, and how it is seen | One look for all of it: polished blocks |
+| 10 | How the player learns each button | A place for the first time of each act |
+| 11 | What a fall costs | The start of the level, or the last safe place |
+| 12 | How the game goes on after it was closed | `germio` is able to keep the state. The game has to say when |
+| 13 | What easy, normal and hard do | If nothing, leave them out |
+| 14 | The music: how many songs, and from where | |
+| 15 | Enemies and other people: yes or no | |
+| 16 | The buttons on the screen of a phone | All acts have to go with two thumbs |
+| 17 | The order of difficulty over all levels | A line that goes up, with rests |
+| 18 | What is for the work only, and goes out before the sale | A key that goes to the next level, the number of frames |
+| 19 | The numbers to reach, with who measures them and how | Section 9 |
 
 **Rules for the levels that the owner took:**
 
@@ -133,11 +492,11 @@ Do not begin with levels. Get an answer to each row, one at a time, and write it
 
 ---
 
-## 6. The numbers to put a new game beside
+## 9. The numbers to put a new game beside
 
 All of these are from the games of before. They are a guide and no limit. "To reach" is the aim that was used.
 
-### 6.1 The body
+### 9.1 The body
 
 By these, a level that is right for one body is right for the next. They are the rules of the test bed (`modio`, `docs/testbed_spec.md`, section 2).
 
@@ -158,7 +517,7 @@ By these, a level that is right for one body is right for the next. They are the
 
 **The leap and the speed are not changed for a level.** The level is changed.
 
-### 6.2 What a gap does
+### 9.2 What a gap does
 
 | No. | The far side is | The cat gets over up to | A gap that has to stop it |
 | --- | --- | --- | --- |
@@ -172,7 +531,7 @@ By these, a level that is right for one body is right for the next. They are the
 2. A gap that the player has to leap over is 1 or 2 `m`. No level of `tropika` asks for more. `sn2` has one river of 2.56 `m`.
 3. **A place to land is 2 `m` deep or more, or it has a wall behind it.** The owner found a leap to blocks of 1 `m` too hard, and the logs say why: the same press gives 2.9 to 4.4 `m`.
 
-### 6.3 A level
+### 9.3 A level
 
 `tropika` on 2026-12-26. Rows 6, 7 and 9 are of the trial of 2026-12-24, before some levels got longer.
 
@@ -192,7 +551,7 @@ By these, a level that is right for one body is right for the next. They are the
 
 Row 11 is a warning. A plan of the owner says 3 minutes for a level. A game of twice the size needs more to do in each level, and not only more floor.
 
-### 6.4 The character
+### 9.4 The character
 
 | No. | What | `tropika` | `sn2` |
 | --- | --- | --- | --- |
@@ -203,7 +562,7 @@ Row 11 is a warning. A plan of the owner says 3 minutes for a level. A game of t
 
 Three old games, for the one that is played: 546, 752 to 838, and 2,802 triangles.
 
-### 6.5 Proof
+### 9.5 Proof
 
 | No. | What | Now | To reach |
 | --- | --- | --- | --- |
@@ -218,7 +577,7 @@ Three old games, for the one that is played: 546, 752 to 838, and 2,802 triangle
 | 9 | Three rounds are the same | Not tried | 3 of 3 |
 | 10 | Tests with no Unity | `tropika` 433 and 100, `sn2` 582 | All good |
 
-### 6.6 Speed and memory
+### 9.6 Speed and memory
 
 | No. | What | Now | To reach |
 | --- | --- | --- | --- |
@@ -228,7 +587,7 @@ Three old games, for the one that is played: 546, 752 to 838, and 2,802 triangle
 | 4 | Frames in a second in the editor, first level of `tropika` | About 119 | Not set |
 | 5 | Frames in a second on a phone | Not known | 60 |
 
-### 6.7 The store
+### 9.7 The store
 
 Looked up on 2026-12-25. Look again before the work: such numbers change each year.
 
@@ -242,9 +601,9 @@ Looked up on 2026-12-25. Look again before the work: such numbers change each ye
 
 ---
 
-## 7. Step 2: the frame
+## 10. Step 2: the frame
 
-### 7.1 The tools
+### 10.1 The tools
 
 | No. | Tool | Version | What for |
 | --- | --- | --- | --- |
@@ -254,7 +613,7 @@ Looked up on 2026-12-25. Look again before the work: such numbers change each ye
 | 4 | `dotnet` | 8 | Tests, `latiso`, and the tool of Webio |
 | 5 | Webio | The newest | Each push and each command on the PC |
 
-### 7.2 The repository
+### 10.2 The repository
 
 | No. | Step | What to look at |
 | --- | --- | --- |
@@ -274,7 +633,7 @@ What the frame is: `CLAUDE.md`, `HANDOFF.md`, `ROADMAP.md`, `TASKLIST.md`, `READ
 | 4 | A push that is right here fails on the PC | Try it first in a clean copy, with the same `git add` |
 | 5 | A word is refused by the hook | Write it in plainer words. Only when there is no way, put it in `draft_words.md`, and in no other list |
 
-### 7.3 The Unity project
+### 10.3 The Unity project
 
 Make a new 3D project, with the way to draw that is built into Unity (no `URP`), in the folder `game`. Then:
 
@@ -289,18 +648,18 @@ Make a new 3D project, with the way to draw that is built into Unity (no `URP`),
 
 `SimpleAnimationPlayable_States.cs` made an object at each look for a motion: 2,322,560 bytes in one round. In a copy for a game that look has to be a loop.
 
-### 7.4 The first tests
+### 10.4 The first tests
 
 | No. | Folder | What is in it |
 | --- | --- | --- |
 | 1 | `game/tests/ConventionTests` | How each line of C# is written. Run it after each change of one line of code |
-| 2 | `game/tests/UnitTests` | The rules of the game with no Unity in them (section 9.3) |
+| 2 | `game/tests/UnitTests` | The rules of the game with no Unity in them (section 12.3) |
 
 A whole run is to be under one minute. One test is to be under 0.1 second.
 
 ---
 
-## 8. The rules file: `germio.json`
+## 11. The rules file: `germio.json`
 
 Read `dsl_spec.md` and the patterns in `dsl_cookbook.md`. This is the smallest file that goes from the title to a level and back.
 
@@ -344,9 +703,9 @@ Read `dsl_spec.md` and the patterns in `dsl_cookbook.md`. This is the smallest f
 
 ---
 
-## 9. Step 3 and 4: the scene and the body
+## 12. Step 3 and 4: the scene and the body
 
-### 9.1 The scene is made by code
+### 12.1 The scene is made by code
 
 No one puts a scene together by hand. A menu of the editor (`<Game>`, `Make all`) makes the materials, the title, each level, and the list of the build. `sn2` has this form (`Assets/Editor/SceneMaker.cs`). `tropika` took the scenes of `stemic` and changed their text, and each change of a level was then harder.
 
@@ -369,7 +728,7 @@ A name begins with its sort, and `germio` goes by it: `Block...`, `Ground...`, `
 
 Values that were right in two games: field of view 50, nothing nearer than 0.05 `m` drawn, mist in the mode `Linear`, one sun with hard shadows and `shadowNormalBias` 0 (with 0.4 a thin line of light is seen where a wall and a roof meet), flat light of the air.
 
-### 9.2 The odd ways of the body of Germio
+### 12.2 The odd ways of the body of Germio
 
 Read `npc_input_compat_checklist.md` too. These cost days.
 
@@ -386,7 +745,7 @@ Read `npc_input_compat_checklist.md` too. These cost days.
 | 9 | `Look` is one value for all bodies | While the player looks around, an NPC stops too |
 | 10 | The point 0 of the body is not at its feet in all games | Put the feet at 0 in a new one |
 
-### 9.3 How the code is cut
+### 12.3 How the code is cut
 
 | No. | Part | Rule |
 | --- | --- | --- |
@@ -400,7 +759,7 @@ Read `npc_input_compat_checklist.md` too. These cost days.
 
 Row 7 is where most faults were. An act that is right while it goes on is not proved to end.
 
-### 9.4 The buttons of before
+### 12.4 The buttons of before
 
 | No. | Button | What it does |
 | --- | --- | --- |
@@ -416,18 +775,18 @@ The owner asked how a block is pulled, and if a green wall is climbed. So the pu
 
 ---
 
-## 10. Step 6: the character and its motions
+## 13. Step 6: the character and its motions
 
-### 10.1 The order
+### 13.1 The order
 
 1. The list of all motions, from the list of the acts. Read what each button does to the body, and not the names of motions. In `sn2` the list was wrong three times, since it was made by what came to mind.
 2. The owner takes the body from a picture that shows it from behind, as the camera of the game does.
 3. The motions, by code. A motion says where the hands and the feet are, and the code finds how the arms and the legs bend. So a hand is truly on the block, and numbers can prove it.
-4. The checks of 10.2. All are OK before any file is made.
+4. The checks of 13.2. All are OK before any file is made.
 5. A page of pictures, one row for each motion, and a person looks at it.
 6. One reference file with all motions: name, seconds, if it goes round, speed, what drives it, what is seen. It changes in the same push as the motion.
 
-### 10.2 What a motion is asked
+### 13.2 What a motion is asked
 
 | No. | Question | What it found |
 | --- | --- | --- |
@@ -442,7 +801,7 @@ The owner asked how a block is pulled, and if a green wall is climbed. So the pu
 
 Climb, ladder and stairs are played by how far the body went, and not by the clock. Then a hand never slides.
 
-### 10.3 How it gets into Unity
+### 13.3 How it gets into Unity
 
 1. One `FBX` file with all motions. The points are turned before, and the file says in the common way which way is up. The first level came in half way round.
 2. Each motion has a name that does not change. The number of a motion in Unity comes from its name.
@@ -453,28 +812,9 @@ Climb, ladder and stairs are played by how far the body went, and not by the clo
 
 ---
 
-## 11. The look
+## 14. Step 7: the levels
 
-| No. | What | Rule |
-| --- | --- | --- |
-| 1 | Feeling | N64 and PS1. Show one sample before any new look is made |
-| 2 | Triangles | Few. The number is the limit |
-| 3 | Pictures | Small, with sharp points. The grid of `latiso`, with corners moved by .12 of a check. 8 checks for 1 `m` |
-| 4 | A sheet | 4 by 4 different blocks on one picture, so that the same block does not come again at each meter |
-| 5 | Light | In the color of each point, one tone for a face. The light of a fire is on or off, with nothing between |
-| 6 | Never | Bumps, metal, glass, soft shadows, small slow moves |
-| 7 | Screen | Flat pictures. No dark line round them: that is the look of the Super Nintendo |
-| 8 | What moves in the wind | Bones, one motion of 2 seconds with 20 poses, 10 poses in a second, nothing between them. All plants go to one beat |
-| 9 | Fire | A solid form that goes bright and back. A flat card was turned down |
-| 10 | A plant with flowers | The place and the turn of each flower count for more than its form |
-| 11 | A thing near the camera | It is left out bit by bit from 0.9 `m` on. All plants, cloths and fires need this, by their own shader value |
-| 12 | A web page as a sample for a move | It did not help. Show it in Unity |
-
----
-
-## 12. Step 7: the levels
-
-### 12.1 The form
+### 14.1 The form
 
 A level is code, not a scene. One file for each world. From this one code come the model, the boxes to run into, the values of the parts, the rules, the pictures, and the checks. Nothing is told two times.
 
@@ -486,7 +826,7 @@ A level is code, not a scene. One file for each world. From this one code come t
 | 4 | The steps | How the level is played: take, push, carry, do, key, door. **The most important part**: tricks, checks and the walk in Unity all come from it |
 | 5 | The sort of a block | Is it climbed, is it a floor, does it move, how does it look. One table says it for the tool and for the game, and a test keeps the two the same |
 
-### 12.2 From the code to Unity
+### 14.2 From the code to Unity
 
 | No. | Rule | Why |
 | --- | --- | --- |
@@ -494,13 +834,13 @@ A level is code, not a scene. One file for each world. From this one code come t
 | 2 | Cut by the height first | A climb must not go from one part to the next |
 | 3 | Each part has a box, and the tool stops when a block has none | A body goes through it |
 | 4 | The point 0 of a part is at its foot | `germio` reads the height from there |
-| 5 | The floor on a block is a part of its own, a little way in from an open edge | See 9.2, row 2 |
+| 5 | The floor on a block is a part of its own, a little way in from an open edge | See 12.2, row 2 |
 | 6 | A block that moves is a part of its own, with its values in the file | |
 | 7 | Two faces never lie in one place, at the start and at the end of a level | The place is not still in the game |
 | 8 | What changes is one part: a change has a number, and blocks come, go or move by it | One code for levers, sand, ice, plates and pieces |
 | 9 | A lever may be used again | A cat that falls off is not to be shut out for good |
 
-### 12.3 The checks, before any model is made
+### 14.3 The checks, before any model is made
 
 Make these before the second level. Each was made in `tropika` only after a fault was seen.
 
@@ -516,7 +856,7 @@ Make these before the second level. Each was made in `tropika` only after a faul
 
 A check with no fault put in it says nothing. Put one in, and see that it is named.
 
-### 12.4 What makes a level hard
+### 14.4 What makes a level hard
 
 By the logs and the words of the owner:
 
@@ -530,7 +870,7 @@ By the logs and the words of the owner:
 
 ---
 
-## 13. The camera, the sounds and the screen
+## 15. The camera, the sounds and the screen
 
 | No. | What | Values that were right |
 | --- | --- | --- |
@@ -546,7 +886,7 @@ By the logs and the words of the owner:
 
 ---
 
-## 14. The test bed, and who says what
+## 16. The test bed, and who says what
 
 Three play, and each says one thing.
 
@@ -556,7 +896,7 @@ Three play, and each says one thing.
 | 2 | The NPC of `modio` | If a level can be played to its end. It does walk, run, climb, drop and leap today, and not swim, hold, push, ladder or shoot | If it is good |
 | 3 | The owner | If it is good to play | |
 
-### 14.1 The steps of the test bed
+### 16.1 The steps of the test bed
 
 Read `docs/testbed_spec.md` of `modio`. What a new game gives:
 
@@ -579,7 +919,7 @@ Read `docs/testbed_spec.md` of `modio`. What a new game gives:
 
 Run it with `-executeMethod Modio.TestBed.Editor.MemoryCheck.MeasureAndClose`. The report is `Logs/measure.txt`, and its first line is `OK` or `NG`. All steps of `sn2` take 108 seconds.
 
-### 14.2 The walks through all levels
+### 16.2 The walks through all levels
 
 Four checks of `tropika` that a new game needs too. Each is a menu and a method that is called from the outside, and writes one report with `OK` or `NG` first.
 
@@ -590,13 +930,13 @@ Four checks of `tropika` that a new game needs too. Each is a menu and a method 
 | 3 | Up all climbs | From the foot to the top with the true buttons, then a look around and its end, also with the pad gone | |
 | 4 | The camera | Puts the back of the cat to walls, and asks if the camera is out of the room | |
 
-### 14.3 The log of each play
+### 16.3 The log of each play
 
 A log is written in the editor each time the owner plays, with no button for it: each step of the engine with place, speed, turn, motion, buttons, what is under the feet, how deep the body is in what, each pad, each look around, and errors. Out of these logs came the true speed of the run, the length of the leap, and the times when no button came in. **Make this at step 4.** Read it after each play, before the cause of a fault is named.
 
 ---
 
-## 15. The day with Webio
+## 17. The day with Webio
 
 Read `docs/how_to_work_with_unity_editor.md` and `docs/webio_bridge.md` of `opinio`. In short:
 
@@ -617,7 +957,7 @@ Pictures from the PC come back as text in the log, each on one line. Look at eac
 
 ---
 
-## 16. What went wrong before, and the rule that came of it
+## 18. What went wrong before, and the rule that came of it
 
 | No. | What was seen | True cause | Rule |
 | --- | --- | --- | --- |
@@ -644,26 +984,27 @@ Pictures from the PC come back as text in the log, each on one line. Look at eac
 
 ---
 
-## 17. The order of the work, with what ends each step
+## 19. The order of the work, with what ends each step
 
 | No. | Step | It is done when |
 | --- | --- | --- |
-| 1 | The plan | Each row of section 5 has an answer, and the owner said GO |
+| 0 | The look and the places | The owner said yes to the board of 2.8 and to one real place for each world. The pictures are in the repository, and each was looked at |
+| 1 | The plan | Each row of section 8 has an answer, and the owner said GO |
 | 2 | The frame | A push goes through, Unity opens the project with no error, and the two sets of tests run |
 | 3 | A grey level | `Make all` makes the title and one level: a floor, a wall that is climbed, one that is not, a block, water if the plan has it, a door. The rules file goes from the title to the level and back |
-| 4 | The body | A plain form with the size of 6.1. Walk, run, leap, climb and camera, with a step of the test bed for each, the log of a play, and no memory made. One build on a phone |
+| 4 | The body | A plain form with the size of 9.1. Walk, run, leap, climb and camera, with a step of the test bed for each, the log of a play, and no memory made. One build on a phone |
 | 5 | The other acts | One at a time: rule with tests, code, event, step, hint. The owner plays each one |
-| 6 | The character | The checks of 10.2 are OK, the owner took the body, and it takes the place of the plain form |
-| 7 | One world | Three levels with all checks of 12.3 and the four walks. A person did all three to the door, and the logs were read |
+| 6 | The character | It goes with the rules of section 2. The checks of 13.2 are OK, the owner took the body, and it takes the place of the plain form |
+| 7 | One world | It is seen which place it is with all blocks in one color. Three levels with all checks of 14.3 and the four walks. A person did all three to the door, and the logs were read |
 | 8 | The other worlds | The same for each. One world, one push, one play |
 | 9 | Round the levels | The game goes on where it was left. Difficulty, music, screens, words |
-| 10 | The store | The numbers of 6.7, on a phone. What is for the work only is out |
+| 10 | The store | The numbers of 9.7, on a phone. What is for the work only is out |
 
 How long parts of it took with an LLM, for a guess: the first 24 levels, from the trial to the play with the controller, one day. The motions, the acts and the tricks of 24 levels, one day. The faults after that took more than a day till now, and no person has played the game to its end.
 
 ---
 
-## 18. What no one has done yet
+## 20. What no one has done yet
 
 Say so when you come to one of these. There is no way here to follow.
 
@@ -677,19 +1018,21 @@ Say so when you come to one of these. There is no way here to follow.
 
 ---
 
-## 19. The first day
+## 21. The first day
 
 | No. | Do this |
 | --- | --- |
-| 1 | Read `CLAUDE.md` and `HANDOFF.md` of `germio`, then this page, then `docs/testbed_spec.md` of `modio` |
-| 2 | Read the plan of the game. Make a list of the rows of section 5 that have no answer |
-| 3 | Ask the owner the first of them. One question |
-| 4 | When all are there, write the plan with the numbers to reach, and wait for his GO |
-| 5 | Do step 2 of section 17. Write the record of the day from the first command on |
+| 1 | Read `CLAUDE.md` and `HANDOFF.md` of `germio`, then this page from the first line to the last, then `docs/testbed_spec.md` of `modio` |
+| 2 | Read sections 2, 3 and 4 one more time. **No model, no bone and no motion before the board of 2.8 has the yes of the owner** |
+| 3 | Find 3 real places for the first world, with pictures that you looked at, and put them before the owner |
+| 4 | Read the plan of the game. Make a list of the rows of section 8 that have no answer |
+| 5 | Ask the owner the first of them. One question |
+| 6 | When all are there, write the plan with the numbers to reach, and wait for his GO |
+| 7 | Do step 2 of section 19. Write the record of the day from the first command on |
 
 ---
 
-## 20. Where to read more
+## 22. Where to read more
 
 | No. | Paper | Repository | What for |
 | --- | --- | --- | --- |
@@ -700,6 +1043,7 @@ Say so when you come to one of these. There is no way here to follow.
 | 5 | `docs/testbed_spec.md` | `modio` | The test bed |
 | 6 | `docs/how_to_work_with_unity_editor.md` | `opinio` | The editor through Webio |
 | 7 | `docs/petro_spec.md`, `docs/world_spec.md` | `petro` | The look, and how a world is told from another |
-| 8 | `docs/standard/unity_mobile_pitfalls.md` | each game | What makes memory on a phone |
-| 9 | `docs/level_making.md`, `docs/worklog/` | `tropika` | How 24 levels were made, and each fault in full. To read, not to copy |
-| 10 | `docs/design.md`, `docs/motion_reference.md`, `docs/worklog/` | `sn2` | Scenes by code, 181 motions, and each decision. To read, not to copy |
+| 8 | `docs/benchmark.md` | `petro` | Three old games, by number |
+| 9 | `docs/standard/unity_mobile_pitfalls.md` | each game | What makes memory on a phone |
+| 10 | `docs/level_making.md`, `docs/worklog/` | `tropika` | How 24 levels were made, and each fault in full. To read, not to copy |
+| 11 | `docs/design.md`, `docs/motion_reference.md`, `docs/worklog/` | `sn2` | Scenes by code, 181 motions, and each decision. To read, not to copy |
