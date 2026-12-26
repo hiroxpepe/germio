@@ -486,3 +486,6 @@ form — a short form is put right in the code, and not kept here.
 + cache
 + allocates allocate
 + tick
++ triangle triangles
++ ladder ladders
++ lever levers

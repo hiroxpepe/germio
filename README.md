@@ -508,6 +508,7 @@ For rows 3 and 4, the `.asmdef` file must have the name in the table.
 
 | Paper | What it is for |
 | --- | --- |
+| [How to Start a New Game](docs/game_startup.md) | the whole way from a plan to the store, with the numbers and the faults of the games before |
 | [LLM Workflow Guide](docs/llm_workflow_guide.md) | a start-to-end guide for writing with an LLM |
 | [Pattern Library Cookbook](docs/dsl_cookbook.md) | 34 ready-to-use patterns |
 | [DSL Specification](docs/dsl_spec.md) | the EBNF grammar for conditions |
