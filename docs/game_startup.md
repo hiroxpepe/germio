@@ -1047,3 +1047,4 @@ Say so when you come to one of these. There is no way here to follow.
 | 9 | `docs/standard/unity_mobile_pitfalls.md` | each game | What makes memory on a phone |
 | 10 | `docs/level_making.md`, `docs/worklog/` | `tropika` | How 24 levels were made, and each fault in full. To read, not to copy |
 | 11 | `docs/design.md`, `docs/motion_reference.md`, `docs/worklog/` | `sn2` | Scenes by code, 181 motions, and each decision. To read, not to copy |
+| 12 | `docs/phone_game_making.md` | `germio` | How `tropika` was made step by step, up to the phone. It is newer than section 20: a game has been on a phone since then |
