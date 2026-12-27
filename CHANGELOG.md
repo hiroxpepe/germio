@@ -22,6 +22,7 @@
 
 ### Put right
 
++ On an Android phone, `germio.json` was not found, since it is inside the package of the game, and the game went on with no rules and no word. `ShippedFile` (`Scripts/Core/ShippedFile.cs`) reads it, the Snapshots go to a folder that the game may write to, and a game with no `germio.json` tells an error (not yet checked on a phone).
 + A jump that touched the next floor while going up was stopped as a landing (not yet checked in Unity).
 + `mapGamepad()` gave an error in every frame when a pad was named and none was there.
 + The browser editor dropped `request_deed` and `update_need` on a save.

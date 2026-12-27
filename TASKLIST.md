@@ -10,7 +10,7 @@ the change in as a commit.
 
 | Build             | What it holds | Checks                                   |
 | ----------------- | ------------- | ---------------------------------------- |
-| `CoreTests`       | 805 tests     | the Store, Executor, Validator, and more |
+| `CoreTests`       | 884 tests     | the Store, Executor, Validator, and more |
 | `ConventionTests` | **106 tests** | **how every line of C# here is written** |
 
 The 115 tests of `ModelTests` (the model types, and their JSON) run in
@@ -114,6 +114,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-115 [PHASE-XX] [PLAN-XX]: Put right how the body knows it is on the ground, so a jump is not stopped
 + [~] TASK-116 [PHASE-XX] [PLAN-XX]: Keep a body that is shifted by force out of walls and floors
 + [~] TASK-117 [PHASE-XX] [PLAN-XX]: Read a pad that came back, and end the look when its button is up
++ [~] TASK-118 [PHASE-XX] [PLAN-XX]: Read the rules of a game on an Android phone, and tell when there are none
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3123,3 +3124,19 @@ Put in on 2026-12-26, on the word of the master, while he played `tropika`: the 
 Number 4 is the reason for the second word of the master, and it comes out of the same change of pad as the first one.
 
 **Done, once**: `ClimbWalk` of `tropika` takes the buttons away in the middle of a look, and the camera comes back and the cat walks. Then the master plays with a pad that was off and on again. `stemic` has the same code, and is played one time.
+
+### TASK-118
+
+Put in on 2026-12-27, on the GO of the master. `tropika` goes to a phone for the first time.
+
+**The cause, read from the code and not seen on a phone.** On Android `Application.streamingAssetsPath` is an address inside the package of the game (`jar:file://...`). `File.Exists` gives `false` for it, so `Storage.LoadAsync` gave `null`, and `Store` went on with an empty Scenario. No button of a title did a thing, and nothing was told. `SaveSnapshot` wrote to the same address, which stops with an error.
+
+| No. | Part | What it does now |
+| --- | --- | --- |
+| 1 | `Scripts/Core/ShippedFile.cs` | Reads a file that ships with a game, with the request of Unity when it is inside a package, and with `File` when it is in a folder |
+| 2 | `Storage` | Reads the Scenario by it. The Snapshots go to `persistentDataPath` when the folder of before is inside a package. On a PC nothing changes |
+| 3 | `Store.IsLoaded`, `GameSystem` | An error is told when no Scenario is found or it cannot be read |
+
+Open: `Vault` reads `germio_key.bin` in the old way, so `germio.dat` does not work on Android. No game uses it there.
+
+**Done, once**: on a phone, `tropika` goes from its title to `Level_1_1` and on. Then `stemic` is played one time on the PC.

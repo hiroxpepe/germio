@@ -56,6 +56,13 @@ longer used.
 2. if that is not found, try `snapshot_{slot}.dat`
 3. if neither is found, give back `null` (a fresh, new slot)
 
+**On an Android phone (TASK-118)** the files that ship with a game are
+inside the package of the game. `ShippedFile` reads the Scenario out of it.
+Nothing may be written there, so the Snapshots are in
+`Application.persistentDataPath` on such a phone. On a PC all files are
+where the table in 1.1 says. When no Scenario is found, `GameSystem` tells
+an error, in a finished build too.
+
 ### 1.4 Setting your own path, with base_path
 
 `Storage.LoadAsync` and `Storage.SaveAsync` (the Scenario ones only) take
@@ -63,8 +70,7 @@ an optional `base_path` argument; if you leave it out, it falls back to
 `Directory.GetCurrentDirectory()`. The Snapshot versions
 (`LoadSnapshotAsync` / `SaveSnapshotAsync` / `SaveSnapshot` /
 `SnapshotExistsAsync` / `DeleteSnapshotAsync`) do **not** take a
-`base_path` at all — they always work out their own path from
-`Application.streamingAssetsPath`:
+`base_path` at all — they always work out their own path (1.3):
 
 ```csharp
 await Storage.LoadAsync(base_path: Application.persistentDataPath);

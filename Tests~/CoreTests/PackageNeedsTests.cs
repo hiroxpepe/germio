@@ -36,6 +36,7 @@ namespace Germio.Tests.Core {
 
         [TestCase("com.unity.inputsystem")]
         [TestCase("com.unity.ugui")]
+        [TestCase("com.unity.modules.unitywebrequest")]
         public void PackageJson_NamesThePackagesOfUnity(string name) {
             Assert.That(package()["dependencies"]![name], Is.Not.Null);
         }

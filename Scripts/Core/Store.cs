@@ -85,6 +85,9 @@ namespace Germio.Core {
         /// <summary>The scenario data object. Updated after InitializeAsync completes.</summary>
         public Scenario Scenario => _scenario;
 
+        /// <summary>True when the last InitializeAsync found a scenario. When false, the store has no rules.</summary>
+        public bool IsLoaded { get; private set; }
+
         /// <summary>The current runtime snapshot (if loaded).</summary>
         public Snapshot? Snapshot => _snapshot;
 
@@ -101,6 +104,7 @@ namespace Germio.Core {
         public async Task InitializeAsync(string base_path) {
             _base_path = base_path;
             var loaded = await Storage.LoadAsync(base_path: base_path);
+            IsLoaded = loaded != null;
             if (loaded != null) { _scenario = loaded; }
             _is_dirty = false;
         }

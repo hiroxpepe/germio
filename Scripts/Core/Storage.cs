@@ -50,19 +50,14 @@ namespace Germio.Core {
         /// <returns>Deserialized <see cref="Scenario"/> object, or null if not found.</returns>
         public static async Task<Scenario?> LoadAsync(string? base_path = null) {
             string dir        = base_path ?? Directory.GetCurrentDirectory();
-            string path_json  = Path.Combine(dir, SCENARIO_PATH);
-            string path_enc   = Path.Combine(dir, SCENARIO_ENC_PATH);
-            if (File.Exists(path_json)) {
-                string json = await File.ReadAllTextAsync(path_json, Encoding.UTF8);
-                var raw     = JObject.Parse(json);
-                return raw.ToObject<Scenario>(JsonSerializer.Create(SETTINGS))!;
+            byte[]? plain     = await ShippedFile.ReadAsync(folder: dir, name: SCENARIO_PATH);
+            if (plain != null) {
+                return toScenario(json: toText(bytes: plain));
             }
-            else if (File.Exists(path_enc)) {
+            byte[]? enc = await ShippedFile.ReadAsync(folder: dir, name: SCENARIO_ENC_PATH);
+            if (enc != null) {
                 var (key, iv) = Vault.GetKey();
-                byte[] enc    = await File.ReadAllBytesAsync(path_enc);
-                string json   = await decryptAesAsync(data: enc, key: key, iv: iv);
-                var raw       = JObject.Parse(json);
-                return raw.ToObject<Scenario>(JsonSerializer.Create(SETTINGS))!;
+                return toScenario(json: await decryptAesAsync(data: enc, key: key, iv: iv));
             }
             return null;
         }
@@ -95,7 +90,7 @@ namespace Germio.Core {
         public static async Task<Snapshot?> LoadSnapshotAsync(int slot) {
             string plain_path = string.Format(SNAPSHOT_PATH_TEMPLATE, slot);
             string enc_path = string.Format(SNAPSHOT_ENC_PATH_TEMPLATE, slot);
-            string base_dir = getStreamingAssetsPath();
+            string base_dir = getSnapshotFolder();
             string plain_full = Path.Combine(base_dir, plain_path);
             string enc_full = Path.Combine(base_dir, enc_path);
 
@@ -116,7 +111,7 @@ namespace Germio.Core {
         /// Writes plaintext in development; encrypted in production.
         /// </summary>
         public static async Task SaveSnapshotAsync(Snapshot snapshot, int slot) {
-            string base_dir = getStreamingAssetsPath();
+            string base_dir = getSnapshotFolder();
             string text = JsonConvert.SerializeObject(value: snapshot, settings: SETTINGS);
 #if UNITY_EDITOR || DEBUG
             string plain_path = string.Format(SNAPSHOT_PATH_TEMPLATE, slot);
@@ -141,7 +136,7 @@ namespace Germio.Core {
         /// initial value from germio.json. The sync variant prevents this.
         /// </summary>
         public static void SaveSnapshot(Snapshot snapshot, int slot) {
-            string base_dir = getStreamingAssetsPath();
+            string base_dir = getSnapshotFolder();
             string text = JsonConvert.SerializeObject(value: snapshot, settings: SETTINGS);
             string plain_path = string.Format(SNAPSHOT_PATH_TEMPLATE, slot);
             string plain_full = Path.Combine(base_dir, plain_path);
@@ -152,7 +147,7 @@ namespace Germio.Core {
         /// Returns true if a snapshot exists for the specified slot (plaintext or encrypted).
         /// </summary>
         public static Task<bool> SnapshotExistsAsync(int slot) {
-            string base_dir = getStreamingAssetsPath();
+            string base_dir = getSnapshotFolder();
             string plain_full = Path.Combine(base_dir, string.Format(SNAPSHOT_PATH_TEMPLATE, slot));
             string enc_full = Path.Combine(base_dir, string.Format(SNAPSHOT_ENC_PATH_TEMPLATE, slot));
             bool exists = File.Exists(plain_full) || File.Exists(enc_full);
@@ -163,7 +158,7 @@ namespace Germio.Core {
         /// Deletes the snapshot at the specified slot (both plaintext and encrypted, if present).
         /// </summary>
         public static Task DeleteSnapshotAsync(int slot) {
-            string base_dir = getStreamingAssetsPath();
+            string base_dir = getSnapshotFolder();
             string plain_full = Path.Combine(base_dir, string.Format(SNAPSHOT_PATH_TEMPLATE, slot));
             string enc_full = Path.Combine(base_dir, string.Format(SNAPSHOT_ENC_PATH_TEMPLATE, slot));
             if (File.Exists(plain_full)) {
@@ -179,14 +174,30 @@ namespace Germio.Core {
         // private static Methods [verb]
 
         /// <summary>
-        /// Gets the StreamingAssets path appropriate for the current platform.
+        /// Gets the folder of the snapshots. On a phone it is the one that the app may write to, since the files
+        /// that ship with the game are inside its package there.
         /// </summary>
-        static string getStreamingAssetsPath() {
+        static string getSnapshotFolder() {
 #if UNITY_5_3_OR_NEWER
-            return UnityEngine.Application.streamingAssetsPath;
+            return ShippedFile.FolderToWrite(shipped: UnityEngine.Application.streamingAssetsPath, own: UnityEngine.Application.persistentDataPath);
 #else
             return "StreamingAssets";
 #endif
+        }
+
+        /// <summary>
+        /// Reads bytes as a text, with or without the mark that some editors put at its start.
+        /// </summary>
+        static string toText(byte[] bytes) {
+            using var reader = new StreamReader(stream: new MemoryStream(buffer: bytes), encoding: Encoding.UTF8);
+            return reader.ReadToEnd();
+        }
+
+        /// <summary>
+        /// Makes the scenario out of its JSON.
+        /// </summary>
+        static Scenario toScenario(string json) {
+            return JObject.Parse(json).ToObject<Scenario>(JsonSerializer.Create(SETTINGS))!;
         }
 
         /// <summary>

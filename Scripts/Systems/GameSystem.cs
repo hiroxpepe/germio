@@ -248,7 +248,9 @@ namespace Germio.Systems {
             var scenario_task = _store.InitializeAsync(Application.streamingAssetsPath);
             while (!scenario_task.IsCompleted) { yield return null; }
             if (scenario_task.IsFaulted) {
-                GermioLog.Write(message: $"[Germio GameSystem]   step1 FAULTED: {scenario_task.Exception}");
+                Debug.LogError(message: $"[Germio GameSystem] germio.json could not be read, so no rule works: {scenario_task.Exception}");
+            } else if (!_store.IsLoaded) {
+                Debug.LogError(message: $"[Germio GameSystem] no germio.json in {Application.streamingAssetsPath}, so no rule works");
             } else {
                 GermioLog.Write(message: $"[Germio GameSystem]   step1 done; scenario.initial_state.current_node='{_store.Scenario.initial_state.current_node}'");
             }

@@ -102,7 +102,7 @@ rather than quietly falling back to a key that is not safe.
 | building it, on your own machine | the `GERMIO_AES_KEY` setting, held in `.env` or your shell's own settings |
 | the Unity Editor's play mode | the `GERMIO_AES_KEY` setting |
 | a finished Windows 11 build | `StreamingAssets/germio_key.bin` (shipped with the build) |
-| a finished Android 14 build | `StreamingAssets/germio_key.bin` (inside the APK's assets) |
+| a finished Android 14 build | `StreamingAssets/germio_key.bin` (inside the APK's assets). **Not working yet**: `Vault` reads it with `File`, and `File` does not see into the package |
 | tests that run by themselves on each push | the `GERMIO_AES_KEY` setting (held as a secret there) |
 
 ### 3.4 Changing the key later
