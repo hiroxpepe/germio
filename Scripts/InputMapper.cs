@@ -176,6 +176,10 @@ namespace Germio {
             /// </summary>
             // Gets virtual controller.
             VirtualControllerObject = Find(name: "VController");
+            // A finger from the scene before does not press the buttons of this one (TASK-119).
+            if (VirtualControllerObject) {
+                ButtonWait.PutOn(buttons: VirtualControllerObject);
+            }
 
             // Points the 19 fields at the controls of the devices (TASK-100).
             if (_button_set is null) {

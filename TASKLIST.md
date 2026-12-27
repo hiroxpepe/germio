@@ -10,7 +10,7 @@ the change in as a commit.
 
 | Build             | What it holds | Checks                                   |
 | ----------------- | ------------- | ---------------------------------------- |
-| `CoreTests`       | 884 tests     | the Store, Executor, Validator, and more |
+| `CoreTests`       | 897 tests     | the Store, Executor, Validator, and more |
 | `ConventionTests` | **106 tests** | **how every line of C# here is written** |
 
 The 115 tests of `ModelTests` (the model types, and their JSON) run in
@@ -115,6 +115,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-116 [PHASE-XX] [PLAN-XX]: Keep a body that is shifted by force out of walls and floors
 + [~] TASK-117 [PHASE-XX] [PLAN-XX]: Read a pad that came back, and end the look when its button is up
 + [~] TASK-118 [PHASE-XX] [PLAN-XX]: Read the rules of a game on an Android phone, and tell when there are none
++ [~] TASK-119 [PHASE-XX] [PLAN-XX]: Keep a finger of the scene before from the buttons of the new scene
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3140,3 +3141,17 @@ Put in on 2026-12-27, on the GO of the master. `tropika` goes to a phone for the
 Open: `Vault` reads `germio_key.bin` in the old way, so `germio.dat` does not work on Android. No game uses it there.
 
 **Done, once**: on a phone, `tropika` goes from its title to `Level_1_1` and on. Then `stemic` is played one time on the PC.
+
+### TASK-119
+
+Put in on 2026-12-27, on the word of the master, who played `tropika` on a phone: one press of select goes on by two or three levels.
+
+**The cause, read from the code.** The next scene opens while the finger is still on the glass. The buttons of a phone and what looks for touches are made new in each scene, and Unity takes a finger that it has not seen yet as a new touch. So the same press goes on in each scene till the finger goes. A controller has no such thing, so it was not seen on the PC.
+
+| No. | Part | What it does now |
+| --- | --- | --- |
+| 1 | `Scripts/Core/OldFingers.cs` | Knows the fingers that were there before the scene, till they go. Says which buttons have to wait: all but the cross and the one to run |
+| 2 | `Scripts/ButtonWait.cs` | For such a finger the button is not there. For a new one it is |
+| 3 | `InputMapper.Start()` | Puts it on the buttons of each scene, so a game has nothing to do |
+
+**Done, once**: on a phone, select is held down for 1.5 seconds in `Parts_1_1` of `tropika`, and the game goes to 1-2 and stays there. Then `stemic` is played one time on a phone.

@@ -45,6 +45,7 @@
   <ItemGroup>
     <Compile Include="..\..\Scripts\Model\Data.cs" />
     <Compile Include="..\..\Scripts\Core\ShippedFile.cs" Condition="Exists('..\..\Scripts\Core\ShippedFile.cs')" />
+    <Compile Include="..\..\Scripts\Core\OldFingers.cs" Condition="Exists('..\..\Scripts\Core\OldFingers.cs')" />
     <Compile Include="..\..\Scripts\Core\Storage.cs" />
     <Compile Include="..\..\Scripts\Core\Evaluator.cs" />
     <Compile Include="..\..\Scripts\Core\ExprAST.cs" />
@@ -114,6 +115,7 @@
     <Compile Include="NoticeSystemSourceTests.cs" />
     <Compile Include="ShiftRoomTests.cs" />
     <Compile Include="ShippedFileTests.cs" />
+    <Compile Include="OldFingersTests.cs" />
     <Compile Include="BodyShiftSourceTests.cs" />
     <Compile Include="CommonSourceTests.cs" />
     <Compile Include="FootStateTests.cs" />
