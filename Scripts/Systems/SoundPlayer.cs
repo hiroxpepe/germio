@@ -23,7 +23,7 @@ namespace Germio.Systems {
         /// <summary>
         /// How many short sounds, and how many that go on, can be there at once.
         /// </summary>
-        const int SHOTS = 8, LOOPS = 4;
+        const int SHOTS = 8, LOOPS = 8;
 
         /// <summary>
         /// How many times one short sound can be there at once.
@@ -96,9 +96,18 @@ namespace Germio.Systems {
         /// </summary>
         /// <param name="place">The place of the sound.</param>
         /// <param name="clip">Its file. With none, there is no sound.</param>
-        public void Keep(int place, AudioClip? clip) {
+        /// <param name="volume">How loud it is now.</param>
+        /// <param name="pitch">How high it is now. One is as in the file.</param>
+        /// <param name="round">True when the end of the file goes into its beginning. Then it goes on till it is stopped.</param>
+        public void Keep(int place, AudioClip? clip, float volume = 1f, float pitch = 1f, bool round = false) {
             AudioSource loop = _loops[place];
-            if (_paused || _ended || (loop.isPlaying && loop.clip == clip)) {
+            if (_paused || _ended) {
+                return;
+            }
+            loop.volume = volume;
+            loop.pitch = pitch;
+            loop.loop = round;
+            if (loop.isPlaying && loop.clip == clip) {
                 return;
             }
             loop.Stop();

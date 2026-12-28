@@ -16,6 +16,7 @@
 
 ### Changed
 
++ A game may have its own sounds in place of those of `SoundSystem` (`Instead`), and a sound that goes on may have its own `volume` and `pitch` (not yet checked in Unity).
 + A game may ask for a turn that begins and ends bit by bit (`TurnStart` and `TurnEnd` of `Human`). With nothing asked it is as before (not yet checked in Unity).
 + `ShaderRegistrar` is now `ShaderSetUp`. The package type now includes runtime shader assets, and the `.meta` files of the whole package were made new at one time.
 + `package.json` asks for Unity 6 (6000.0), and names `com.unity.inputsystem` and `com.unity.ugui`.

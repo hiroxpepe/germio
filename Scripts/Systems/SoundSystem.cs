@@ -78,6 +78,11 @@ namespace Germio.Systems {
         /// </summary>
         public SoundPlayer Player { get => _player; }
 
+        /// <summary>
+        /// Gets or sets what a game does in place of the sounds that are played here. With none, they are played.
+        /// </summary>
+        public Action<SfxClip>? Instead { get; set; }
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Methods [verb]
 
@@ -86,6 +91,10 @@ namespace Germio.Systems {
         /// </summary>
         /// <param name="type">Type of sound effect to play.</param>
         public void Play(SfxClip type) {
+            if (Instead != null) {
+                Instead(type);
+                return;
+            }
             switch (type) {
                 case SfxClip.Item:
                     _player.Play(sound: (int) type, clip: _se_item_clip, volume: 2.5f, keep: true);
@@ -129,7 +138,9 @@ namespace Germio.Systems {
         /// Stops the sound of the feet and hands. A short sound goes on to its end.
         /// </summary>
         public void StopSfxClip() {
-            _player.Stop(place: SoundPlayer.FEET);
+            if (Instead == null) {
+                _player.Stop(place: SoundPlayer.FEET);
+            }
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////

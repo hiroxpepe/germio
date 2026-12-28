@@ -3169,8 +3169,8 @@ Put in on 2026-12-28, on the word of the master, who played `tropika`: the sound
 | No. | Part | What it does now |
 | --- | --- | --- |
 | 1 | `Scripts/Core/SoundPlaces.cs` | Says which source plays the next sound: a free one, and if there is none, the first one that came and is not kept. One sound is there two times at most. It takes no new memory in a play, and a test measures that |
-| 2 | `Scripts/Systems/SoundPlayer.cs` | Has 8 sources for short sounds and 4 for sounds that go on, all made at the start. A sound can be louder and higher. A pause holds the ones that go on |
-| 3 | `SoundSystem` | Plays by it, with the same calls as before, so a game has nothing to do. `Player` gives it to a game for its own sounds |
+| 2 | `Scripts/Systems/SoundPlayer.cs` | Has 8 sources for short sounds and 8 for sounds that go on, all made at the start. A sound of the two sorts can be louder and higher. One that goes on may have no end. A pause holds the ones that go on |
+| 3 | `SoundSystem` | Plays by it, with the same calls as before, so a game has nothing to do. `Player` gives it to a game for its own sounds. With `Instead` a game takes over the sounds that are played here. When it is empty, all is as before |
 
 A short sound is not cut by another one any more, so in `stemic` two sounds can be there at once where one was cut before.
 

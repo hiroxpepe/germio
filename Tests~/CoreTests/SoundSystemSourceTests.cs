@@ -45,6 +45,24 @@ namespace Germio.Tests.Core {
             Assert.That(start, Does.Contain("AddComponent<AudioSource>()"));
         }
 
+        [Test, Description("A sound that goes on may be softer, higher, and with no end")]
+        public void SoundPlayer_KeepsASoundAsItIsAskedFor() {
+            string text = read(name: "SoundPlayer.cs");
+            Assert.That(text, Does.Contain("public void Keep(int place, AudioClip? clip, float volume = 1f, float pitch = 1f, bool round = false)"));
+            Assert.That(text, Does.Contain("loop.volume = volume;"));
+            Assert.That(text, Does.Contain("loop.pitch = pitch;"));
+            Assert.That(text, Does.Contain("loop.loop = round;"));
+            Assert.That(text, Does.Contain("LOOPS = 8"));
+        }
+
+        [Test, Description("A game may have its own sounds in place of these")]
+        public void SoundSystem_LetsAGameTakeOver() {
+            string text = read(name: "SoundSystem.cs");
+            Assert.That(text, Does.Contain("public Action<SfxClip>? Instead { get; set; }"));
+            Assert.That(Regex.IsMatch(input: text, pattern: @"public void Play\(SfxClip type\) \{\s*if \(Instead != null\) \{\s*Instead\(type\);\s*return;"), Is.True);
+            Assert.That(Regex.IsMatch(input: text, pattern: @"public void StopSfxClip\(\) \{\s*if \(Instead == null\)"), Is.True);
+        }
+
         static string read(string name) {
             string path = Path.Combine(FOLDER, name);
             return File.Exists(path: path) ? File.ReadAllText(path: path) : string.Empty;
