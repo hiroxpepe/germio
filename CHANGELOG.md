@@ -16,6 +16,7 @@
 
 ### Changed
 
++ A game may ask for a turn that begins and ends bit by bit (`TurnStart` and `TurnEnd` of `Human`). With nothing asked it is as before (not yet checked in Unity).
 + `ShaderRegistrar` is now `ShaderSetUp`. The package type now includes runtime shader assets, and the `.meta` files of the whole package were made new at one time.
 + `package.json` asks for Unity 6 (6000.0), and names `com.unity.inputsystem` and `com.unity.ugui`.
 + A body is stopped at every landing in the same way, on a ground and on a block. More than 0.1 seconds after it leaves the ground, it cannot jump.

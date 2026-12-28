@@ -117,6 +117,8 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-118 [PHASE-XX] [PLAN-XX]: Read the rules of a game on an Android phone, and tell when there are none
 + [~] TASK-119 [PHASE-XX] [PLAN-XX]: Keep a finger of the scene before from the buttons of the new scene
 + [~] TASK-120 [PHASE-XX] [PLAN-XX]: Give each short sound a source of its own
++ [ ] TASK-121 [PHASE-XX] [PLAN-XX]: Try a body that is not pushed the way it cannot go
++ [~] TASK-122 [PHASE-XX] [PLAN-XX]: Let a game begin and end a turn bit by bit
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3172,3 +3174,52 @@ Put in on 2026-12-28, on the word of the master, who played `tropika`: the sound
 A short sound is not cut by another one any more, so in `stemic` two sounds can be there at once where one was cut before.
 
 **Done, once**: in Unity, a piece is taken in the air right before a landing, on a landing, in a climb, and with a thing in the hands before a jump, and its sound is there to its end each time. Then `stemic` is played one time.
+
+### TASK-121
+
+Put in on 2026-12-28, on the word of the master. In `tropika` the cat is sent to the side, and fast, when it goes at a wall that no hand holds. He said: first a trial at home, in Unity, and then the code.
+
+**The cause, read from the code and not measured.** `Human.cs` pushes the body to the front with 90 all the time, a wall or not. With `friction` on the wall the body stays up on it. `tropika` took the `friction` away, and then all of the push that is not straight at the wall goes to the side. On paper, 5 degrees off is enough.
+
+**The rule to try.** The body is not pushed the way it cannot go.
+
+| No. | Where the body is | The push |
+| --- | --- | --- |
+| 1 | It touches no wall, on the floor or in the air | As now, with no change at all. The master: this is how a landing is put right in the air |
+| 2 | At a wall, 31 degrees off or less | 0 |
+| 3 | At a wall, more than that | Only the part that goes along the wall |
+| 4 | Its feet are over the edge, or on the corner of it | As now, from the next step (0.02 seconds) on, so that it gets onto the floor there |
+
+What the body touches is read again in each step, and nothing is kept from the step before. Only a side that is near to straight up is a wall.
+
+What goes with it:
+
+1. `Freeze` takes a body up at a block when its speed is 0, and that comes from the push. It has to be told by the block in front.
+2. `tropika` takes out `wall.physicMaterial` and `setSides()`, if a jump is still high enough. A plate at 3.5 meters has only 0.16 meters to spare on paper. If it is not, they stay.
+
+The trial, at home:
+
+| No. | Game | What is looked at |
+| --- | --- | --- |
+| 1 | `tropika` | Run and jump at rock and at the blue wall, straight on and from the side. The cat is not sent to the side |
+| 2 | `tropika` | A jump before a wall and onto the edge over it. A landing put right in the air. The plate at 3.5 meters |
+| 3 | `tropika` | Up onto a block in the air. From rock to a block in the air beside it |
+| 4 | `stemic` and `sn2` | A leap at a block and up onto it, beside how it is now |
+| 5 | All three | If the body shakes at a wall |
+
+Nothing is pushed before the master has said that it is good.
+
+**Ideas that were put aside on the same day:** a push of 8 and 6.5 as in `super-nekokun` (the body stops when it runs along a wall), and to take away only the way to the side (it would be one more change over the two that are there).
+
+### TASK-122
+
+Put in on 2026-12-28, on the word of the master: the turn of the cat in `tropika` does not look right. A turn was at its most in the moment that a button went down, and over in the moment that it was up. He wants three things in it, none of them too much, and values that he is able to change.
+
+| No. | Part | What it does now |
+| --- | --- | --- |
+| 1 | `Scripts/Core/TurnStep.cs` | Gives how fast a body turns in each frame. It takes no new memory, and a test measures that |
+| 2 | `Human.cs` | Has `TurnStart` and `TurnEnd`. They are 0, so a game that asks for nothing turns as before. In the air it is at once for all games, so that a landing can be put right |
+
+The lean of the cat and the camera that comes a little later are in `tropika`.
+
+**Done, once**: the master has seen it in `tropika`, and `stemic` turns as before.

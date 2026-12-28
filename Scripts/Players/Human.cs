@@ -166,6 +166,21 @@ namespace Germio.Players {
         // protected Properties [noun, adjective]
 
         /// <summary>
+        /// Gets how fast the body turns now, in degrees in a second. More than 0 is to the right.
+        /// </summary>
+        protected float Turn { get; private set; }
+
+        /// <summary>
+        /// Gets how long a turn on the ground takes from rest to its most, in seconds. With 0 it is at once.
+        /// </summary>
+        protected virtual float TurnStart { get => 0f; }
+
+        /// <summary>
+        /// Gets how long a turn on the ground takes to come to rest, in seconds. With 0 it is at once.
+        /// </summary>
+        protected virtual float TurnEnd { get => 0f; }
+
+        /// <summary>
         /// Gets a value indicating whether the update process should continue.
         /// </summary>
         protected bool ContinueUpdate {
@@ -424,13 +439,25 @@ namespace Germio.Players {
             /// Rotate(yaw).
             /// </summary>
             this.UpdateAsObservable()
-                .Where(predicate: _ => 
-                    DoUpdate.ReadyForAnyGround)
                 .Subscribe(onNext: _ => {
+                    if (!DoUpdate.ReadyForAnyGround) {
+                        Turn = 0f;
+                        return;
+                    }
                     int axis = Right_Button.isPressed ? 1 : Left_Button.isPressed ? -1 : 0;
+                    float top = _ROTATIONAL_SPEED * ADD_FORCE_VALUE;
+                    // In the air it is at once, so that a landing can be put right.
+                    Turn = TurnStep.Go(
+                        now: Turn,
+                        to: axis * top,
+                        top: top,
+                        start: DoUpdate.Grounded ? TurnStart : 0f,
+                        end: DoUpdate.Grounded ? TurnEnd : 0f,
+                        seconds: Time.deltaTime
+                    );
                     transform.Rotate(
                         xAngle: 0, 
-                        yAngle: axis * (_ROTATIONAL_SPEED * Time.deltaTime) * ADD_FORCE_VALUE, 
+                        yAngle: Turn * Time.deltaTime, 
                         zAngle: 0
                     );
                 }).AddTo(gameObjectComponent: this);
