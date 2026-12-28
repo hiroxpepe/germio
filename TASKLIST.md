@@ -119,6 +119,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-120 [PHASE-XX] [PLAN-XX]: Give each short sound a source of its own
 + [ ] TASK-121 [PHASE-XX] [PLAN-XX]: Try a body that is not pushed the way it cannot go
 + [~] TASK-122 [PHASE-XX] [PLAN-XX]: Let a game begin and end a turn bit by bit
++ [ ] TASK-123 [PHASE-XX] [PLAN-XX]: Put a draft repository between the games and this one
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3223,3 +3224,19 @@ Put in on 2026-12-28, on the word of the master: the turn of the cat in `tropika
 The lean of the cat and the camera that comes a little later are in `tropika`.
 
 **Done, once**: the master has seen it in `tropika`, and `stemic` turns as before.
+
+### TASK-123
+
+Put in on 2026-12-28, on the word of the master, for later. Code comes into this repository only after it has shown in games that it is good. Till then it has a place of its own, so that no game has a copy of it.
+
+**What is settled:** code goes up to Germio when it has shown itself, and not before. The name of the repository is for the master to give.
+
+An idea, not settled:
+
+| No. | Place | What is in it |
+| --- | --- | --- |
+| 1 | A game | Its levels, its data, and what only it does |
+| 2 | The draft | What a second game takes from the first one: the climb, the push, the hold, the swim, enemies, the camera. A game names the version that it uses |
+| 3 | Germio | What two games have used, what the master has said yes to, and what has tests |
+
+The way there: put the code of `sn2` and `tropika` side by side, use the draft in `tropika2` first, then in `sn2`. `tropika` stays as it is till it is sold, and `stemic` stays the one that others are looked at beside. Begin after `TASK-121`.
