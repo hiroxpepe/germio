@@ -1,6 +1,6 @@
 # How a Phone Game Was Made on Germio, from the First Part to the Phone
 
-> Written on 2026-12-27, from the work on `tropika`: 24 levels, on the phone of the owner. It is for a chat or a person who makes the next game on Germio. It has each step in order, with what goes in, what is run, what comes out, how it is seen that the step is done, and what went wrong at that place.
+> Written on 2026-12-27, and more on 2026-12-28, from the work on `tropika`: 24 levels, on the phone of the owner. It is for a chat or a person who makes the next game on Germio. It has each step in order, with what goes in, what is run, what comes out, how it is seen that the step is done, and what went wrong at that place.
 >
 > `game_startup.md` says **what** to make: the look, the size of a body, the places, the rules of the work. Read it first. This page says **how** it was made, and goes on where that page stops: levels from fixed parts, screens, music, the phone and the start page.
 >
@@ -280,30 +280,118 @@ A phone cuts the sign to a form of its own. So it has a back and a front, each 4
 
 `PhoneMaker.MakeTrial` makes the file with no hand. It changes three settings for a try, and puts them back at the end: only 64 bit, the key of a trial, and one `apk`.
 
-```text
-Unity.exe -projectPath <game> -batchmode -quit -buildTarget Android -executeMethod GameDev.Editor.PhoneMaker.MakeTrial -logFile <log>
-Unity.exe -projectPath <game> -buildTarget Win64
-```
-
-| No. | What | Number |
+| No. | What | Number, as seen |
 | --- | --- | --- |
 | 1 | The first build | 380 seconds, since all pictures are made for Android |
-| 2 | A later build | 99 to 179 seconds |
-| 3 | The file | 86 MB |
+| 2 | A later build | 99 to 210 seconds |
+| 3 | The file | 86 MB on 2026-12-27, and 91 MB on 2026-12-28 with the new sounds |
 | 4 | Room on the disk of the PC | 12 GB were free at the first one, and that was enough. How much it takes was not measured |
 
-Give `-buildTarget Win64` when the editor is opened again. If not, it opens for Android.
+The file is `game/Logs/phone/tropika.apk`. It is in no commit.
 
-### 11.4 Put it on the phone
+**The build takes what is on the PC, and not what is on GitHub.** So a trial that was not pushed is in it too. On 2026-12-28 the trial for a wall (`TASK-121`) went to the phone in this way, and so did the scenes that were made again and not pushed. Say this to the owner, and write it down with the number of the commit.
+
+### 11.4 What has to be there before the first time
+
+| No. | What | How it is seen |
+| --- | --- | --- |
+| 1 | Unity with the part for Android, its SDK, its NDK and its JDK | The folder `Editor\Data\PlaybackEngines\AndroidPlayer` has `SDK`, `NDK` and `OpenJDK` in it |
+| 2 | On the phone: the settings for people who make programs are open, and `USB debugging` is on | `adb devices` gives one line that ends with `device` |
+| 3 | The phone has said yes to this PC | If not, the line ends with `unauthorized`. The question is on the glass of the phone |
+| 4 | A yes of the owner to put the game on his phone | Say the name of the package, that the old one is written over, and how it is taken off again |
+
+`adb` comes with Unity. Nothing more is put on the PC:
 
 ```text
-adb install -r <file>
-adb shell monkey -p com.meowtoon.tropika -c android.intent.category.LAUNCHER 1
+C:\Program Files\Unity\6000.3.14f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe
 ```
 
-`adb` is in the folder of Unity, under `PlaybackEngines\AndroidPlayer\SDK\platform-tools`. After a build Unity stops its server: do `adb kill-server` and `adb start-server` first. With `-r` what the player has done stays.
+### 11.5 From the PC to the phone, step by step
 
-Say to the owner what goes on his phone, and how it is taken off again, before the first time.
+This is the way of 2026-12-28. It went from the start to the end in one round, with no fault. All of it is in one file for Webio, and there is no push in it, so nobody has to say Yes.
+
+What the owner does:
+
+| No. | What |
+| --- | --- |
+| 1 | He puts the phone on the PC with a USB line, and takes the lock off |
+| 2 | He stops the play, and closes the Unity of this game |
+| 3 | He opens the file with Webio, and waits |
+
+What the PC does:
+
+| No. | Step | It is good when | It stops when |
+| --- | --- | --- | --- |
+| 1 | Wait till the Unity of this game is closed | `FREE` | It is open after 10 minutes |
+| 2 | Say the last commit, and take the old `apk` away | `READY` | — |
+| 3 | Start Unity with no window, and with a log of its own | `STARTED` | — |
+| 4 | Wait till that Unity has ended. Write a line each 15 seconds | `Unity has ended` | — |
+| 5 | Read the log | `[PhoneMaker] Succeeded, 0 errors` | That line is not there |
+| 6 | Wait for the phone. Write a line each 5 seconds | `PHONE_OK` and the name of the phone | No phone after 10 minutes |
+| 7 | Put the game on it | `Success`, and `lastUpdateTime` is now | `INSTALL_NG` |
+| 8 | Start it, wait 14 seconds, take one picture, read the log of the phone | There is a `pid`, no error, and the title is on the picture | — |
+| 9 | Open Unity again, for Windows | `OPENED` | — |
+
+Step 2 is there for a reason: with the old file gone, a build that went wrong is never put on the phone as if it were the new one. The phone comes at step 6, after the build, so that it does not have to be on the line for all the time.
+
+Step 3, the build:
+
+```text
+start "" "C:\Program Files\Unity\6000.3.14f1\Editor\Unity.exe" -projectPath <game> -batchmode -quit -buildTarget Android -executeMethod GameDev.Editor.PhoneMaker.MakeTrial -logFile <game>\Logs\phone.txt
+```
+
+Step 5, the words to look for in the log:
+
+```text
+error CS|Exception:|Shader error|Error building|BUILD FAILED|FAILURE:
+```
+
+Step 6 to 8, the phone:
+
+```text
+adb devices
+adb shell getprop ro.product.model
+adb shell pm list packages meowtoon
+adb install -r <game>\Logs\phone\tropika.apk
+adb shell dumpsys package com.meowtoon.tropika
+adb shell input keyevent KEYCODE_WAKEUP
+adb logcat -c
+adb shell am force-stop com.meowtoon.tropika
+adb shell monkey -p com.meowtoon.tropika -c android.intent.category.LAUNCHER 1
+adb shell screencap -p /data/local/tmp/tp.png
+adb pull /data/local/tmp/tp.png <game>\Logs\phone\tp.png
+adb shell rm /data/local/tmp/tp.png
+adb shell pidof com.meowtoon.tropika
+adb logcat -d -v time Unity:W AndroidRuntime:E DEBUG:E *:S
+```
+
+Step 9, open Unity again:
+
+```text
+start "" "C:\Program Files\Unity\6000.3.14f1\Editor\Unity.exe" -projectPath <game> -buildTarget Win64 -executeMethod GameDev.Editor.PartScene.Open
+```
+
+Give `-buildTarget Win64` here. If not, the editor opens for Android.
+
+With `-r` what the player has done stays. It is in `/sdcard/Android/data/com.meowtoon.tropika/files`. To take the game off again: `adb uninstall com.meowtoon.tropika`. That takes away what the player has done too, so ask first.
+
+### 11.6 When it does not go
+
+| No. | What is seen | What to do | Seen or not |
+| --- | --- | --- | --- |
+| 1 | `adb devices` gives no line | Another USB line, take the lock off, then `adb kill-server` and `adb start-server`. After a build Unity stops its server | Seen on 2026-12-27. On 2026-12-28 the server started by itself |
+| 2 | The line ends with `unauthorized` | Say yes on the glass of the phone | Not seen here |
+| 3 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The game on the phone was made on another PC, with another key. It has to be taken off first, and what the player has done goes with it. **Ask the owner first** | Not seen here |
+| 4 | The build says `BUILD FAILED` | Read the lines before it. The first `error` is the one that counts | Not seen here |
+| 5 | The game starts and ends at once | `adb logcat -d -v time AndroidRuntime:E DEBUG:E *:S` | Not seen here |
+| 6 | A thing is pink | Its shader is not in the file, or does not work on the phone. Look for `Shader error` in the log of the build | Not seen here |
+
+### 11.7 What to tell the owner after it
+
+1. OK or NG first, and the name of the phone.
+2. What was seen, and by what. One picture of the title says nothing of the water, the sound or the speed.
+3. What he is to look at, in a short table. Take it from the parts "Not seen yet" in the record of the days.
+4. Which letter is on which button. The glass has the letters of the code, and the pad in his hands may have others: what is `Y` on the glass is `X` on a pad of the Xbox kind.
 
 ---
 
@@ -354,6 +442,13 @@ None of these was seen on the PC. Look for each of them in the next game.
 | 5 | "The buttons are too near the middle" | The glass was 2432 to 1080, and all buttons were put for 1920 | They go to the sides by themselves, out of the way of the hole of the camera. In a pause the player moves them | `ButtonPlaces.cs`, `ButtonDrag.cs` in `tropika` |
 | 6 | "Select goes on by two or three levels" | The finger is still on the glass when the next scene opens, and there it is a new touch | An old finger presses nothing till it goes. The cross and the run go on | `germio`, `ButtonWait.cs` |
 | 7 | `L2` was not on the glass | A new act was made for the pad, and nobody put a button for it on the phone | One was put there: one tap for on, one for off | `SceneMaker.cs` in `tropika` |
+
+| 8 | The black behind the letters ended before the edge | It was made 2400 wide, and the glass was longer | It goes by the size of the glass | `CoverSize.cs` in `tropika` |
+| 9 | By the code: the needle and the pieces may be under the hole of the camera | They were at a fixed distance from the edge | They go in as far as the free part of the glass says | `SignRoom.cs` in `tropika` |
+| 10 | By the code: after a call the level went on at once | Nothing made it stand still | It stands still when the player goes away, and waits for start | `tropika` |
+| 11 | By the code: the back button did nothing | It comes to the game as `Esc`, and nobody asked for that | In a level it is start, on other screens it goes back, and on the title it goes out | `tropika` |
+
+Number 8 was seen on the phone before it was put right. The new form of 9 to 11 was not seen on a phone when this was written.
 
 Number 6 was proved in this way: select held down for 1.5 seconds in 1-1 went to 7-2 before, and to 1-2 after.
 
@@ -410,7 +505,33 @@ Not done yet. What is known to be open:
 
 **Where does a fault go?** When any other game on Germio would have it too, it is put right in `germio`. When it is a wish for this game, it is made in the game. `germio` gets no new act for one game.
 
-### 16.1 The steps of a file for Webio
+### 16.1 The owner plays, and says what is not right
+
+This is how the water was made on 2026-12-28, in one evening, and it was the best way of all days. **Small rounds, with the owner at the game.**
+
+| No. | Step | Rule |
+| --- | --- | --- |
+| 1 | He says one thing, as he feels it | "It jumps", "it is too loud", "half is enough" |
+| 2 | Find the cause in the code or in the log of his play | `game/Logs/play/<date>/track.txt` has each step of the body. Do not guess |
+| 3 | Put right that one thing, and what has the same cause | Nothing more. What else was seen is told, and waits |
+| 4 | The test first, then the rule, then the record of the day | The number he will want to change stands alone, with a name |
+| 5 | One push, with a Yes | He stops the play. **Unity may stay open**: it reads the new code by itself |
+| 6 | He plays the same place again | Say to him in one line what to press, and what to look at |
+| 7 | He says OK, and what is next | Only then go on |
+
+| No. | What he said | Cause | What was done |
+| --- | --- | --- | --- |
+| 1 | The water does not feel right, look at the first game | The speed came straight from the buttons | Each press is a stroke, the water holds the body back, and takes it up when nothing is pressed |
+| 2 | The sound is much too loud | Each press gave the hit on the water | A soft sound, and one in 0.45 seconds at the most |
+| 3 | Too fast under the water, half is enough | The speed was that of the face of the water | Half of it |
+| 4 | The motion jumps | Each press began the motion again, and it went to another one and back in between | The way down is shown one time, and the motion goes on for 0.7 seconds after a press |
+| 5 | The head goes up too suddenly | One motion went over to the next in 0.1 seconds | 0.5 seconds from lying to standing |
+
+What he likes in it: **when nothing is pressed the cat comes up.** A player who does not know what to do is safe. Keep this in the next game.
+
+A round takes a few minutes, since no scene has to be made again. A phone round takes more. So try with the PC till he says OK, and go to the phone with all of it at one time (11.5).
+
+### 16.2 The steps of a file for Webio
 
 | No. | Step | What to look at |
 | --- | --- | --- |
@@ -423,7 +544,7 @@ Not done yet. What is known to be open:
 | 7 | Push what Unity made | Only the files that belong to this change |
 | 8 | Open the editor at the title | The owner goes on there |
 
-### 16.2 Traps of the way over the PC
+### 16.3 Traps of the way over the PC
 
 | No. | Trap | What comes of it |
 | --- | --- | --- |
@@ -433,6 +554,9 @@ Not done yet. What is known to be open:
 | 4 | `make-mixed` with one push and nothing after it | It is refused. Put a short look at the log of Git after it |
 | 5 | A scene file from the copy of the assistant | It is older than the one on the PC, and writes over it |
 | 6 | Unity with no window has no keys | `InputMapper` writes an error in each frame till the check gives its own buttons. It is no fault of the game |
+| 7 | More than 15 steps in one file | It is refused |
+| 8 | A step that ends with a number other than 0 | All steps after it are left out. Use this: a build with a fault never goes to the phone |
+| 9 | Unity is open while another Unity is to work on the same game | The second one ends at once. So wait at the first step |
 
 ---
 
@@ -482,6 +606,6 @@ Not done yet. What is known to be open:
 | 2 | `docs/level_parts.md` | `briko` |
 | 3 | `docs/part_trial/README.md`, `docs/floats_and_modes.md`, `docs/enemies.md` | `tropika` |
 | 4 | `docs/level_making.md`, sections 9 to 11 | `tropika` |
-| 5 | `docs/worklog/2026-12-27.md` | `tropika` |
+| 5 | `docs/worklog/2026-12-27.md` and `2026-12-28.md` | `tropika` |
 | 6 | `docs/how_to_build_android.md` | `quyno` |
 | 7 | `docs/webio_bridge.md` | `opinio` |
