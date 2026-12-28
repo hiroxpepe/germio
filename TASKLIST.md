@@ -116,6 +116,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-117 [PHASE-XX] [PLAN-XX]: Read a pad that came back, and end the look when its button is up
 + [~] TASK-118 [PHASE-XX] [PLAN-XX]: Read the rules of a game on an Android phone, and tell when there are none
 + [~] TASK-119 [PHASE-XX] [PLAN-XX]: Keep a finger of the scene before from the buttons of the new scene
++ [~] TASK-120 [PHASE-XX] [PLAN-XX]: Give each short sound a source of its own
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3155,3 +3156,19 @@ Put in on 2026-12-27, on the word of the master, who played `tropika` on a phone
 | 3 | `InputMapper.Start()` | Puts it on the buttons of each scene, so a game has nothing to do |
 
 **Done, once**: on a phone, select is held down for 1.5 seconds in `Parts_1_1` of `tropika`, and the game goes to 1-2 and stays there. Then `stemic` is played one time on a phone.
+
+### TASK-120
+
+Put in on 2026-12-28, on the word of the master, who played `tropika`: the sound of a piece is cut, or is not there at times.
+
+**The cause, read from the code.** `SoundSystem` had one source for all sound effects, and stopped it before most of the sounds. A landing, a jump or a climb while the short sound of a piece was there ended it.
+
+| No. | Part | What it does now |
+| --- | --- | --- |
+| 1 | `Scripts/Core/SoundPlaces.cs` | Says which source plays the next sound: a free one, and if there is none, the first one that came and is not kept. One sound is there two times at most. It takes no new memory in a play, and a test measures that |
+| 2 | `Scripts/Systems/SoundPlayer.cs` | Has 8 sources for short sounds and 4 for sounds that go on, all made at the start. A sound can be louder and higher. A pause holds the ones that go on |
+| 3 | `SoundSystem` | Plays by it, with the same calls as before, so a game has nothing to do. `Player` gives it to a game for its own sounds |
+
+A short sound is not cut by another one any more, so in `stemic` two sounds can be there at once where one was cut before.
+
+**Done, once**: in Unity, a piece is taken in the air right before a landing, on a landing, in a climb, and with a thing in the hands before a jump, and its sound is there to its end each time. Then `stemic` is played one time.

@@ -61,19 +61,22 @@ namespace Germio.Systems {
         // Fields
 
         /// <summary>
-        /// Gets the currently playing sound effect type.
+        /// Gets what plays the sound effects.
         /// </summary>
-        SfxClip _now_playing_clip_se1;
-
-        /// <summary>
-        /// Gets the audio source for sound effects.
-        /// </summary>
-        AudioSource _audio_source_se1;
+        SoundPlayer _player;
 
         /// <summary>
         /// Gets the audio source for background music.
         /// </summary>
         AudioSource _audio_source_bgm;
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // public Properties [noun, adjective]
+
+        /// <summary>
+        /// Gets what plays the sound effects, for the sounds that a game has beside these.
+        /// </summary>
+        public SoundPlayer Player { get => _player; }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Methods [verb]
@@ -85,59 +88,24 @@ namespace Germio.Systems {
         public void Play(SfxClip type) {
             switch (type) {
                 case SfxClip.Item:
-                    if (_audio_source_se1.isPlaying) {
-                        _audio_source_se1.Stop();
-                    }
-                    _audio_source_se1.PlayOneShot(clip: _se_item_clip, volumeScale: 2.5f);
-                    _now_playing_clip_se1 = SfxClip.Item;
+                    _player.Play(sound: (int) type, clip: _se_item_clip, volume: 2.5f, keep: true);
                     break;
                 case SfxClip.Jump:
-                    if (_audio_source_se1.isPlaying) {
-                        _audio_source_se1.Stop();
-                    }
-                    _audio_source_se1.PlayOneShot(clip: _se_jump_clip);
-                    _now_playing_clip_se1 = SfxClip.Jump;
+                    _player.Stop(place: SoundPlayer.FEET);
+                    _player.Play(sound: (int) type, clip: _se_jump_clip);
                     break;
                 case SfxClip.Climb:
-                    if (_now_playing_clip_se1 != SfxClip.Climb) {
-                        _audio_source_se1.Stop();
-                    }
-                    if (!_audio_source_se1.isPlaying) {
-                        _audio_source_se1.clip = _se_climb_clip;
-                        _audio_source_se1.Play();
-                        _now_playing_clip_se1 = SfxClip.Climb;
-                    }
+                    _player.Keep(place: SoundPlayer.FEET, clip: _se_climb_clip);
                     break;
                 case SfxClip.Walk:
-                    if (_now_playing_clip_se1 != SfxClip.Walk && 
-                        _now_playing_clip_se1 != SfxClip.Grounded && 
-                        _now_playing_clip_se1 != SfxClip.Item) {
-                        _audio_source_se1.Stop();
-                    }
-                    if (!_audio_source_se1.isPlaying) {
-                        _audio_source_se1.clip = _se_walk_clip;
-                        _audio_source_se1.Play();
-                        _now_playing_clip_se1 = SfxClip.Walk;
-                    }
+                    _player.Keep(place: SoundPlayer.FEET, clip: _se_walk_clip);
                     break;
                 case SfxClip.Run:
-                    if (_now_playing_clip_se1 != SfxClip.Run && 
-                        _now_playing_clip_se1 != SfxClip.Grounded && 
-                        _now_playing_clip_se1 != SfxClip.Item) {
-                        _audio_source_se1.Stop();
-                    }
-                    if (!_audio_source_se1.isPlaying) {
-                        _audio_source_se1.clip = _se_run_clip;
-                        _audio_source_se1.Play();
-                        _now_playing_clip_se1 = SfxClip.Run;
-                    }
+                    _player.Keep(place: SoundPlayer.FEET, clip: _se_run_clip);
                     break;
                 case SfxClip.Grounded:
-                    if (_audio_source_se1.isPlaying) {
-                        _audio_source_se1.Stop();
-                    }
-                    _audio_source_se1.PlayOneShot(clip: _se_grounded_clip, volumeScale: 0.65f);
-                    _now_playing_clip_se1 = SfxClip.Grounded;
+                    _player.Stop(place: SoundPlayer.FEET);
+                    _player.Play(sound: (int) type, clip: _se_grounded_clip, volume: 0.65f);
                     break;
             }
         }
@@ -149,6 +117,7 @@ namespace Germio.Systems {
         public void Play(MusicClip type) {
             switch (type) {
                 case MusicClip.BeatLevel:
+                    _player.EndLoops();
                     _audio_source_bgm.Stop();
                     _audio_source_bgm.clip = _bgm_beat_level_clip;
                     _audio_source_bgm.Play();
@@ -157,24 +126,46 @@ namespace Germio.Systems {
         }
 
         /// <summary>
-        /// Stops the currently playing sound effect clip.
+        /// Stops the sound of the feet and hands. A short sound goes on to its end.
         /// </summary>
         public void StopSfxClip() {
-            if (_now_playing_clip_se1 != SfxClip.Grounded && _now_playing_clip_se1 != SfxClip.Item) {
-                _audio_source_se1.Stop();
+            _player.Stop(place: SoundPlayer.FEET);
+        }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // private static Methods [verb]
+
+        /// <summary>
+        /// Tells one time that a sound has no file.
+        /// </summary>
+        static void tellMissing(string name, AudioClip clip) {
+            if (clip == null) {
+                GermioLog.Write(message: $"[Germio SoundSystem] no file for {name}, so it has no sound");
             }
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private Methods [verb]
 
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        // update Methods
+        // Awake is called when the script instance is being loaded.
+        void Awake() {
+            _audio_source_bgm = GetComponents<AudioSource>()[1]; // BGM
+            _player = gameObject.AddComponent<SoundPlayer>();
+        }
 
         // Start is called before the first frame update.
         void Start() {
-            _audio_source_se1 = GetComponents<AudioSource>()[0]; // SE
-            _audio_source_bgm = GetComponents<AudioSource>()[1]; // BGM
+            tellMissing(name: nameof(_se_item_clip), clip: _se_item_clip);
+            tellMissing(name: nameof(_se_jump_clip), clip: _se_jump_clip);
+            tellMissing(name: nameof(_se_climb_clip), clip: _se_climb_clip);
+            tellMissing(name: nameof(_se_walk_clip), clip: _se_walk_clip);
+            tellMissing(name: nameof(_se_run_clip), clip: _se_run_clip);
+            tellMissing(name: nameof(_se_grounded_clip), clip: _se_grounded_clip);
+            GameObject game = GameObject.Find(name: Env.GAME_SYSTEM);
+            if (game != null && game.TryGetComponent(component: out GameSystem system)) {
+                system.Paused += _player.Pause;
+                system.Resumed += _player.GoOn;
+            }
         }
     }
 
