@@ -46,6 +46,13 @@ namespace Germio.Tests.Core {
             Assert.That(_text.Contains("X_Button.isPressed"), Is.True);
         }
 
+        [Test, Description("A look up or down ends before it goes over the head, so the world is never upside down")]
+        public void Camera_DoesNotLookOverItsHead() {
+            Assert.That(_text.Contains("_vertical_axis.transform.Rotate("), Is.False, "a turn with no end goes over the head");
+            Assert.That(_text.Contains("Mathf.Clamp(value: _pitch + turn, min: -PITCH_MOST, max: PITCH_MOST)"), Is.True);
+            Assert.That(_text.Contains("PITCH_MOST = 80.0f"), Is.True);
+        }
+
         [Test, Description("The names are read in one place, before play")]
         public void PieceBook_ReadsTheNamesBeforePlay() {
             Assert.That(File.Exists(BOOK), Is.True, "Scripts/PieceBook.cs is not there");

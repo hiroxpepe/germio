@@ -64,6 +64,11 @@ namespace Germio.Systems {
         /// </summary>
         Quaternion _default_local_rotation;
 
+        /// <summary>
+        /// How far the look is turned up or down, in degrees.
+        /// </summary>
+        float _pitch;
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private Methods [verb]
 
@@ -186,6 +191,17 @@ namespace Germio.Systems {
             transform.localRotation = _default_local_rotation;
             _horizontal_axis.transform.localRotation = new Quaternion(x: 0f, y: 0f, z: 0f, w: 0f);
             _vertical_axis.transform.localRotation = new Quaternion(x: 0f, y: 0f, z: 0f, w: 0f);
+            _pitch = 0f;
+        }
+
+        /// <summary>
+        /// Turns the look up or down. It ends before it goes over the head, where the world would be upside down.
+        /// </summary>
+        /// <param name="turn">How far it turns, in degrees.</param>
+        void turnVertical(float turn) {
+            const float PITCH_MOST = 80.0f;
+            _pitch = Mathf.Clamp(value: _pitch + turn, min: -PITCH_MOST, max: PITCH_MOST);
+            _vertical_axis.transform.localRotation = Quaternion.Euler(x: _pitch, y: 0f, z: 0f);
         }
 
         /// <summary>
@@ -196,11 +212,11 @@ namespace Germio.Systems {
             transform.localEulerAngles = new(x: 0f, y: 0f, z: 0f); // Keep the camera system horizontally fixed.
             // Look up.
             if (Up_Button.isPressed) {
-                _vertical_axis.transform.Rotate(xAngle: 1.0f * Time.deltaTime * ADJUST, yAngle: 0f, zAngle: 0f);
+                turnVertical(turn: 1.0f * Time.deltaTime * ADJUST);
             }
             // Look down.
             else if (Down_Button.isPressed) {
-                _vertical_axis.transform.Rotate(xAngle: -1.0f * Time.deltaTime * ADJUST, yAngle: 0f, zAngle: 0f);
+                turnVertical(turn: -1.0f * Time.deltaTime * ADJUST);
             }
             // Look left.
             else if (Left_Button.isPressed) {

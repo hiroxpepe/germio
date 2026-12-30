@@ -28,6 +28,7 @@
 + The sound of a piece was cut by a landing, a jump or a climb. `SoundPlayer` gives each short sound a source of its own (not yet checked in Unity).
 + On a phone, one press of a button was a press in the next scenes too, till the finger was gone. `ButtonWait` keeps it from that (not yet checked on a phone).
 + On an Android phone, `germio.json` was not found, since it is inside the package of the game, and the game went on with no rules and no word. `ShippedFile` (`Scripts/Core/ShippedFile.cs`) reads it, the Snapshots go to a folder that the game may write to, and a game with no `germio.json` tells an error (not yet checked on a phone).
++ A look round with no end went over the head, and the sky was under the floor. It ends at 80 degrees up and down now (not yet checked in Unity).
 + A jump that touched the next floor while going up was stopped as a landing (not yet checked in Unity).
 + `mapGamepad()` gave an error in every frame when a pad was named and none was there.
 + The browser editor dropped `request_deed` and `update_need` on a save.
