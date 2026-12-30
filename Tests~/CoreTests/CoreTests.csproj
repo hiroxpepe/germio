@@ -47,6 +47,7 @@
     <Compile Include="..\..\Scripts\Core\ShippedFile.cs" Condition="Exists('..\..\Scripts\Core\ShippedFile.cs')" />
     <Compile Include="..\..\Scripts\Core\OldFingers.cs" Condition="Exists('..\..\Scripts\Core\OldFingers.cs')" />
     <Compile Include="..\..\Scripts\Core\SoundPlaces.cs" Condition="Exists('..\..\Scripts\Core\SoundPlaces.cs')" />
+    <Compile Include="..\..\Scripts\Core\SoundPlays.cs" />
     <Compile Include="..\..\Scripts\Core\TurnStep.cs" Condition="Exists('..\..\Scripts\Core\TurnStep.cs')" />
     <Compile Include="..\..\Scripts\Core\Storage.cs" />
     <Compile Include="..\..\Scripts\Core\Evaluator.cs" />
@@ -112,6 +113,7 @@
     <Compile Include="PadPickTests.cs" />
     <Compile Include="PadNameWatchTests.cs" />
     <Compile Include="PieceKindsTests.cs" />
+    <Compile Include="SoundPlaysTests.cs" />
     <Compile Include="DelayLineTests.cs" />
     <Compile Include="CameraSystemSourceTests.cs" />
     <Compile Include="NoticeSystemSourceTests.cs" />

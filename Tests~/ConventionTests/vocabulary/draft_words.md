@@ -126,6 +126,7 @@ form — a short form is put right in the code, and not kept here.
 + outer
 + pac
 + pad
++ pan
 + parameter
 + parameters
 + parse
