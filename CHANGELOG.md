@@ -25,6 +25,7 @@
 
 ### Put right
 
++ The look round had no end up or down, so the view went the wrong way up. Up was down, and two ways at one time did not go. It now stops at 80 degrees, and goes the way of the button (looked at in Unity on the PC).
 + The sound of a piece was cut by a landing, a jump or a climb. `SoundPlayer` gives each short sound a source of its own (not yet checked in Unity).
 + On a phone, one press of a button was a press in the next scenes too, till the finger was gone. `ButtonWait` keeps it from that (not yet checked on a phone).
 + On an Android phone, `germio.json` was not found, since it is inside the package of the game, and the game went on with no rules and no word. `ShippedFile` (`Scripts/Core/ShippedFile.cs`) reads it, the Snapshots go to a folder that the game may write to, and a game with no `germio.json` tells an error (not yet checked on a phone).

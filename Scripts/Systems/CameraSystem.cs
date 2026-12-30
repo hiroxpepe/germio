@@ -60,6 +60,11 @@ namespace Germio.Systems {
         Vector3 _default_local_position;
 
         /// <summary>
+        /// How far the look is turned down from the front, in degrees. Below zero is up.
+        /// </summary>
+        float _pitch;
+
+        /// <summary>
         /// Gets the default local rotation of the camera.
         /// </summary>
         Quaternion _default_local_rotation;
@@ -186,6 +191,7 @@ namespace Germio.Systems {
             transform.localRotation = _default_local_rotation;
             _horizontal_axis.transform.localRotation = new Quaternion(x: 0f, y: 0f, z: 0f, w: 0f);
             _vertical_axis.transform.localRotation = new Quaternion(x: 0f, y: 0f, z: 0f, w: 0f);
+            _pitch = 0f;
         }
 
         /// <summary>
@@ -196,14 +202,14 @@ namespace Germio.Systems {
             transform.localEulerAngles = new(x: 0f, y: 0f, z: 0f); // Keep the camera system horizontally fixed.
             // Look up.
             if (Up_Button.isPressed) {
-                _vertical_axis.transform.Rotate(xAngle: 1.0f * Time.deltaTime * ADJUST, yAngle: 0f, zAngle: 0f);
+                turnVertical(turn: -1.0f * Time.deltaTime * ADJUST);
             }
             // Look down.
             else if (Down_Button.isPressed) {
-                _vertical_axis.transform.Rotate(xAngle: -1.0f * Time.deltaTime * ADJUST, yAngle: 0f, zAngle: 0f);
+                turnVertical(turn: 1.0f * Time.deltaTime * ADJUST);
             }
             // Look left.
-            else if (Left_Button.isPressed) {
+            if (Left_Button.isPressed) {
                 _horizontal_axis.transform.Rotate(xAngle: 0f, yAngle: -1.0f * Time.deltaTime * ADJUST, zAngle: 0f);
             }
             // Look right.
@@ -214,6 +220,16 @@ namespace Germio.Systems {
             if (transform.localPosition.z < 0.1f) {
                 transform.localPosition += new Vector3(x: 0f,  y: -0.01f, z: 0.075f * Time.deltaTime * ADJUST);
             }
+        }
+
+        /// <summary>
+        /// Turns the look up or down, and stops before it is straight over or under the head.
+        /// </summary>
+        /// <param name="turn">The turn in degrees. Below zero is up.</param>
+        void turnVertical(float turn) {
+            const float PITCH_MOST = 80.0f;
+            _pitch = Mathf.Clamp(value: _pitch + turn, min: -PITCH_MOST, max: PITCH_MOST);
+            _vertical_axis.transform.localRotation = Quaternion.Euler(x: _pitch, y: 0f, z: 0f);
         }
     }
 }
