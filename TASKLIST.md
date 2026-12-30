@@ -117,7 +117,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-118 [PHASE-XX] [PLAN-XX]: Read the rules of a game on an Android phone, and tell when there are none
 + [~] TASK-119 [PHASE-XX] [PLAN-XX]: Keep a finger of the scene before from the buttons of the new scene
 + [~] TASK-120 [PHASE-XX] [PLAN-XX]: Give each short sound a source of its own
-+ [ ] TASK-121 [PHASE-XX] [PLAN-XX]: Try a body that is not pushed the way it cannot go
++ [~] TASK-121 [PHASE-XX] [PLAN-XX]: Try a body that is not pushed the way it cannot go
 + [~] TASK-122 [PHASE-XX] [PLAN-XX]: Let a game begin and end a turn bit by bit
 + [ ] TASK-123 [PHASE-XX] [PLAN-XX]: Put a draft repository between the games and this one
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
@@ -3209,6 +3209,8 @@ The trial, at home:
 | 5 | All three | If the body shakes at a wall |
 
 Nothing is pushed before the master has said that it is good.
+
+**The word of the master, on 2026-12-30:** he played `tropika` with it from 2026-12-28 on, on the PC and on the phone, and there is nothing wrong with it. So it is in now: `Scripts/Core/WallPush.cs`, and `Human.cs` with it. Row 4 of the trial, `stemic` and `sn2`, is not done yet.
 
 **Ideas that were put aside on the same day:** a push of 8 and 6.5 as in `super-nekokun` (the body stops when it runs along a wall), and to take away only the way to the side (it would be one more change over the two that are there).
 

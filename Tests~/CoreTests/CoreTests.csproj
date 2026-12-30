@@ -49,6 +49,7 @@
     <Compile Include="..\..\Scripts\Core\SoundPlaces.cs" Condition="Exists('..\..\Scripts\Core\SoundPlaces.cs')" />
     <Compile Include="..\..\Scripts\Core\SoundPlays.cs" />
     <Compile Include="..\..\Scripts\Core\TurnStep.cs" Condition="Exists('..\..\Scripts\Core\TurnStep.cs')" />
+    <Compile Include="..\..\Scripts\Core\WallPush.cs" />
     <Compile Include="..\..\Scripts\Core\Storage.cs" />
     <Compile Include="..\..\Scripts\Core\Evaluator.cs" />
     <Compile Include="..\..\Scripts\Core\ExprAST.cs" />
@@ -122,6 +123,7 @@
     <Compile Include="OldFingersTests.cs" />
     <Compile Include="SoundPlacesTests.cs" />
     <Compile Include="TurnStepTests.cs" />
+    <Compile Include="WallPushTests.cs" />
     <Compile Include="SoundSystemSourceTests.cs" />
     <Compile Include="BodyShiftSourceTests.cs" />
     <Compile Include="CommonSourceTests.cs" />

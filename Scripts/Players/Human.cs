@@ -35,6 +35,11 @@ namespace Germio.Players {
         readonly FootState _foot = new();
 
         /// <summary>
+        /// The walls that the body is at.
+        /// </summary>
+        readonly WallPush _walls = new();
+
+        /// <summary>
         /// The stops of a jump that wait for their time (TASK-113).
         /// </summary>
         readonly DelayLine _stops = new(seconds: 0.05f, size: 32);
@@ -244,6 +249,9 @@ namespace Germio.Players {
             this.FixedUpdateAsObservable()
                 .Subscribe(onNext: _ => {
                     _foot.Step(seconds: Time.fixedDeltaTime, sleeping: rb.IsSleeping());
+                    _walls.Step(sleeping: rb.IsSleeping());
+                    _walls.Flies = !_foot.Grounded;
+                    holdAtWall(rb: rb);
                     giveGround();
                 }).AddTo(gameObjectComponent: this);
 
@@ -294,7 +302,7 @@ namespace Germio.Players {
                     DoFixedUpdate.Walk && Acceleration.CanWalk)
                 .Subscribe(onNext: _ => {
                     const float ADJUST_VALUE = 7.5f;
-                    rb.AddForce(force: transform.forward * ADD_FORCE_VALUE * ADJUST_VALUE, mode: ForceMode.Acceleration);
+                    rb.AddForce(force: open(way: transform.forward, speed: rb.linearVelocity, most: _FORWARD_SPEED_LIMIT) * ADD_FORCE_VALUE * ADJUST_VALUE, mode: ForceMode.Acceleration);
                     DoFixedUpdate.Cancel(type: FixedUpdate.Walk);
                 }).AddTo(gameObjectComponent: this);
 
@@ -318,7 +326,7 @@ namespace Germio.Players {
                     DoFixedUpdate.Run && Acceleration.CanRun)
                 .Subscribe(onNext: _ => {
                     const float ADJUST_VALUE = 7.5f;
-                    rb.AddForce(force: transform.forward * ADD_FORCE_VALUE * ADJUST_VALUE, mode: ForceMode.Acceleration);
+                    rb.AddForce(force: open(way: transform.forward, speed: rb.linearVelocity, most: _RUN_SPEED_LIMIT) * ADD_FORCE_VALUE * ADJUST_VALUE, mode: ForceMode.Acceleration);
                     DoFixedUpdate.Cancel(type: FixedUpdate.Run);
                 }).AddTo(gameObjectComponent: this);
 
@@ -340,7 +348,7 @@ namespace Germio.Players {
                     DoFixedUpdate.Backward && Acceleration.CanBackward)
                 .Subscribe(onNext: _ => {
                     const float ADJUST_VALUE = 7.5f;
-                    rb.AddForce(force: -transform.forward * ADD_FORCE_VALUE * ADJUST_VALUE, mode: ForceMode.Acceleration);
+                    rb.AddForce(force: open(way: -transform.forward, speed: rb.linearVelocity, most: _BACKWARD_SPEED_LIMIT) * ADD_FORCE_VALUE * ADJUST_VALUE, mode: ForceMode.Acceleration);
                     DoFixedUpdate.Cancel(type: FixedUpdate.Backward);
                 }).AddTo(gameObjectComponent: this);
 
@@ -491,6 +499,19 @@ namespace Germio.Players {
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
+            /// When touching a wall of any name. What moves by itself is no wall.
+            /// </summary>
+            this.OnCollisionEnterAsObservable()
+                .Subscribe(onNext: x => {
+                    takeWall(touch: x);
+                }).AddTo(gameObjectComponent: this);
+
+            this.OnCollisionStayAsObservable()
+                .Subscribe(onNext: x => {
+                    takeWall(touch: x);
+                }).AddTo(gameObjectComponent: this);
+
+            /// <summary>
             /// When leaving blocks.
             /// TODO: to Block ?
             /// </summary>
@@ -515,7 +536,10 @@ namespace Germio.Players {
                     double reach = gameObject.GetReach(target: x.gameObject); // FIXME: Case the block size is other than 1.
                     // Moves left or right.
                     if (DoUpdate.Grounded && (reach < 0.5d || reach >= 0.99d)) {
-                        gameObject.MoveLeftOrRight(direction: GetDirection(forward_vector: transform.forward));
+                        // At a wall the body stays where it is (TASK-121).
+                        if (!_walls.On) {
+                            gameObject.MoveLeftOrRight(direction: GetDirection(forward_vector: transform.forward));
+                        }
                         rb.useGravity = true;
                     }
                     // Forcibly moves up.
@@ -526,7 +550,10 @@ namespace Germio.Players {
                     }
                     // Forcibly moves down.
                     else {
-                        gameObject.MoveDown();
+                        // At a wall in the air the body falls by itself (TASK-121).
+                        if (!_walls.On) {
+                            gameObject.MoveDown();
+                        }
                         rb.useGravity = true;
                     }
                 }).AddTo(gameObjectComponent: this);
@@ -568,6 +595,48 @@ namespace Germio.Players {
             if (landed) {
                 land(rb: rb);
             }
+        }
+
+        /// <summary>
+        /// Gives each point of one touch to the walls.
+        /// </summary>
+        /// <param name="touch">The touch of anything.</param>
+        void takeWall(Collision touch) {
+            if (touch.rigidbody != null && !touch.rigidbody.isKinematic) {
+                return;
+            }
+            int count = Mathf.Min(touch.GetContacts(_contacts), _contacts.Length);
+            for (int i = 0; i < count; i++) {
+                Vector3 normal = _contacts[i].normal;
+                _walls.Touch(x: normal.x, y: normal.y, z: normal.z);
+            }
+        }
+
+        /// <summary>
+        /// Lets no line between two parts of a wall throw the body off, while it is pushed at the wall.
+        /// </summary>
+        /// <param name="rb">The rigidbody of the player.</param>
+        void holdAtWall(Rigidbody rb) {
+            if (DoUpdate.Climbing || DoUpdate.Pushing || Up_Button.isPressed == Down_Button.isPressed) {
+                return;
+            }
+            Vector3 way = Up_Button.isPressed ? transform.forward : -transform.forward, speed = rb.linearVelocity;
+            float most = Down_Button.isPressed ? _BACKWARD_SPEED_LIMIT : Y_Button.isPressed || DoUpdate.VirtualControllerMode ? _RUN_SPEED_LIMIT : _FORWARD_SPEED_LIMIT;
+            (float x, float z) = _walls.Hold(x: way.x, z: way.z, speed_x: speed.x, speed_z: speed.z, most: most);
+            if (x != speed.x || z != speed.z) {
+                rb.linearVelocity = new(x: x, y: speed.y, z: z);
+            }
+        }
+
+        /// <summary>
+        /// Gives the part of a way that no wall is in.
+        /// </summary>
+        /// <param name="way">The way of a push.</param>
+        /// <param name="speed">How the body goes now.</param>
+        /// <param name="most">How fast it goes at most.</param>
+        Vector3 open(Vector3 way, Vector3 speed, float most) {
+            (float x, float z) = _walls.Go(x: way.x, z: way.z, speed_x: speed.x, speed_z: speed.z, most: most, gain: 90f * Time.fixedDeltaTime);
+            return new Vector3(x: x, y: way.y, z: z);
         }
 
         /// <summary>

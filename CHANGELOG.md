@@ -25,6 +25,7 @@
 
 ### Put right
 
++ A body that went at a wall a little off straight was sent to the side, and fast. `WallPush` (`Scripts/Core/WallPush.cs`) takes away the part of the push that goes into the wall (played in `tropika`, not yet in `stemic` and `sn2`).
 + The look round had no end up or down, so the view went the wrong way up. Up was down, and two ways at one time did not go. It now stops at 80 degrees, and goes the way of the button (looked at in Unity on the PC).
 + The sound of a piece was cut by a landing, a jump or a climb. `SoundPlayer` gives each short sound a source of its own (not yet checked in Unity).
 + On a phone, one press of a button was a press in the next scenes too, till the finger was gone. `ButtonWait` keeps it from that (not yet checked on a phone).
