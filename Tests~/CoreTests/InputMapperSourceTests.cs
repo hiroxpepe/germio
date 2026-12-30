@@ -41,6 +41,15 @@ namespace Germio.Tests.Core {
             return _text.Substring(at);
         }
 
+        [Test, Description("A game may ask for no shake of the phone, and with nothing asked it is as before")]
+        public void Vibration_IsAsked_ForEachShake() {
+            Assert.That(_text, Does.Contain("public static bool UsesVibration { get; set; } = true;"));
+            int shake = _text.IndexOf("AndroidVibrator.Vibrate(");
+            Assert.That(shake, Is.GreaterThan(0));
+            Assert.That(_text.IndexOf("AndroidVibrator.Vibrate(", shake + 1), Is.LessThan(0), "there is more than one shake");
+            Assert.That(_text.Substring(0, shake), Does.Contain("_button_set is null && VirtualControllerObject && _use_vibration && UsesVibration &&"));
+        }
+
         [Test, Description("No field is of type ButtonControl, and the 19 fields are declared as IButtonState")]
         public void Fields_AreIButtonState_AndNoneIsButtonControl() {
             Assert.That(Regex.IsMatch(_text, @"protected\s+ButtonControl\b"), Is.False,

@@ -98,6 +98,15 @@ namespace Germio {
         protected static bool Look = false;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // public static Properties [noun, adjective]
+
+        /// <summary>
+        /// Gets or sets a value indicating whether a phone shakes when a button goes down.
+        /// A game sets it to false while its own code presses the buttons, and not a finger.
+        /// </summary>
+        public static bool UsesVibration { get; set; } = true;
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Properties [noun, adjective]
 
         /// <summary>
@@ -197,7 +206,7 @@ namespace Germio {
             // Gets vibration on button press.
             this.UpdateAsObservable()
                 .Where(predicate: _ =>
-                    _button_set is null && VirtualControllerObject && _use_vibration &&
+                    _button_set is null && VirtualControllerObject && _use_vibration && UsesVibration &&
                     (A_Button.wasPressedThisFrame || B_Button.wasPressedThisFrame || X_Button.wasPressedThisFrame || Y_Button.wasPressedThisFrame ||
                     Up_Button.wasPressedThisFrame || Down_Button.wasPressedThisFrame || Left_Button.wasPressedThisFrame || Right_Button.wasPressedThisFrame ||
                     Left1_Button.wasPressedThisFrame || Right1_Button.wasPressedThisFrame || 
