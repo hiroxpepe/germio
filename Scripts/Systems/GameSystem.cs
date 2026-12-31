@@ -277,11 +277,12 @@ namespace Germio.Systems {
             StartCoroutine(initializeStateCoroutine());
 
             /// <summary>
-            /// Sends a signal for each second of the play. In a pause the time stops, and the signals with it.
+            /// Sends the signals that rules have asked for, and one for each second of the play. In a pause the time stops, and the signals with it.
             /// </summary>
             this.UpdateAsObservable()
                 .Subscribe(onNext: _ => {
                     if (!IsReady || IsLeaving) { return; }
+                    _store.StepSignals(seconds: Time.deltaTime);
                     for (int left = _second.Add(delta: Time.deltaTime); left > 0 && !IsLeaving; left--) {
                         _bus.Publish(signal_id: "_on_every_second");
                     }
@@ -297,6 +298,17 @@ namespace Germio.Systems {
         /// Tells all parts that the scene, or the game, comes to its end.
         /// </summary>
         void leave() { IsLeaving = true; }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// Tells the one who makes the game of each fault in germio.json. A rule with a fault does nothing, and nothing else would say so. The warnings stand in the Dashboard.
+        /// </summary>
+        void tellFaults() {
+            foreach (ValidationResult one in Validator.Validate(scenario: _store.Scenario)) {
+                if (one.Severity == ValidationLevel.Error) { Debug.LogError(message: $"[Germio GameSystem] germio.json {one.RuleID}: {one.Message}"); }
+            }
+        }
+#endif
 
         /// <summary>
         /// Reads a scene, by the reader of the game or by Unity.
@@ -351,7 +363,7 @@ namespace Germio.Systems {
             string? resolved = ScenarioNavigator.FindNodeIDBySceneName(
                 root: _store.Scenario.root, scene_name: scene_name);
             GermioLog.Write(message: "[Germio GameSystem]   step3: BeginSnapshot...");
-            _store.BeginSnapshot(loaded: loaded, is_entered: resolved != null && resolved == _entered_node);
+            _store.BeginSnapshot(loaded: loaded, is_entered: resolved != null && resolved == _entered_node, node_id: resolved);
 
             if (resolved != null) {
                 _store.Scenario.initial_state.current_node = resolved;
@@ -359,6 +371,10 @@ namespace Germio.Systems {
             } else {
                 GermioLog.Write(message: $"[Germio GameSystem]   step4: WARN active scene '{scene_name}' not in germio.json; current_node left at '{_store.Scenario.initial_state.current_node}'");
             }
+
+#if UNITY_EDITOR
+            tellFaults();
+#endif
 
             IsReady = true;
             GermioLog.Write(message: $"[Germio GameSystem] init complete; current_node='{_store.Scenario.initial_state.current_node}', isReady=true");

@@ -21,10 +21,39 @@
  */
 export function parse_scenario(json_text) {
     const scenario = JSON.parse(json_text);
-    scenario.initial_state = { flags: {}, counters: {}, inventory: {}, persistence: {}, ...scenario.initial_state };
+    scenario.initial_state = with_all_groups(scenario.initial_state);
     if (scenario.keep === undefined) scenario.keep = [];
     normalize_node(scenario.root);
     return scenario;
+}
+
+/** Gives a state that has all four groups, so that no part has to ask. */
+export function with_all_groups(state) {
+    return { flags: {}, counters: {}, inventory: {}, persistence: {}, ...state };
+}
+
+/** Gives the values of one state with those of another put over them. */
+export function put_over(state, over) {
+    const made = with_all_groups(state);
+    for (const group of ['flags', 'counters', 'inventory', 'persistence']) made[group] = { ...made[group], ...over?.[group] };
+    return made;
+}
+
+/**
+ * Gives the values that a node starts with: those of the Scenario, and
+ * over them those of each node on the way down to it.
+ */
+export function state_at(scenario, node_id) {
+    function look(node, state) {
+        const here = put_over(state, node.initial_state);
+        if (node.id === node_id) return here;
+        for (const child of node.children) {
+            const found = look(child, here);
+            if (found) return found;
+        }
+        return null;
+    }
+    return look(scenario.root, scenario.initial_state) ?? scenario.initial_state;
 }
 
 function normalize_node(node) {

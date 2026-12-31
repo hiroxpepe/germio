@@ -129,11 +129,11 @@ namespace Germio.Tests.Model {
         ///////////////////////////////////////////////////////////////////////
         // Property count enforcement
 
-        [Test, Description("Node has exactly 7 properties")]
-        public void Node_PropertyCount_IsExactlyFour() {
+        [Test, Description("Node has exactly 8 properties")]
+        public void Node_PropertyCount_IsExactlyEight() {
             var props = typeof(Node).GetProperties();
-            Assert.That(props.Length, Is.EqualTo(7),
-                "Node must have exactly 7 properties: id, name, kind, scene, children, next, rules.");
+            Assert.That(props.Length, Is.EqualTo(8),
+                "Node must have exactly 8 properties: id, name, kind, scene, initial_state, children, next, rules.");
         }
     }
 }

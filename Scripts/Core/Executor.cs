@@ -36,10 +36,11 @@ namespace Germio.Core {
             if (command.update_counter != null) {
                 var uc = command.update_counter;
                 float current = store.Scenario.initial_state.counters.TryGetValue(uc.key, out float v) ? v : 0f;
+                float delta = uc.from == null ? uc.delta : uc.delta * KeptValues.NumberOf(name: uc.from, state: store.Scenario.initial_state);
                 store.Scenario.initial_state.counters[uc.key] = uc.op switch {
-                    CounterOp.Sub => current - uc.delta,
-                    CounterOp.Set => uc.delta,
-                    _             => current + uc.delta  // CounterOp.Add (default)
+                    CounterOp.Sub => current - delta,
+                    CounterOp.Set => delta,
+                    _             => current + delta  // CounterOp.Add (default)
                 };
                 mutated = true;
             }
@@ -74,6 +75,11 @@ namespace Germio.Core {
                 foreach (var need in command.update_need) {
                     store.RequestNeed(key: need.key, delta: need.delta);
                 }
+            }
+
+            // It is only put down here. The store sends it when all rules of this signal are done, or when its time has come.
+            if (command.request_signal != null) {
+                store.RequestSignal(id: command.request_signal.id, after: command.request_signal.after);
             }
 
             // request_deed changes no saved state here either: it hands the deed

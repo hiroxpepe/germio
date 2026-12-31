@@ -3,7 +3,7 @@
 // validation, and so on) lives in src/lib/ and is already covered by
 // a test there; this file only ever calls into those functions and
 // re-renders — it does not repeat any of their logic itself.
-import { parse_scenario, serialize_scenario } from './src/lib/scenario_file.js';
+import { parse_scenario, serialize_scenario, state_at } from './src/lib/scenario_file.js';
 import { open_file, save_file } from './src/lib/file_io.js';
 import { render_tree, render_rule_list } from './src/lib/render.js';
 import { render_rule_editor } from './src/lib/rule_editor.js';
@@ -187,7 +187,7 @@ function render() {
                     selected_rule_id = null;
                     commit(`rule '${rule.id}' deleted from node '${node.id}'`);
                 },
-                scenario.initial_state
+                state_at(scenario, node.id)
             );
         } else {
             rule_editor_el.style.display = 'none';

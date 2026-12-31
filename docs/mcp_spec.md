@@ -131,7 +131,7 @@ scenario, encrypt: encrypt, base_path: path)`
 
 ### Tool 3: `germio.validate`
 
-**What it does**: runs every Germio validation rule (V000-V040, with some gaps) against a
+**What it does**: runs every Germio validation rule (V000-V045, with some gaps) against a
 Scenario, and gives back a list of ValidationResults.
 
 **What goes in**:
@@ -175,7 +175,7 @@ Scenario, and gives back a list of ValidationResults.
 }
 ```
 
-**Validation rules** (V000-V040, with gaps at V013-V019, V022, V023, and V035):
+**Validation rules** (V000-V045, with gaps at V013-V019, V022, V023, and V035):
 
 | Code | How serious | What it checks |
 | --- | --- | --- |
@@ -210,6 +210,11 @@ Scenario, and gives back a list of ValidationResults.
 | V038 | Error | `keep` holds a name that is not the name of a value |
 | V039 | Warning | `keep` holds a name that `initial_state` does not have |
 | V040 | Warning | an entry of `next` has no `condition`, and no rule goes there |
+| V041 | Error | `update_counter.from` is there, and its `delta` is 0 or not there |
+| V042 | Error | `update_counter.from` is not the name of a number |
+| V043 | Warning | `update_counter.from` names a number that `initial_state` does not have |
+| V044 | Error | a `request_signal` has no `id`, or an `after` below 0 |
+| V045 | Warning | a value in `keep` has a first value in a node too |
 
 **What this calls inside**: `Germio.Core.Validator.Validate(scenario:
 scenario)`

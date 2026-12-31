@@ -92,6 +92,11 @@ namespace Germio.Model {
         /// </summary>
         public string scene { get; set; } = string.Empty;
 
+        /// <summary>
+        /// The first values of the scenes in this node, put over those of the nodes above and of the Scenario. Null when it has none of its own.
+        /// </summary>
+        public State? initial_state { get; set; }
+
         /// <summary>Child nodes. Empty list = leaf node.</summary>
         public List<Node> children { get; set; } = new List<Node>();
 
@@ -218,6 +223,9 @@ namespace Germio.Model {
         /// <summary>Records a custom event into the History.</summary>
         public RecordEvent? record_event { get; set; }
 
+        /// <summary>Sends a signal of its own, after some time or right after the rules of this one.</summary>
+        public RequestSignal? request_signal { get; set; }
+
         /// <summary>
         /// Clears all entries from <c>State.flags</c>. (Phase 5.8 v2 fix6 extension)
         /// Typically combined with <c>trigger="_on_enter_node"</c> on a title/menu node
@@ -252,7 +260,7 @@ namespace Germio.Model {
                 set_flag = this.set_flag == null ? null
                     : new SetFlag { key = this.set_flag.key, value = this.set_flag.value },
                 update_counter = this.update_counter == null ? null
-                    : new UpdateCounter { key = this.update_counter.key, delta = this.update_counter.delta, op = this.update_counter.op },
+                    : new UpdateCounter { key = this.update_counter.key, delta = this.update_counter.delta, op = this.update_counter.op, from = this.update_counter.from },
                 update_inventory = this.update_inventory == null ? null
                     : new UpdateInventory { key = this.update_inventory.key, delta = this.update_inventory.delta },
                 update_need = this.update_need == null ? null
@@ -264,6 +272,8 @@ namespace Germio.Model {
                     : new SetPersistence { key = this.set_persistence.key, value = this.set_persistence.value },
                 record_event = this.record_event == null ? null
                     : new RecordEvent { kind = this.record_event.kind, target_id = this.record_event.target_id },
+                request_signal = this.request_signal == null ? null
+                    : new RequestSignal { id = this.request_signal.id, after = this.request_signal.after },
                 reset_flags = this.reset_flags,
                 reset_counters = this.reset_counters,
                 reset_inventory = this.reset_inventory,
@@ -284,7 +294,7 @@ namespace Germio.Model {
                 parts.Add($"set_flag={{key='{set_flag.key}', value={set_flag.value}}}");
             }
             if (update_counter != null) {
-                parts.Add($"update_counter={{key='{update_counter.key}', delta={update_counter.delta}, op={update_counter.op}}}");
+                parts.Add($"update_counter={{key='{update_counter.key}', delta={update_counter.delta}, op={update_counter.op}{(update_counter.from == null ? string.Empty : $", from='{update_counter.from}'")}}}");
             }
             if (update_inventory != null) {
                 parts.Add($"update_inventory={{key='{update_inventory.key}', delta={update_inventory.delta}}}");
@@ -300,6 +310,9 @@ namespace Germio.Model {
             }
             if (record_event != null) {
                 parts.Add($"record_event={{kind='{record_event.kind}', target_id='{record_event.target_id}'}}");
+            }
+            if (request_signal != null) {
+                parts.Add($"request_signal={{id='{request_signal.id}', after={request_signal.after}}}");
             }
             if (reset_flags)     { parts.Add("reset_flags=True"); }
             if (reset_counters)  { parts.Add("reset_counters=True"); }
@@ -341,6 +354,25 @@ namespace Germio.Model {
         public string key { get; set; } = string.Empty;
         public float delta { get; set; }
         public CounterOp op { get; set; } = CounterOp.Add;
+
+        /// <summary>The name of another number, such as "counters.time". The change is that number times delta then. Null for delta alone.</summary>
+        public string? from { get; set; }
+    }
+
+    /// <summary>
+    /// A signal that a rule sends. It goes the same way as one of the game.
+    /// </summary>
+    /// <author>h.adachi (STUDIO MeowToon)</author>
+    [UnityEngine.Scripting.Preserve]
+    public class RequestSignal {
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // public Properties [noun, adjective]
+
+        /// <summary>The name of the signal, the trigger of the rules that hear it.</summary>
+        public string id { get; set; } = string.Empty;
+
+        /// <summary>How many seconds of play go by before it. 0 is right after the rules of the signal of now.</summary>
+        public float after { get; set; }
     }
 
     /// <summary>
@@ -627,17 +659,22 @@ namespace Germio.Model {
             return made;
         }
 
+        /// <summary>Puts the values of another State over these. A value that is not there stays, and so do the node and the team.</summary>
+        public void PutOver(State from) {
+            foreach (var one in from.flags)       { this.flags[one.Key] = one.Value; }
+            foreach (var one in from.counters)    { this.counters[one.Key] = one.Value; }
+            foreach (var one in from.inventory)   { this.inventory[one.Key] = one.Value; }
+            foreach (var one in from.persistence) { this.persistence[one.Key] = one.Value; }
+        }
+
         /// <summary>Makes all values those of another State. The node and the team stay.</summary>
         public void TakeValues(State from) {
             if (ReferenceEquals(objA: from, objB: this)) { return; }
             this.flags.Clear();
-            foreach (var one in from.flags)       { this.flags[one.Key] = one.Value; }
             this.counters.Clear();
-            foreach (var one in from.counters)    { this.counters[one.Key] = one.Value; }
             this.inventory.Clear();
-            foreach (var one in from.inventory)   { this.inventory[one.Key] = one.Value; }
             this.persistence.Clear();
-            foreach (var one in from.persistence) { this.persistence[one.Key] = one.Value; }
+            PutOver(from: from);
         }
     }
 

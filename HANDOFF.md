@@ -22,7 +22,7 @@ State on 2026-12-31, checked against the code.
 | 3 | The Package move | `stemic` and `flugi` take `germio` in through the Package Manager; `tropika` names the package and still holds its submodule line (`TASK-005`, `TASK-097`) |
 | 4 | An NPC in the body of a player | Built: `InputMapper` reads every button through `IButtonState`, and `UseButtonSet` points the buttons at a `ButtonSet` (`TASK-070`, `TASK-100`). The NPC of `modio` runs this way in `stemic`. Not built: `TASK-071` to `TASK-075` |
 | 5 | The play of the master as data | Built: the record, its numbers, the meter, the trace, and the play back of a trace (`TASK-101`, `102`, `104`, `105`, `110`, `111`). Not built: the part in the scene (`TASK-103`) |
-| 6 | The tests | 1,098 in `Tests~/CoreTests` (with the 115 of `Tests~/ModelTests`), 106 in `Tests~/ConventionTests`: all pass (2026-12-31). 185 in `Editor`: all pass (2026-12-31) |
+| 6 | The tests | 1,153 in `Tests~/CoreTests` (with the 115 of `Tests~/ModelTests`), 106 in `Tests~/ConventionTests`: all pass (2026-12-31). 208 in `Editor`: all pass (2026-12-31) |
 
 ## Next move
 
@@ -30,7 +30,7 @@ State on 2026-12-31, checked against the code.
 
 **In thought, and not a task:** the climb goes into Germio, with a value of each block that says if a hand holds on it. Read `docs/climb_draft.md`. Its section 5 has what the master has to settle, and row 1 of it is the next question.
 
-**The rules in JSON (2026-12-31):** `TASK-124` to `TASK-129` are made with tests, and `tropika` goes by them. `keep`, the rules of a node above and `KeepNow` were played on a phone with `tropika`, and all was good. `TASK-129` came after that. No game uses `next`, `_on_every_second`, `TouchSignal`, `GoneSignal` or `SceneReader` yet. `stemic`, `flugi` and `sn2` were not built with it.
+**The rules in JSON (2026-12-31):** `TASK-124` to `TASK-130` are made with tests, and `tropika` goes by them. `keep`, the rules of a node above and `KeepNow` were played on a phone with `tropika`, and all was good. `TASK-129` and `TASK-130` came after that. `stemic` goes by the rules and by `next` too, and plays itself in Unity with no fault. No game uses `_on_every_second`, `TouchSignal`, `GoneSignal`, `SceneReader` or the three things of `TASK-130` yet. `sn2` is the next game to go by the rules.
 
 **Then**, each on its own GO of the master:
 

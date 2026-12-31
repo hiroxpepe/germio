@@ -28,7 +28,7 @@ describe('command_to_form_state', () => {
     test('reads an update_counter command into key, delta, and op', () => {
         const command = { update_counter: { key: 'score', delta: 10, op: 'Add' } };
         const state = command_to_form_state(command);
-        expect(state.update_counter).toEqual({ enabled: true, key: 'score', delta: 10, op: 'Add' });
+        expect(state.update_counter).toEqual({ enabled: true, key: 'score', from: '', delta: 10, op: 'Add' });
     });
 
     test('reads more than one field set on the same command at once', () => {

@@ -36,6 +36,19 @@ namespace Germio.Core {
         HashSet<Rule> _fired = new HashSet<Rule>();
 
         /// <summary>
+        /// The signals that rules have asked for: those that come right after the one of now, and those that have to wait.
+        /// </summary>
+        readonly Queue<string> _soon = new Queue<string>(capacity: 32);
+
+        /// <inheritdoc cref="_soon"/>
+        readonly SignalClock _later = new SignalClock();
+
+        /// <summary>
+        /// True while the signals of _soon are sent.
+        /// </summary>
+        bool _is_sending;
+
+        /// <summary>
         /// True when the history is not the same as in the file.
         /// </summary>
         bool _is_history_new;
@@ -127,6 +140,7 @@ namespace Germio.Core {
                     foreach (Rule rule in node.rules) { 
                         Evaluator.ReadAhead(condition: rule.condition);
                         if (rule.once) { most++; }
+                        if (rule.command?.update_counter?.from != null) { KeptValues.ReadAhead(name: rule.command.update_counter.from); }
                     }
                     foreach (Next next in node.next) { Evaluator.ReadAhead(condition: next.condition); }
                 }
@@ -164,15 +178,16 @@ namespace Germio.Core {
         /// </summary>
         /// <param name="loaded">What was read from the disk, or null.</param>
         /// <param name="is_entered">True when this game, in this run, wrote the snapshot for this very scene.</param>
-        public void BeginSnapshot(Snapshot? loaded, bool is_entered = false) {
+        /// <param name="node_id">The node of the scene, whose own first values are taken too. Null when it is not known.</param>
+        public void BeginSnapshot(Snapshot? loaded, bool is_entered = false, string? node_id = null) {
             _first ??= _scenario.initial_state.DeepCopy();
             if (loaded == null) {
-                loaded = new Snapshot { state = _first.DeepCopy() };
+                loaded = new Snapshot { state = firstOf(node_id: node_id) };
             } else if (!is_entered) {
-                loaded.state = firstWithKept(from: loaded.state, is_full: false);
+                loaded.state = firstWithKept(from: loaded.state, node_id: node_id, is_full: false);
             }
             SetSnapshot(snapshot: loaded);
-            _fired.Clear();
+            forget();
             _is_history_new = false;
         }
 
@@ -181,11 +196,11 @@ namespace Germio.Core {
         /// </summary>
         /// <param name="node_id">The node.</param>
         public void EnterNode(string node_id) {
-            // The values begin again, so the rules that fire once do too.
-            _fired.Clear();
+            // The values begin again, so the rules that fire once do too, and what waits is of the scene before.
+            forget();
             if (_snapshot != null) {
                 // A store that did not begin by BeginSnapshot has no first values to go back to.
-                if (_first != null) { _scenario.initial_state.TakeValues(from: firstWithKept(from: _scenario.initial_state, is_full: true)); }
+                if (_first != null) { _scenario.initial_state.TakeValues(from: firstWithKept(from: _scenario.initial_state, node_id: node_id, is_full: true)); }
                 _snapshot.state.current_node = node_id;
             }
             _scenario.initial_state.current_node = node_id;
@@ -281,7 +296,8 @@ namespace Germio.Core {
                 _way = null;
                 TransitionRequested?.Invoke(target_id);
             }
-            return is_away;
+            // They come after all rules of the signal. When it went to another scene, that scene has forgotten them.
+            return (_depth == 0 && !is_away && _soon.Count > 0 && sendSoon()) || is_away;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -380,6 +396,26 @@ namespace Germio.Core {
         }
 
         /// <summary>
+        /// Puts down a signal that a rule asks for. Called by Executor for request_signal.
+        /// </summary>
+        /// <param name="id">The name of the signal.</param>
+        /// <param name="after">In how many seconds of play it is sent. 0 is right after the rules of the signal of now.</param>
+        public void RequestSignal(string id, float after) {
+            if (after > 0f) { _later.Add(id: id, after: after); } else { _soon.Enqueue(item: id); }
+        }
+
+        /// <summary>
+        /// Lets time go by for the signals that wait, and sends those whose time has come. GameSystem calls it in each frame.
+        /// </summary>
+        /// <param name="seconds">The time of the frame. In a pause it is 0.</param>
+        public void StepSignals(float seconds) {
+            _later.Step(seconds: seconds);
+            while (_later.Take(id: out string id)) {
+                if (DispatchTrigger(trigger_id: id)) { return; }
+            }
+        }
+
+        /// <summary>
         /// Takes all entries out of the history. Called by Executor for reset_history.
         /// </summary>
         public void ClearHistory() {
@@ -432,10 +468,52 @@ namespace Germio.Core {
         // private Methods [verb]
 
         /// <summary>
+        /// The values that a node starts with: those of the scenario, and over them those of each node on the way down to it.
+        /// </summary>
+        State firstOf(string? node_id) {
+            State made = _first!.DeepCopy();
+            var path = new List<Node>();
+            if (node_id == null || !findPath(node: _scenario.root, node_id: node_id, path: path)) { return made; }
+            for (int i = path.Count - 1; i >= 0; i--) {
+                if (path[i].initial_state != null) { made.PutOver(from: path[i].initial_state!); }
+            }
+            return made;
+        }
+
+        /// <summary>
+        /// Forgets which rules have fired, and the signals that wait.
+        /// </summary>
+        void forget() {
+            _fired.Clear();
+            _soon.Clear();
+            _is_sending = false;
+            _later.Clear();
+        }
+
+        /// <summary>
+        /// Sends the signals that rules have asked for with no time, one after the other. It stops when one of them goes to another scene, or when they go round for ever.
+        /// </summary>
+        /// <returns>True when one went to another scene.</returns>
+        bool sendSoon() {
+            const int MOST = 16;
+            if (_is_sending) { return false; }
+            _is_sending = true;
+            bool is_away = false;
+            try {
+                for (int i = 0; i < MOST && !is_away && _soon.Count > 0; i++) { is_away = DispatchTrigger(trigger_id: _soon.Dequeue()); }
+                if (_soon.Count > 0 && !is_away) { Germio.GermioLog.Write(message: $"[Germio Store] signals send one another for ever, so '{_soon.Peek()}' is not sent"); }
+            } finally {
+                _soon.Clear();
+                _is_sending = false;
+            }
+            return is_away;
+        }
+
+        /// <summary>
         /// The values that the scenario starts with, with those that are kept put over them.
         /// </summary>
-        State firstWithKept(State from, bool is_full) {
-            State made = _first!.DeepCopy();
+        State firstWithKept(State from, string? node_id, bool is_full) {
+            State made = firstOf(node_id: node_id);
             made.current_node = from.current_node;
             made.current_team = from.current_team;
             KeptValues.Copy(names: _scenario.keep, from: from, to: made, is_full: is_full);

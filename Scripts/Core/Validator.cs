@@ -182,6 +182,11 @@ namespace Germio.Core {
     ///   V038: a name in keep is not the name of a value (Error)
     ///   V039: a name in keep is not in initial_state (Warning)
     ///   V040: an entry of next has no condition, and no rule goes there (Warning)
+    ///   V041: update_counter.from with a delta of 0 or none (Error)
+    ///   V042: update_counter.from is not the name of a number (Error)
+    ///   V043: update_counter.from names a number that initial_state does not have (Warning)
+    ///   V044: request_signal has no id, or an after below 0 (Error)
+    ///   V045: a value in keep has a first value in a node too (Warning)
     /// 
     /// Phase 5.8 v2 fix6 changes:
     ///   - V010 now also recognises reset_flags / reset_counters / reset_inventory
@@ -317,6 +322,9 @@ namespace Germio.Core {
             // V038 & V039: the names of the values that are kept.
             checkKeptNames(scenario: scenario, results: results);
 
+            // V045: the first values of a node that are kept too.
+            checkLevelValues(scenario: scenario, nodes: all_nodes, results: results);
+
             // V012: Circular transition chain detection (via next[]).
             checkCircularTransitions(
                 node_map: node_map,
@@ -376,6 +384,12 @@ namespace Germio.Core {
             List<ValidationResult> results,
             IReadOnlyCollection<string>? known_actors = null,
             IReadOnlyDictionary<string, IReadOnlyCollection<string>>? known_needs = null, bool has_rules_above = false, HashSet<string>? ways = null) {
+
+            // The names that are there only in this node, and in those under it.
+            if (node.initial_state != null) {
+                state = state.DeepCopy();
+                state.PutOver(from: node.initial_state);
+            }
 
             // Where the rules of the nodes above go to.
             HashSet<string> ways_above = ways ?? new HashSet<string>();
@@ -517,6 +531,8 @@ namespace Germio.Core {
                             location:       new Location { JSONPath = $"$.root..[?(@.id='{node.id}')].rules[{rule.id}]" }));
                     }
 
+                    checkNewWords(rule: rule, state: state, location: new Location { JSONPath = $"$.root..[?(@.id='{node.id}')].rules[{rule.id}].command" }, results: results);
+
                     // V027: request_notify is empty or whitespace-only
                     if (rule.command?.request_notify != null &&
                         string.IsNullOrWhiteSpace(rule.command.request_notify)) {
@@ -649,6 +665,7 @@ namespace Germio.Core {
                          rule.command.record_event == null &&
                          rule.command.update_need == null &&
                          rule.command.request_deed == null &&
+                         rule.command.request_signal == null &&
                          !rule.command.reset_flags &&
                          !rule.command.reset_counters &&
                          !rule.command.reset_inventory &&
@@ -863,19 +880,90 @@ namespace Germio.Core {
                         location:       location));
                     continue;
                 }
-                bool is_there = group switch {
-                    "flags"     => state.flags.ContainsKey(key),
-                    "counters"  => state.counters.ContainsKey(key),
-                    "inventory" => state.inventory.ContainsKey(key),
-                    _           => state.persistence.ContainsKey(key)
-                };
-                if (is_there) { continue; }
+                if (hasValue(state: state, group: group, key: key)) { continue; }
                 results.Add(new ValidationResult(
                     level:          ValidationLevel.Warning,
                     rule_id:        "V039",
                     message:        $"keep holds '{name}', and initial_state.{group} has no '{key}'.",
                     cause_detail:   "A name with one wrong letter keeps nothing, and nothing else would say so.",
                     fix_suggestion: $"Put '{key}' into initial_state.{group} with its first value, or put the name right.",
+                    location:       location));
+            }
+        }
+
+        /// <summary>
+        /// V045: a value that is kept, in the first values of a node.
+        /// </summary>
+        static void checkLevelValues(Scenario scenario, List<Node> nodes, List<ValidationResult> results) {
+            foreach (Node node in nodes) {
+                if (node.initial_state == null) { continue; }
+                foreach (string name in scenario.keep) {
+                    if (!KeptValues.Read(name: name, group: out string group, key: out string key) || !hasValue(state: node.initial_state, group: group, key: key)) { continue; }
+                    results.Add(new ValidationResult(
+                        level:          ValidationLevel.Warning,
+                        rule_id:        "V045",
+                        message:        $"Node '{node.id}' gives a first value to '{name}', which is in keep.",
+                        cause_detail:   "What is kept stands over the first values of a node, so this one is taken only when the game was never played before.",
+                        fix_suggestion: $"Take '{name}' out of keep, or out of this node. To give it a value at each start of the node, use a rule with the trigger _on_enter_node.",
+                        location:       new Location { JSONPath = $"$.root..[?(@.id='{node.id}')].initial_state" }));
+                }
+            }
+        }
+
+        /// <summary>
+        /// True when a State has a value with this name.
+        /// </summary>
+        static bool hasValue(State state, string group, string key) {
+            return group switch {
+                "flags"     => state.flags.ContainsKey(key),
+                "counters"  => state.counters.ContainsKey(key),
+                "inventory" => state.inventory.ContainsKey(key),
+                _           => state.persistence.ContainsKey(key)
+            };
+        }
+
+        /// <summary>
+        /// V041 to V044: a number that comes from another one, and a signal that a rule sends.
+        /// </summary>
+        static void checkNewWords(Rule rule, State state, Location location, List<ValidationResult> results) {
+            string? from = rule.command?.update_counter?.from;
+            if (from != null) {
+                bool is_number = KeptValues.Read(name: from, group: out string group, key: out string key) && group is "counters" or "inventory";
+                if (!is_number) {
+                    results.Add(new ValidationResult(
+                        level:          ValidationLevel.Error,
+                        rule_id:        "V042",
+                        message:        $"Rule '{rule.id}' takes a number from '{from}', which is not the name of a number.",
+                        cause_detail:   "Only counters and inventory hold numbers. It counts as 0, so the rule changes nothing.",
+                        fix_suggestion: "Write it as in counters.time.",
+                        location:       location));
+                } else if (!hasValue(state: state, group: group, key: key)) {
+                    results.Add(new ValidationResult(
+                        level:          ValidationLevel.Warning,
+                        rule_id:        "V043",
+                        message:        $"Rule '{rule.id}' takes a number from '{from}', and initial_state.{group} has no '{key}'.",
+                        cause_detail:   "It counts as 0 till a rule makes it.",
+                        fix_suggestion: $"Put '{key}' into initial_state.{group}, or put the name right.",
+                        location:       location));
+                }
+                if (rule.command!.update_counter!.delta == 0f) {
+                    results.Add(new ValidationResult(
+                        level:          ValidationLevel.Error,
+                        rule_id:        "V041",
+                        message:        $"Rule '{rule.id}' takes a number from '{from}', and its delta is 0 or not there.",
+                        cause_detail:   "The change is that number times delta, so it is always 0.",
+                        fix_suggestion: "Write delta 1 to take the number as it is.",
+                        location:       location));
+                }
+            }
+            RequestSignal? signal = rule.command?.request_signal;
+            if (signal != null && (string.IsNullOrWhiteSpace(value: signal.id) || signal.after < 0f)) {
+                results.Add(new ValidationResult(
+                    level:          ValidationLevel.Error,
+                    rule_id:        "V044",
+                    message:        $"Rule '{rule.id}' sends a signal with {(signal.after < 0f ? "a time under 0" : "no name")}.",
+                    cause_detail:   "No rule hears a signal with no name, and no signal is sent before now.",
+                    fix_suggestion: "Give it the trigger of a rule as its id, and an after of 0 or more.",
                     location:       location));
             }
         }

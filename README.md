@@ -89,6 +89,7 @@ mindmap
       request_notify
       set_persistence
       record_event
+      request_signal
     Next
       target_id
       condition
@@ -289,6 +290,7 @@ classDiagram
         +string name
         +string kind
         +string scene
+        +State initial_state
         +List~Node~ children
         +List~Next~ next
         +List~Rule~ rules
@@ -319,6 +321,7 @@ classDiagram
         +string request_notify
         +SetPersistence set_persistence
         +RecordEvent record_event
+        +RequestSignal request_signal
     }
     class UpdateNeed {
         +string key

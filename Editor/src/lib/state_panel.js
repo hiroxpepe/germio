@@ -2,7 +2,9 @@
 // as a plain list with an add-row form. Wired to node_editing.js's
 // set_state_entry / remove_state_entry so the actual data changes
 // stay in the already-tested library, not duplicated here. The button
-// kept / not kept says if a value goes from scene to scene.
+// kept / not kept says if a value goes from scene to scene. With no
+// `keep` (null) it shows the first values of one node: these have no
+// current_node, and what is kept is said at one place only.
 import { set_state_entry, remove_state_entry } from './node_editing.js';
 import { escape_html, escape_attr } from './escape.js';
 
@@ -16,11 +18,11 @@ function parse_value(category, raw) {
 
 export function render_state_panel(container, state, on_change, keep = [], on_keep = null) {
     container.innerHTML = `
-    <div>
+    ${keep === null ? '' : `<div>
       <label>current_node</label>
       <input type="text" data-field="current_node" value="${escape_attr(state.current_node || '')}" />
       <button data-action="save-current-node">Save</button>
-    </div>
+    </div>`}
     ${CATEGORIES.map(category => `
     <div>
       <div class="section-label">${category}</div>
@@ -32,7 +34,7 @@ export function render_state_panel(container, state, on_change, keep = [], on_ke
   `).join('')}
   `;
 
-    container.querySelector('[data-action="save-current-node"]').addEventListener('click', () => {
+    container.querySelector('[data-action="save-current-node"]')?.addEventListener('click', () => {
         if (!on_change) return;
         on_change({ ...state, current_node: container.querySelector('[data-field="current_node"]').value });
     });
@@ -41,13 +43,13 @@ export function render_state_panel(container, state, on_change, keep = [], on_ke
         const list_el = container.querySelector(`[data-list="${category}"]`);
         list_el.innerHTML = Object.entries(state[category]).map(([key, value]) => `
       <div data-entry-category="${category}" data-entry-key="${escape_attr(key)}">
-        ${escape_html(key)}: ${escape_html(String(value))} <button data-action="keep">${keep.includes(`${category}.${key}`) ? 'kept' : 'not kept'}</button> <button data-action="remove">remove</button>
+        ${escape_html(key)}: ${escape_html(String(value))} ${keep === null ? '' : `<button data-action="keep">${keep.includes(`${category}.${key}`) ? 'kept' : 'not kept'}</button>`} <button data-action="remove">remove</button>
       </div>
     `).join('');
 
         list_el.querySelectorAll('[data-entry-category]').forEach((row) => {
             const name = `${category}.${row.dataset.entryKey}`;
-            row.querySelector('[data-action="keep"]').addEventListener('click', () => {
+            row.querySelector('[data-action="keep"]')?.addEventListener('click', () => {
                 if (on_keep) on_keep(keep.includes(name) ? keep.filter((one) => one !== name) : [...keep, name]);
             });
             row.querySelector('[data-action="remove"]').addEventListener('click', () => {

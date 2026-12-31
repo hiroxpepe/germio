@@ -126,6 +126,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-127 [PHASE-XX] [PLAN-XX]: Let an entry of next go to its node when its condition is true
 + [~] TASK-128 [PHASE-XX] [PLAN-XX]: Add signals for a second, a touch and a thing that is gone
 + [~] TASK-129 [PHASE-XX] [PLAN-XX]: Let a rule with once go the same way as the values of its scene
++ [~] TASK-130 [PHASE-XX] [PLAN-XX]: Let the JSON say what `sn2` needs, so that no rule of play stays in C#
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3350,3 +3351,21 @@ All six were seen as faults in the tests first. The four games have no rule with
 Open: `history.time_since` gives the time at which a thing was, and not the time since then. That time begins again from 0 with each start of the game. No game uses it.
 
 **Done, once**: a game with a rule with `once` is played in Unity.
+
+### TASK-130
+
+Put in on 2026-12-31, on the GO of the master, who said: all rules of play go into the JSON of Germio. The rules of `sn2` were written as JSON first, and three things could not be said. How they work is in `docs/dsl_spec.md`, 1.5 to 1.7.
+
+| No. | What a game needs | Before | Now |
+| --- | --- | --- | --- |
+| 1 | One level needs five keys, and the others three | A rule for each level, and nothing when the game began right there | `initial_state` in the node |
+| 2 | Points for the time that is left | Only C# could do it | `from` in `update_counter` |
+| 3 | Safe for one second after a blow | Only C# could do it, since `_on_every_second` is not one second after the blow | `request_signal` with `after` |
+| 4 | Three things that hit, and one answer to them | The same rules three times | `request_signal` with no time |
+| 5 | A fault in the file | It was seen only by one who opened the Dashboard | The Console tells of each error when a scene begins in the editor |
+
+A fault of the browser editor was seen on the way. It wrote `Subtract`, and the game knows `Sub`. A rule with `Sub` that was opened and saved there came out as `Add`. Both are right now.
+
+The three things make no memory in the middle of a play. The four games go as before: 6,000 scenes with signals by chance are the same.
+
+**Done, once**: `sn2` goes by them and is played in Unity.

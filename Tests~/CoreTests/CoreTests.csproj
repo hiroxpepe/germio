@@ -52,6 +52,7 @@
     <Compile Include="..\..\Scripts\Core\WallPush.cs" />
     <Compile Include="..\..\Scripts\Core\SafeFile.cs" />
     <Compile Include="..\..\Scripts\Core\KeptValues.cs" />
+    <Compile Include="..\..\Scripts\Core\SignalClock.cs" />
     <Compile Include="..\..\Scripts\Core\EverySecond.cs" />
     <Compile Include="..\..\Scripts\Core\OldWords.cs" />
     <Compile Include="..\..\Scripts\Core\Storage.cs" />
@@ -131,6 +132,7 @@
     <Compile Include="NextMovesTests.cs" />
     <Compile Include="MoreSignalsTests.cs" />
     <Compile Include="OnceTests.cs" />
+    <Compile Include="LevelWordsTests.cs" />
     <Compile Include="OldFingersTests.cs" />
     <Compile Include="SoundPlacesTests.cs" />
     <Compile Include="TurnStepTests.cs" />

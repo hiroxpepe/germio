@@ -1,6 +1,6 @@
 // A JavaScript mirror of germio's real Validator.cs, covering every
 // STRUCTURAL rule (one that needs no DSL parser to check): V004-V012,
-// V020-V027, V038 to V040. V001/V002/V003 (undefined flag/counter/inventory keys)
+// V020-V027, V038 to V045. V001/V002/V003 (undefined flag/counter/inventory keys)
 // and V009 (a condition's own DSL syntax) are NOT ported here — those
 // need the real ExprLexer/ExprParser, which is its own, much bigger
 // piece of work, left for later. This file is a deliberate mirror,
@@ -8,6 +8,9 @@
 // this file can drift from it over time unless kept in sync by hand.
 
 import { set_kinds } from './command_kinds.js';
+import { put_over } from './scenario_file.js';
+
+const GROUPS = ['flags', 'counters', 'inventory', 'persistence'];
 
 const MAX_NODE_DEPTH = 10;
 const WARNING_NODE_DEPTH = 5;
@@ -24,6 +27,7 @@ export function validate_scenario(scenario) {
     check_duplicate_scenes(scenario.root, results);
     check_circular_transitions(scenario.root, results);
     check_kept_names(scenario.keep || [], scenario.initial_state, results);
+    check_level_values(scenario.root, scenario.keep || [], results);
     walk_node(scenario.root, results, 0, [], scenario.initial_state);
     return results;
 }
@@ -50,11 +54,39 @@ function check_kept_names(names, state, results) {
     for (const name of names) {
         const parts = name.split('.');
         const [group, key] = parts;
-        if (parts.length !== 2 || !key || !['flags', 'counters', 'inventory', 'persistence'].includes(group)) {
+        if (parts.length !== 2 || !key || !GROUPS.includes(group)) {
             push(results, 'V038', 'Error', `keep holds '${name}', which is not the name of a value.`);
         } else if (!Object.prototype.hasOwnProperty.call(state[group] || {}, key)) {
             push(results, 'V039', 'Warning', `keep holds '${name}', and initial_state.${group} has no '${key}'.`);
         }
+    }
+}
+
+// V045: a value that is kept, in the first values of a node.
+function check_level_values(node, keep, results) {
+    for (const group of GROUPS) {
+        for (const key of Object.keys(node.initial_state?.[group] || {})) {
+            if (keep.includes(`${group}.${key}`)) push(results, 'V045', 'Warning', `Node '${node.id}' gives a first value to '${group}.${key}', which is in keep.`);
+        }
+    }
+    for (const child of node.children) check_level_values(child, keep, results);
+}
+
+// V041 to V044: a number that comes from another one, and a signal that a rule sends.
+function check_new_words(rule, state, results) {
+    const { from, delta } = rule.command?.update_counter ?? {};
+    if (from !== undefined && from !== null) {
+        const [group, key, more] = from.split('.');
+        if (!['counters', 'inventory'].includes(group) || !key || more !== undefined) {
+            push(results, 'V042', 'Error', `Rule '${rule.id}' takes a number from '${from}', which is not the name of a number.`);
+        } else if (!Object.prototype.hasOwnProperty.call(state[group] || {}, key)) {
+            push(results, 'V043', 'Warning', `Rule '${rule.id}' takes a number from '${from}', and initial_state.${group} has no '${key}'.`);
+        }
+        if (!delta) push(results, 'V041', 'Error', `Rule '${rule.id}' takes a number from '${from}', and its delta is 0 or not there.`);
+    }
+    const signal = rule.command?.request_signal;
+    if (signal && (!signal.id?.trim() || signal.after < 0)) {
+        push(results, 'V044', 'Error', `Rule '${rule.id}' sends a signal with ${signal.after < 0 ? 'a time under 0' : 'no name'}.`);
     }
 }
 
@@ -84,6 +116,8 @@ function check_duplicate_scenes(node, results, seen = new Set()) {
 }
 
 function walk_node(node, results, depth, ancestors, state, has_rules_above = false, ways_above = []) {
+    // The names that are there only in this node, and in those under it.
+    if (node.initial_state) state = put_over(state, node.initial_state);
     const ways = [...ways_above, ...node.rules.map((rule) => rule.command?.request_transition)];
     // V011: a dead end (no rules, no next, no children). A rule of a node above works here too.
     if (!has_rules_above && node.rules.length === 0 && node.next.length === 0 && node.children.length === 0) {
@@ -136,6 +170,8 @@ function walk_node(node, results, depth, ancestors, state, has_rules_above = fal
         if (!rule.once && rule.command && rule.command.set_flag) {
             push(results, 'V008', 'Warning', `Rule '${rule.id}' in node '${node.id}' has once=false with set_flag.`);
         }
+
+        check_new_words(rule, state, results);
 
         // V027: request_notify is empty or whitespace-only.
         if (rule.command && rule.command.request_notify !== undefined &&

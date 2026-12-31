@@ -92,6 +92,50 @@ a coin in it, put a flag in `keep` and ask for it in the `condition`. See
 pattern 3.5 of `docs/dsl_cookbook.md`. `reset_flags` gives the box back
 in a new game.
 
+### 1.5 The first values of one level (TASK-130)
+
+A node may have an `initial_state` of its own, with `flags`, `counters`,
+`inventory` and `persistence`. It holds only what is not the same as above.
+
+| No. | Point | What happens |
+| --- | --- | --- |
+| 1 | The same name stands at two places | The nearer one is taken: the node, then the nodes above it, then the `initial_state` of the file |
+| 2 | When it is used | On the way in, and when the game begins right in that scene in Unity. A scene that is read again gets the values that it began with |
+| 3 | The value is in `keep` | What was kept stands over it. V045 tells of it |
+| 4 | A `condition` asks for a name that only this node has | It is right in this node and in those under it. In any other one V001 to V003 tell of it |
+
+### 1.6 A number that comes from another one (TASK-130)
+
+`update_counter` may have `from`, the name of a number such as
+`counters.time` or `inventory.key`. The change is that number times
+`delta`. So `"key": "score", "from": "counters.time", "delta": 10` gives
+10 points for each second that is left. With `"op": "Set"` and a `delta` of
+1 it is a copy. A `condition` only sets two values side by side.
+
+| No. | Point | What happens |
+| --- | --- | --- |
+| 1 | `from` with no `delta` | An error (V041), since the change is always 0 |
+| 2 | `from` is not the name of a number | An error (V042), and it counts as 0 |
+| 3 | `initial_state` does not have that number | A warning (V043), and it counts as 0 |
+
+### 1.7 A signal that a rule sends (TASK-130)
+
+`request_signal` sends a signal of its own. `id` is its name, and `after`
+is how many seconds go by before it.
+
+| No. | Point | What happens |
+| --- | --- | --- |
+| 1 | `after` is more than 0 | The signal comes when that time is over. In a pause the time stops |
+| 2 | `after` is 0, or is not there | It comes after all rules of the signal of now, before anything else of the game. So two signals can share one group of rules |
+| 3 | A rule goes to a scene | It is not sent. The same is true for all that wait when a scene ends, or is read again |
+| 4 | More than one waits | The one whose time is first. With the same time, the one that was asked for first |
+| 5 | Signals with `after` 0 send one another for ever | It stops after 16, and the log says so |
+| 6 | It has no `id`, or an `after` below 0 | An error (V044) |
+| 7 | A rule with `_on_enter_node` asks for one with a time | It is lost, since the scene begins after that. Ask for it by a signal of the scene |
+
+In the Unity editor, each error of the file is put into the Console when a
+scene begins. The warnings stand in the Dashboard only.
+
 ---
 
 ## 2. EBNF Grammar
@@ -437,7 +481,7 @@ The AST nodes are set out in `ExprAST.cs`:
 | `Scripts/Core/ExprParser.cs` | `Germio.Core` | builds a parse tree, following the EBNF, top-down |
 | `Scripts/Core/ExprAST.cs` | `Germio.Core` | the tree of AST node types |
 | `Scripts/Core/Evaluator.cs` | `Germio.Core` | checks the AST (given the state, and the history) |
-| `Scripts/Core/Validator.cs` | `Germio.Core` | checks the structure and the meaning (V000-V040, with some gaps) |
+| `Scripts/Core/Validator.cs` | `Germio.Core` | checks the structure and the meaning (V000-V045, with some gaps) |
 
 ---
 

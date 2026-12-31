@@ -47,6 +47,9 @@ test suite.
 | something in each second, a touch, a thing that is gone | `trigger`: `_on_every_second`, or the name in `TouchSignal` or `GoneSignal` | Pattern 8.3 |
 | the same rule in all levels | a rule of the node above them | `"id": "levels", "rules": [ … ], "children": [ … ]` (`dsl_spec.md`, 1.1) |
 | a value that goes from scene to scene, and stays when the game ends | `keep`, beside `initial_state` | `"keep": ["counters.coin", "persistence.player_name"]` |
+| a first value that one level has for itself | `initial_state` in the node | `"initial_state": { "counters": { "need": 5 } }` (Pattern 8.4) |
+| points that come from another number | `from` in `update_counter` | `{ "key": "score", "from": "counters.time", "delta": 10 }` (Pattern 8.4) |
+| something some seconds later, or one group of rules for two signals | `command.request_signal` | `{ "id": "safe_end", "after": 1 }` (Pattern 8.4) |
 | a one-time UI notify (e.g. a "Level Clear!" message) | `command.request_notify` | `"command": { "request_notify": "level_clear" }` |
 | clear every flag, counter, item, or the history (a new game) | `command.reset_flags`, `reset_counters`, `reset_inventory`, `reset_history` | `"command": { "reset_flags": true }` (Pattern 8.1) |
 | a thing that is there one time in the whole game | a flag in `keep`, and a `condition` that asks for it | `"condition": "!flags.box_open"` (Pattern 3.5) |
@@ -3692,3 +3695,87 @@ level, and `coin` goes on, so the two are apart.
   the whole game
 + wrong: `counters.time == 0` — write `<= 0`, so that a jump over 0 is no
   trouble
+
+---
+
+### Pattern 8.4 — a blow, one safe second, and points for the time left
+
+**Aim**: a ball takes one life and a bomb takes two. After a blow the cat
+is safe for one second. At the goal each second that is left gives 10
+points. The second level needs five coins, and all others need three.
+
+**The key part**: `request_signal`, `from`, and an `initial_state` in the
+node of one level.
+
+**Pattern**:
+
+```json
+{
+  "schema_version": 1,
+  "initial_state": {
+    "flags": { "safe": false, "is_clear": false },
+    "counters": { "life": 10, "coin": 0, "need": 3, "time": 60, "score": 0 },
+    "inventory": {},
+    "current_node": "field",
+    "current_team": "",
+    "persistence": {}
+  },
+  "keep": ["counters.score"],
+  "root": {
+    "id": "levels",
+    "name": "Levels",
+    "kind": "world",
+    "scene": "",
+    "children": [
+      {
+        "id": "field",
+        "name": "The Field",
+        "kind": "level",
+        "scene": "Field",
+        "children": [],
+        "next": [{ "id": "hill", "condition": "flags.is_clear" }],
+        "rules": []
+      },
+      {
+        "id": "hill",
+        "name": "The Hill",
+        "kind": "level",
+        "scene": "Hill",
+        "initial_state": { "counters": { "need": 5 } },
+        "children": [],
+        "next": [],
+        "rules": []
+      }
+    ],
+    "next": [],
+    "rules": [
+      { "id": "ball", "trigger": "hit_ball", "condition": "!flags.safe", "once": false,
+        "command": { "update_counter": { "key": "life", "delta": 1, "op": "Sub" },
+                     "request_signal": { "id": "hit" } } },
+      { "id": "bomb", "trigger": "hit_bomb", "condition": "!flags.safe", "once": false,
+        "command": { "update_counter": { "key": "life", "delta": 2, "op": "Sub" },
+                     "request_signal": { "id": "hit" } } },
+      { "id": "safe", "trigger": "hit", "condition": "", "once": false,
+        "command": { "set_flag": { "key": "safe", "value": true },
+                     "request_signal": { "id": "safe_end", "after": 1 } } },
+      { "id": "safe_end", "trigger": "safe_end", "condition": "", "once": false,
+        "command": { "set_flag": { "key": "safe", "value": false } } },
+      { "id": "goal", "trigger": "goal_touched", "condition": "counters.coin >= counters.need", "once": true,
+        "command": { "update_counter": { "key": "score", "from": "counters.time", "delta": 10, "op": "Add" },
+                     "set_flag": { "key": "is_clear", "value": true } } }
+    ]
+  }
+}
+```
+
+**Why this pattern**: what comes after a blow is written one time, and each
+new thing that hits needs one rule. A new level needs only what is not the
+same.
+
+**Mistakes to avoid**:
+
++ wrong: `"from": "counters.time"` with no `delta`. The change is 0
++ wrong: `request_signal` with a time in a rule with `_on_enter_node`. The
+  scene begins after it, and the signal is lost
++ wrong: `need` in `keep`. What was kept stands over the value of the
+  level

@@ -119,7 +119,7 @@ namespace Germio.Tests.Core {
         [Test]
         public void GameSystem_SendsTheSecond_OnlyWhenItIsReadyAndHere() {
             string text = read("Systems/GameSystem.cs");
-            Assert.That(text, Does.Match(@"if \(!IsReady \|\| IsLeaving\) \{ return; \}\s*for \(int left = _second\.Add\(delta: Time\.deltaTime\); left > 0 && !IsLeaving; left--\)"));
+            Assert.That(text, Does.Match(@"if \(!IsReady \|\| IsLeaving\) \{ return; \}\s*_store\.StepSignals\(seconds: Time\.deltaTime\);\s*for \(int left = _second\.Add\(delta: Time\.deltaTime\); left > 0 && !IsLeaving; left--\)"));
             Assert.That(text, Does.Contain("Publish(signal_id: \"_on_every_second\")"));
         }
 

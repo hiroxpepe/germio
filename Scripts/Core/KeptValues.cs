@@ -16,6 +16,14 @@ namespace Germio.Core {
     /// <author>h.adachi (STUDIO MeowToon)</author>
     public static class KeptValues {
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // private static Fields
+
+        /// <summary>
+        /// The names of numbers that were cut already.
+        /// </summary>
+        static readonly Dictionary<string, (bool IsCounter, string Key)> NUMBERS = new Dictionary<string, (bool IsCounter, string Key)>();
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // public static Methods [verb]
 
         /// <summary>
@@ -49,6 +57,29 @@ namespace Germio.Core {
                     default:          copyOne(from: from.persistence, to: to.persistence, key: key, none: string.Empty, is_full: is_full); break;
                 }
             }
+        }
+
+        /// <summary>
+        /// Gives the number that has this name, such as "counters.time". Its name is cut only the first time, so that a rule makes no memory in play.
+        /// </summary>
+        /// <param name="name">A name of a counter, or of a thing in the inventory.</param>
+        /// <param name="state">Where it is read.</param>
+        /// <returns>0 when there is no such number.</returns>
+        public static float NumberOf(string name, State state) {
+            ReadAhead(name: name);
+            (bool is_counter, string key) = NUMBERS[name];
+            if (is_counter) { return state.counters.TryGetValue(key, out float number) ? number : 0f; }
+            return state.inventory.TryGetValue(key, out int amount) ? amount : 0f;
+        }
+
+        /// <summary>
+        /// Cuts the name of a number before it is needed.
+        /// </summary>
+        /// <param name="name">The name.</param>
+        public static void ReadAhead(string name) {
+            if (NUMBERS.ContainsKey(key: name)) { return; }
+            bool is_right = Read(name: name, group: out string group, key: out string key) && group is "counters" or "inventory";
+            NUMBERS[name] = (group == "counters", is_right ? key : string.Empty);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////

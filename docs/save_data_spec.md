@@ -269,6 +269,7 @@ its values are gone. It has to call `GameSystem.ReadSceneAgain`, or a rule.
 | name | a string | no | "" | the name shown to a player |
 | kind | a string | yes | "" | a type label ("world", "level", "title", "ending", "boss", "shop", or any word you choose) |
 | scene | a string | needed for a leaf | "" | the Unity Scene's own name |
+| initial_state | State? | no | (none) | the first values that hold only in this node and those under it (`docs/dsl_spec.md`, 1.5) |
 | children | `List<Node>` | no | [] | the child nodes (empty means this is a leaf) |
 | next | `List<Next>` | no | [] | where the game goes when a state is reached |
 | rules | `List<Rule>` | no | [] | the rules that work in this node, and in all nodes under it |
@@ -307,9 +308,10 @@ since it changes no saved state:
 | Field | Type | What it is |
 | --- | --- | --- |
 | set_flag | SetFlag? | sets a flag to true or false |
-| update_counter | UpdateCounter? | adds to, takes from, or sets a counter |
+| update_counter | UpdateCounter? | adds to, takes from, or sets a counter. With `from`, the number comes from another value (`docs/dsl_spec.md`, 1.6) |
 | update_inventory | UpdateInventory? | puts an inventory count up or down |
 | request_transition | string? | asks to move to the given Node ID |
+| request_signal | RequestSignal? | sends a signal, right after the rules of now or some seconds later (`docs/dsl_spec.md`, 1.7) |
 | request_notify | string? | asks for a one-time notify; a free-form id the game gives meaning to. Changes no saved state |
 | set_persistence | SetPersistence? | sets one key and value in persistence |
 | record_event | RecordEvent? | records any event you choose, into the History |
