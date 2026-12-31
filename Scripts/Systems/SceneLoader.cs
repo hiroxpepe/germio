@@ -86,13 +86,15 @@ namespace Germio.Systems {
             // Guard: skip unknown nodes and nodes with empty scene names
             if (string.IsNullOrEmpty(scene_name)) { return; }
 
-            // Update current_node in both Scenario.initial_state (legacy compatibility)
-            // and Snapshot.state (the source of truth as of Phase 5.8 v2 fix6).
-            _store.Scenario.initial_state.current_node = target_node_id;
-            if (_store.Snapshot != null) {
-                _store.Snapshot.state.current_node = target_node_id;
-            }
-            _store.MarkDirty();
+            // The values that are kept go into the new node. All others begin again (TASK-125).
+            _store.EnterNode(node_id: target_node_id);
+
+            // Auto-fire _on_enter_node trigger so DSL rules can react to node entry
+            // (e.g. reset_flags on title entry). This is the symmetric counterpart to
+            // external triggers (vol_*, sig_*, signal_btn_*) — internal state changes
+            // also flow through the same Bus/Store dispatch mechanism.
+            _store.DispatchTrigger(trigger_id: "_on_enter_node");
+            _store.WriteFirstValuesOfScene();
 
             // Persist the snapshot so the next scene can resume from this current_node.
             // SYNCHRONOUS write: the next scene's GameSystem will start reading the
@@ -104,12 +106,6 @@ namespace Germio.Systems {
             if (_store.Snapshot != null) {
                 Storage.SaveSnapshot(snapshot: _store.Snapshot, slot: 0);
             }
-
-            // Auto-fire _on_enter_node trigger so DSL rules can react to node entry
-            // (e.g. reset_flags on title entry). This is the symmetric counterpart to
-            // external triggers (vol_*, sig_*, signal_btn_*) — internal state changes
-            // also flow through the same Bus/Store dispatch mechanism.
-            _store.DispatchTrigger(trigger_id: "_on_enter_node");
 
             _load_scene(scene_name);
         }

@@ -1,6 +1,6 @@
 // A JavaScript mirror of germio's real Validator.cs, covering every
 // STRUCTURAL rule (one that needs no DSL parser to check): V004-V012,
-// V020-V027. V001/V002/V003 (undefined flag/counter/inventory keys)
+// V020-V027, V038 and V039. V001/V002/V003 (undefined flag/counter/inventory keys)
 // and V009 (a condition's own DSL syntax) are NOT ported here — those
 // need the real ExprLexer/ExprParser, which is its own, much bigger
 // piece of work, left for later. This file is a deliberate mirror,
@@ -23,6 +23,7 @@ export function validate_scenario(scenario) {
     check_duplicate_node_ids(all_ids, results);
     check_duplicate_scenes(scenario.root, results);
     check_circular_transitions(scenario.root, results);
+    check_kept_names(scenario.keep || [], scenario.initial_state, results);
     walk_node(scenario.root, results, 0, [], scenario.initial_state);
     return results;
 }
@@ -40,6 +41,19 @@ function check_condition_keys(condition, state, node_id, results) {
         if (!Object.prototype.hasOwnProperty.call(state[prefix], key)) {
             const rule_id = prefix === 'flags' ? 'V001' : prefix === 'counters' ? 'V002' : 'V003';
             push(results, rule_id, 'Warning', `Node '${node_id}': ${prefix}.${key} is not defined in initial_state.${prefix}.`);
+        }
+    }
+}
+
+// V038 / V039: each name in keep is that of a value, and initial_state has it.
+function check_kept_names(names, state, results) {
+    for (const name of names) {
+        const parts = name.split('.');
+        const [group, key] = parts;
+        if (parts.length !== 2 || !key || !['flags', 'counters', 'inventory', 'persistence'].includes(group)) {
+            push(results, 'V038', 'Error', `keep holds '${name}', which is not the name of a value.`);
+        } else if (!Object.prototype.hasOwnProperty.call(state[group] || {}, key)) {
+            push(results, 'V039', 'Warning', `keep holds '${name}', and initial_state.${group} has no '${key}'.`);
         }
     }
 }

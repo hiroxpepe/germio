@@ -26,6 +26,22 @@ function sample_json_text() {
     });
 }
 
+describe('keep', () => {
+    test('stays in the file, between initial_state and root', () => {
+        const scenario = parse_scenario(sample_json_text());
+        scenario.keep = ['counters.score'];
+        const text = serialize_scenario(scenario);
+        expect(Object.keys(JSON.parse(text))).toEqual(['schema_version', 'initial_state', 'keep', 'root']);
+        expect(parse_scenario(text).keep).toEqual(['counters.score']);
+    });
+
+    test('is empty for a file without it, and is not written then', () => {
+        const scenario = parse_scenario(sample_json_text());
+        expect(scenario.keep).toEqual([]);
+        expect(JSON.parse(serialize_scenario(scenario))).not.toHaveProperty('keep');
+    });
+});
+
 describe('parse_scenario', () => {
     test('reads schema_version as a number', () => {
         const scenario = parse_scenario(sample_json_text());

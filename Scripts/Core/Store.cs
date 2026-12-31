@@ -26,6 +26,7 @@ namespace Germio.Core {
         string   _base_path;
         bool     _is_dirty;
         int      _ways;
+        State?   _first;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Constructor
@@ -106,7 +107,10 @@ namespace Germio.Core {
             _base_path = base_path;
             var loaded = await Storage.LoadAsync(base_path: base_path);
             IsLoaded = loaded != null;
-            if (loaded != null) { _scenario = loaded; }
+            if (loaded != null) {
+                _scenario = loaded;
+                _first = loaded.initial_state.DeepCopy();
+            }
             _is_dirty = false;
         }
 
@@ -127,32 +131,59 @@ namespace Germio.Core {
                 // flags / counters / inventory / persistence ARE mirrored because they
                 // are domain state that should survive scene reloads (Phase 5.8 v2 intent).
 
-                _scenario.initial_state.flags.Clear();
-                foreach (var kv in snapshot.state.flags) {
-                    _scenario.initial_state.flags[kv.Key] = kv.Value;
-                }
-                _scenario.initial_state.counters.Clear();
-                foreach (var kv in snapshot.state.counters) {
-                    _scenario.initial_state.counters[kv.Key] = kv.Value;
-                }
-                _scenario.initial_state.inventory.Clear();
-                foreach (var kv in snapshot.state.inventory) {
-                    _scenario.initial_state.inventory[kv.Key] = kv.Value;
-                }
-                _scenario.initial_state.persistence.Clear();
-                foreach (var kv in snapshot.state.persistence) {
-                    _scenario.initial_state.persistence[kv.Key] = kv.Value;
-                }
+                _scenario.initial_state.TakeValues(from: snapshot.state);
                 Germio.GermioLog.Write(message: $"[Germio Store] SetSnapshot mirrored flags=[{string.Join(",", _scenario.initial_state.flags.Keys)}] to scenario.initial_state (current_node NOT mirrored — Unity Scene is truth)");
             }
         }
 
         /// <summary>
-        /// Begins with a snapshot that was read, or with a fresh one when there is none. A fresh one has a copy of the state that the scenario starts with.
+        /// Begins a scene with a snapshot that was read, or with a fresh one when there is none.
+        /// A scene that a rule went to has the values of its way in. Any other start has the values of the scenario, with those that are kept put over them.
         /// </summary>
         /// <param name="loaded">What was read from the disk, or null.</param>
-        public void BeginSnapshot(Snapshot? loaded) {
-            SetSnapshot(snapshot: loaded ?? new Snapshot { state = _scenario.initial_state.DeepCopy() });
+        /// <param name="is_entered">True when this game, in this run, wrote the snapshot for this very scene.</param>
+        public void BeginSnapshot(Snapshot? loaded, bool is_entered = false) {
+            _first ??= _scenario.initial_state.DeepCopy();
+            if (loaded == null) {
+                loaded = new Snapshot { state = _first.DeepCopy() };
+            } else if (!is_entered) {
+                loaded.state = firstWithKept(from: loaded.state, is_full: false);
+            }
+            SetSnapshot(snapshot: loaded);
+        }
+
+        /// <summary>
+        /// Goes into a node. The values that are kept go with it, and all others begin again.
+        /// </summary>
+        /// <param name="node_id">The node.</param>
+        public void EnterNode(string node_id) {
+            if (_snapshot != null) {
+                // A store that did not begin by BeginSnapshot has no first values to go back to.
+                if (_first != null) { _scenario.initial_state.TakeValues(from: firstWithKept(from: _scenario.initial_state, is_full: true)); }
+                _snapshot.state.current_node = node_id;
+            }
+            _scenario.initial_state.current_node = node_id;
+            MarkDirty();
+        }
+
+        /// <summary>
+        /// Puts the values of now into the snapshot, as those with which the scene begins. It comes after the rules of the way in.
+        /// </summary>
+        public void WriteFirstValuesOfScene() {
+            if (_snapshot == null || _first == null) { return; }
+            _snapshot.state = _scenario.initial_state.DeepCopy();
+            // A value that a rule took away is written down as 0. A name that is not in a file is a new one of the game.
+            KeptValues.Copy(names: _scenario.keep, from: _scenario.initial_state, to: _snapshot.state, is_full: true);
+        }
+
+        /// <summary>
+        /// Puts the values that are kept into the snapshot, before the same scene is read again.
+        /// </summary>
+        /// <returns>False when the game keeps nothing, so nothing has to be written.</returns>
+        public bool KeepValues() {
+            if (_snapshot == null || _scenario.keep.Count == 0) { return false; }
+            KeptValues.Copy(names: _scenario.keep, from: _scenario.initial_state, to: _snapshot.state, is_full: true);
+            return true;
         }
 
         /// <summary>
@@ -373,6 +404,17 @@ namespace Germio.Core {
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private Methods [verb]
+
+        /// <summary>
+        /// The values that the scenario starts with, with those that are kept put over them.
+        /// </summary>
+        State firstWithKept(State from, bool is_full) {
+            State made = _first!.DeepCopy();
+            made.current_node = from.current_node;
+            made.current_team = from.current_team;
+            KeptValues.Copy(names: _scenario.keep, from: from, to: made, is_full: is_full);
+            return made;
+        }
 
         /// <summary>
         /// True when a rule that fires once has fired in this session. A loop, so that a signal makes no memory.

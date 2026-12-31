@@ -44,6 +44,12 @@ namespace Germio.Systems {
         bool _beat;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // private static Fields
+
+        /// <summary>The node that this run of the game went into last. Null till the first way.</summary>
+        static string? _entered_node;
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Events [verb, verb phrase]
 
         /// <summary>
@@ -126,6 +132,15 @@ namespace Germio.Systems {
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Methods [verb]
 
+        /// <summary>
+        /// Reads the scene of now again, from its beginning. The values that are kept stay.
+        /// </summary>
+        public void ReadSceneAgain() {
+            if (_store.KeepValues()) { Storage.SaveSnapshot(snapshot: _store.Snapshot!, slot: 0); }
+            if (IsReady) { _entered_node = _store.Scenario.initial_state.current_node; }
+            LoadScene(sceneName: GetActiveScene().name);
+        }
+
         /// <summary>Fires the Paused event. Called by application Scene controllers.</summary>
         public void FirePaused() {
             GermioLog.Write(message: "[Germio GameSystem] FirePaused relay");
@@ -161,6 +176,13 @@ namespace Germio.Systems {
         protected virtual void abilities_OnStart() { }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // private static Methods [verb]
+
+        // The editor may begin a run with what the run before it left here.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void forgetTheRunBefore() { _entered_node = null; }
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // private Methods [verb]
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -183,6 +205,7 @@ namespace Germio.Systems {
                 load_scene: name => {
                     GermioLog.Write(message: $"[Germio GameSystem] LoadScene('{name}'), resetting timeScale=1");
                     Time.timeScale = 1f;
+                    _entered_node = _store.Scenario.initial_state.current_node;
                     LoadScene(sceneName: name);
                 }
             );
@@ -267,15 +290,15 @@ namespace Germio.Systems {
                 GermioLog.Write(message: $"[Germio GameSystem]   step2 done; snapshot.state.current_node='{ld}'");
             }
 
-            GermioLog.Write(message: "[Germio GameSystem]   step3: BeginSnapshot...");
-            _store.BeginSnapshot(loaded: loaded);
-
             // hotfix9: Unity Scene is the single source of truth for current_node.
             // Override whatever value came from snapshot/germio.json with the result of
             // resolving the active Unity Scene name through ScenarioNavigator.
             string scene_name = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
             string? resolved = ScenarioNavigator.FindNodeIDBySceneName(
                 root: _store.Scenario.root, scene_name: scene_name);
+            GermioLog.Write(message: "[Germio GameSystem]   step3: BeginSnapshot...");
+            _store.BeginSnapshot(loaded: loaded, is_entered: resolved != null && resolved == _entered_node);
+
             if (resolved != null) {
                 _store.Scenario.initial_state.current_node = resolved;
                 GermioLog.Write(message: $"[Germio GameSystem]   step4: Unity scene '{scene_name}' → current_node='{resolved}'");

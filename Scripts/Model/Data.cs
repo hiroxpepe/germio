@@ -53,6 +53,12 @@ namespace Germio.Model {
         /// <summary>The initial state at game start.</summary>
         public State initial_state { get; set; } = new State();
 
+        /// <summary>
+        /// The names of the values that go from scene to scene, and stay when the game ends, such as "counters.coin".
+        /// All others begin again with each scene, with the values of initial_state.
+        /// </summary>
+        public List<string> keep { get; set; } = new List<string>();
+
         /// <summary>The root node of the scenario tree.</summary>
         public Node root { get; set; } = new Node();
     }
@@ -612,6 +618,19 @@ namespace Germio.Model {
             foreach (var one in this.inventory)   { made.inventory[one.Key] = one.Value; }
             foreach (var one in this.persistence) { made.persistence[one.Key] = one.Value; }
             return made;
+        }
+
+        /// <summary>Makes all values those of another State. The node and the team stay.</summary>
+        public void TakeValues(State from) {
+            if (ReferenceEquals(objA: from, objB: this)) { return; }
+            this.flags.Clear();
+            foreach (var one in from.flags)       { this.flags[one.Key] = one.Value; }
+            this.counters.Clear();
+            foreach (var one in from.counters)    { this.counters[one.Key] = one.Value; }
+            this.inventory.Clear();
+            foreach (var one in from.inventory)   { this.inventory[one.Key] = one.Value; }
+            this.persistence.Clear();
+            foreach (var one in from.persistence) { this.persistence[one.Key] = one.Value; }
         }
     }
 

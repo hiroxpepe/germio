@@ -202,6 +202,9 @@ function render() {
         render_state_panel(state_panel_el, scenario.initial_state, (updated_state) => {
             scenario = { ...scenario, initial_state: updated_state };
             commit('initial_state changed');
+        }, scenario.keep, (keep) => {
+            scenario = { ...scenario, keep };
+            commit('keep changed');
         });
     }
 

@@ -22,6 +22,7 @@
 export function parse_scenario(json_text) {
     const scenario = JSON.parse(json_text);
     scenario.initial_state = { flags: {}, counters: {}, inventory: {}, persistence: {}, ...scenario.initial_state };
+    if (scenario.keep === undefined) scenario.keep = [];
     normalize_node(scenario.root);
     return scenario;
 }
@@ -44,12 +45,14 @@ function normalize_rule(rule) {
 /**
  * Turns a Scenario object back into germio.json text, keeping the
  * field order germio.json itself always uses at the top level
- * (schema_version, then initial_state, then root).
+ * (schema_version, then initial_state, then keep, then root). An empty
+ * keep is not written, as a file with no keep means the same.
  */
 export function serialize_scenario(scenario) {
     const ordered = {
         schema_version: scenario.schema_version,
         initial_state: scenario.initial_state,
+        ...(scenario.keep?.length ? { keep: scenario.keep } : {}),
         root: scenario.root,
     };
     return JSON.stringify(ordered, null, 2);

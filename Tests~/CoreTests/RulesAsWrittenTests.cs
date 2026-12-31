@@ -82,7 +82,7 @@ namespace Germio.Tests.Core {
             (Store store, _) = make();
             var read = new Snapshot();
             read.state.counters["life"] = 2f;
-            store.BeginSnapshot(loaded: read);
+            store.BeginSnapshot(loaded: read, is_entered: true);
             Assert.That(store.Snapshot, Is.SameAs(read));
             Assert.That(store.Scenario.initial_state.counters["life"], Is.EqualTo(2f));
         }
@@ -117,9 +117,7 @@ namespace Germio.Tests.Core {
         [Test]
         public void Fall_AsksTheRulesFirst() {
             string text = File.ReadAllText(Path.GetFullPath(Path.Combine(TestContext.CurrentContext.TestDirectory, "../../../../../Scripts/Triggers/Despawn.cs")));
-            int asked = text.IndexOf("Publish(signal_id: \"sig_despawn\")", StringComparison.Ordinal), read = text.IndexOf("LoadScene(sceneName:", StringComparison.Ordinal);
-            Assert.That(asked, Is.GreaterThan(0).And.LessThan(read));
-            Assert.That(text, Does.Match(@"if \([^\n]*Publish\(signal_id: ""sig_despawn""\) != true\) \{\s*LoadScene\("));
+                        Assert.That(text, Does.Match(@"if \([^\n]*Publish\(signal_id: ""sig_despawn""\) != true\) \{\s*_game_system\.ReadSceneAgain\(\);"));
         }
 
         [Test]

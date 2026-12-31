@@ -43,6 +43,21 @@ describe('render_state_panel', () => {
         expect(saved.counters.lives).toBe(3);
     });
 
+    test('a value is put into keep, and taken out of it, with one button', () => {
+        const container = document.createElement('div');
+        let keep = [];
+        const button = () => {
+            render_state_panel(container, sample_state(), null, keep, (names) => { keep = names; });
+            return container.querySelector('[data-entry-category="counters"][data-entry-key="score"] [data-action="keep"]');
+        };
+        button().click();
+        expect(keep).toEqual(['counters.score']);
+        expect(button().textContent).toBe('kept');
+        button().click();
+        expect(keep).toEqual([]);
+        expect(button().textContent).toBe('not kept');
+    });
+
     test('removing an existing flag calls on_change without it', () => {
         const container = document.createElement('div');
         let saved = null;

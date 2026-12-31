@@ -224,7 +224,38 @@ Phase 4, a change that breaks old files should be avoided from then on.
 | --- | --- | --- | --- | --- |
 | schema_version | a whole number | yes | 1 | the schema's own version |
 | initial_state | State | yes | (empty) | the State the game starts with |
+| keep | a list of strings | no | [] | the names of the values that go from scene to scene (4.1.1) |
 | root | Node | yes | (empty) | the top of the scenario's own tree |
+
+#### 4.1.1 keep: the values that go from scene to scene (TASK-125)
+
+```json
+"initial_state": { "counters": { "coin": 0, "time": 60 } },
+"keep": ["counters.coin"]
+```
+
+A name is a group and a key: `flags.x`, `counters.x`, `inventory.x` or
+`persistence.x`. Here the coins stay, and the time is 60 again in each
+scene. A file with no `keep` keeps nothing.
+
+| No. | When | A value in `keep` | All others |
+| --- | --- | --- | --- |
+| 1 | A rule goes to a scene | Goes with it, and is written to the disk | Have the values of `initial_state` again |
+| 2 | The rules of the way in (`_on_enter_node`) | They see it, and what they change stays | They see `initial_state`. What they change is there in that scene |
+| 3 | A fall, and the scene is read again | Stays, and is written to the disk | Are as they were when the scene began |
+| 4 | The game ends in the middle of a scene | Has the value of the last row 1 or 3 | Are gone |
+| 5 | The game starts | Has the value of the file | Have the values of `initial_state` |
+| 6 | `reset_counters` and the others like it | Is 0, `false` or no text from then on | The same, till the next scene |
+| 7 | A new name in a game that is out, and the file of a player does not have it | Has the value of `initial_state` | |
+
+A scene counts when it is left. So a coin that was taken is not in the
+file till then (row 4).
+
+The history is written at the same time as the values. When a scene is
+read again after a fall and nothing is kept, no file is written, as before.
+
+A game that reads a scene by itself, and not by a rule, leaves this way:
+its values are gone. It has to call `GameSystem.ReadSceneAgain`, or a rule.
 
 ### 4.2 Node (a tree that can hold more of itself)
 
@@ -302,7 +333,7 @@ since it changes no saved state:
 | Field | Type | Default | What it is |
 | --- | --- | --- | --- |
 | schema_version | a whole number | 1 | the schema's own version |
-| state | State | (empty) | the changing state, right now |
+| state | State | (empty) | the values with which the scene of now began |
 | history | History | (empty) | the log of what has happened |
 
 ### 4.8 History

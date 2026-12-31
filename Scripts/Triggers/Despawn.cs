@@ -6,7 +6,6 @@
 using System;
 using UnityEngine;
 using static UnityEngine.GameObject;
-using static UnityEngine.SceneManagement.SceneManager;
 using UniRx;
 using UniRx.Triggers;
 using Germio;
@@ -68,7 +67,7 @@ namespace Germio.Triggers {
                 .Subscribe(onNext: _ => {
                     Despawned?.Invoke();
                     if (_game_system.Bus?.Publish(signal_id: "sig_despawn") != true) {
-                        LoadScene(sceneName: GetActiveScene().name);
+                        _game_system.ReadSceneAgain();
                     }
                 }).AddTo(gameObjectComponent: this);
         }

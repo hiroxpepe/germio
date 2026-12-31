@@ -96,11 +96,11 @@ namespace Germio.Tests.Model {
         ///////////////////////////////////////////////////////////////////////
         // Property count enforcement
 
-        [Test, Description("Scenario has exactly 3 properties")]
-        public void Scenario_PropertyCount_IsExactlyThree() {
+        [Test, Description("Scenario has exactly 4 properties")]
+        public void Scenario_PropertyCount_IsExactlyFour() {
             var props = typeof(Scenario).GetProperties();
-            Assert.That(props.Length, Is.EqualTo(3),
-                "Scenario must have exactly 3 properties: schema_version, initial_state, root.");
+            Assert.That(props.Length, Is.EqualTo(4),
+                "Scenario must have exactly 4 properties: schema_version, initial_state, keep, root.");
         }
     }
 }

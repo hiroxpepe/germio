@@ -179,6 +179,8 @@ namespace Germio.Core {
     ///   V033: a request_deed target kind is outside germio type marks (Error)
     ///   V034: a request_deed act is outside the five (Error)
     ///   V036: an actor no persona answers to (Error, only where names are given)
+    ///   V038: a name in keep is not the name of a value (Error)
+    ///   V039: a name in keep is not in initial_state (Warning)
     /// 
     /// Phase 5.8 v2 fix6 changes:
     ///   - V010 now also recognises reset_flags / reset_counters / reset_inventory
@@ -310,6 +312,9 @@ namespace Germio.Core {
 
             // V026: Circular reference detection (children referencing ancestors).
             checkCircularReferences(node: scenario.root, ancestors: new List<string>(), results: results);
+
+            // V038 & V039: the names of the values that are kept.
+            checkKeptNames(scenario: scenario, results: results);
 
             // V012: Circular transition chain detection (via next[]).
             checkCircularTransitions(
@@ -811,6 +816,41 @@ namespace Germio.Core {
             kind == TokenKind.EqEq || kind == TokenKind.NotEq ||
             kind == TokenKind.Gt   || kind == TokenKind.Lt    ||
             kind == TokenKind.GtEq || kind == TokenKind.LtEq;
+
+        /// <summary>
+        /// V038 & V039: each name in `keep` is that of a value, and the value is in initial_state.
+        /// </summary>
+        static void checkKeptNames(Scenario scenario, List<ValidationResult> results) {
+            State state = scenario.initial_state;
+            for (int at = 0; at < scenario.keep.Count; at++) {
+                string name = scenario.keep[at];
+                var location = new Location { JSONPath = $"$.keep[{at}]" };
+                if (!KeptValues.Read(name: name, group: out string group, key: out string key)) {
+                    results.Add(new ValidationResult(
+                        level:          ValidationLevel.Error,
+                        rule_id:        "V038",
+                        message:        $"keep holds '{name}', which is not the name of a value.",
+                        cause_detail:   "A name is a group and a key with one point between them. The groups are flags, counters, inventory and persistence.",
+                        fix_suggestion: "Write it as in counters.coin.",
+                        location:       location));
+                    continue;
+                }
+                bool is_there = group switch {
+                    "flags"     => state.flags.ContainsKey(key),
+                    "counters"  => state.counters.ContainsKey(key),
+                    "inventory" => state.inventory.ContainsKey(key),
+                    _           => state.persistence.ContainsKey(key)
+                };
+                if (is_there) { continue; }
+                results.Add(new ValidationResult(
+                    level:          ValidationLevel.Warning,
+                    rule_id:        "V039",
+                    message:        $"keep holds '{name}', and initial_state.{group} has no '{key}'.",
+                    cause_detail:   "A name with one wrong letter keeps nothing, and nothing else would say so.",
+                    fix_suggestion: $"Put '{key}' into initial_state.{group} with its first value, or put the name right.",
+                    location:       location));
+            }
+        }
 
         /// <summary>
         /// V024 & V025: Check node depth constraints.

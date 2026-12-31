@@ -306,3 +306,24 @@ describe('V010 — the commands for an NPC count as a command', () => {
         expect(results_for({ set_flgg: { key: 'a', value: true } })).toContain('V010');
     });
 });
+
+describe('V038 and V039 — the names in keep', () => {
+    function with_keep(name) {
+        return { ...base_scenario(), initial_state: { flags: {}, counters: { coin: 0 }, inventory: {}, persistence: {} }, keep: [name] };
+    }
+
+    test('a name that is there is right', () => {
+        const results = validate_scenario(with_keep('counters.coin'));
+        expect(has(results, 'V038') || has(results, 'V039')).toBe(false);
+    });
+
+    test('a name of no value is an error', () => {
+        for (const name of ['', 'coin', 'coins.coin', 'counters.', 'counters.a.b']) {
+            expect(has(validate_scenario(with_keep(name)), 'V038')).toBe(true);
+        }
+    });
+
+    test('a name that initial_state does not have gives a warning', () => {
+        expect(has(validate_scenario(with_keep('counters.coim')), 'V039')).toBe(true);
+    });
+});

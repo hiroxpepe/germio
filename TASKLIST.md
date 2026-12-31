@@ -121,6 +121,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-122 [PHASE-XX] [PLAN-XX]: Let a game begin and end a turn bit by bit
 + [ ] TASK-123 [PHASE-XX] [PLAN-XX]: Put a draft repository between the games and this one
 + [~] TASK-124 [PHASE-XX] [PLAN-XX]: Make the rules, the history and the save file do what the papers say
++ [~] TASK-125 [PHASE-XX] [PLAN-XX]: Let the JSON name the values that go from scene to scene
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3261,4 +3262,18 @@ The next four steps: values that are kept from scene to scene (`keep`), rules of
 
 Open: the actor of an entry (`TASK-074` and the rest of `TASK-075`). A condition is read again at each signal, and that makes memory as before.
 
-**Done, once**: `tropika` is played on a phone from its title to the end of 1-1, and `stemic` one time on the PC, with a fall in each.
+**Done, once**: `tropika` is played on a phone from its title to the end of 1-1, and `stemic` one time on the PC, with a fall in each. The master wants one play for all five steps, at the end (2026-12-31).
+
+### TASK-125
+
+Put in on 2026-12-31, on the GO of the master for steps 2 to 5. A new list in `germio.json`, `keep`, names the values that go from scene to scene. What it does in each case is in `docs/save_data_spec.md`, 4.1.1.
+
+| No. | Case | Answer |
+| --- | --- | --- |
+| 1 | All values stay without being named | No. `stemic` has a flag that would then leave a level out at once |
+| 2 | A rule of the way in changes a value that is not kept | It is there in that scene. Before, it was gone |
+| 3 | A value is written at each change | No. The disk would stop the play for a moment. It is written when a scene is left |
+| 4 | The file of a player is older than the game | A new name has its first value |
+| 5 | The four games, with no `keep` | They go as before: 6,000 scenes with signals by chance are the same before and after |
+
+**Done, once**: a game with a value in `keep` is played in Unity: over two scenes, over a fall, and over a new start.

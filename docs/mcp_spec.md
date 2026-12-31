@@ -131,7 +131,7 @@ scenario, encrypt: encrypt, base_path: path)`
 
 ### Tool 3: `germio.validate`
 
-**What it does**: runs every Germio validation rule (V000-V037, with some gaps) against a
+**What it does**: runs every Germio validation rule (V000-V039, with some gaps) against a
 Scenario, and gives back a list of ValidationResults.
 
 **What goes in**:
@@ -175,7 +175,7 @@ Scenario, and gives back a list of ValidationResults.
 }
 ```
 
-**Validation rules** (V000-V037, with gaps at V013-V019, V022, V023, and V035):
+**Validation rules** (V000-V039, with gaps at V013-V019, V022, V023, and V035):
 
 | Code | How serious | What it checks |
 | --- | --- | --- |
@@ -207,6 +207,8 @@ Scenario, and gives back a list of ValidationResults.
 | V034 | Error | the `act` of a `request_deed` is outside the five |
 | V036 | Error | an `actor` that no persona answers to (only where the names are given) |
 | V037 | Error | a Need that no persona answers to (only where the names are given) |
+| V038 | Error | `keep` holds a name that is not the name of a value |
+| V039 | Warning | `keep` holds a name that `initial_state` does not have |
 
 **What this calls inside**: `Germio.Core.Validator.Validate(scenario:
 scenario)`

@@ -51,6 +51,7 @@
     <Compile Include="..\..\Scripts\Core\TurnStep.cs" Condition="Exists('..\..\Scripts\Core\TurnStep.cs')" />
     <Compile Include="..\..\Scripts\Core\WallPush.cs" />
     <Compile Include="..\..\Scripts\Core\SafeFile.cs" />
+    <Compile Include="..\..\Scripts\Core\KeptValues.cs" />
     <Compile Include="..\..\Scripts\Core\Storage.cs" />
     <Compile Include="..\..\Scripts\Core\Evaluator.cs" />
     <Compile Include="..\..\Scripts\Core\ExprAST.cs" />
@@ -123,6 +124,7 @@
     <Compile Include="ShippedFileTests.cs" />
     <Compile Include="SafeFileTests.cs" />
     <Compile Include="RulesAsWrittenTests.cs" />
+    <Compile Include="KeptValuesTests.cs" />
     <Compile Include="OldFingersTests.cs" />
     <Compile Include="SoundPlacesTests.cs" />
     <Compile Include="TurnStepTests.cs" />
