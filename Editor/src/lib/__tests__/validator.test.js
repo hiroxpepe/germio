@@ -123,6 +123,14 @@ describe('V011 — a dead-end node with no rules, no next, no children', () => {
         });
         expect(has(validate_scenario(scenario), 'V011')).toBe(false);
     });
+
+    test('does not flag a node under one that has rules, as they work there too', () => {
+        const scenario = base_scenario({
+            rules: [{ id: 'r', trigger: 't', condition: '', command: { request_notify: 'x' }, once: true }],
+            children: [{ id: 'a', scene: 'A', name: '', children: [], rules: [], next: [] }],
+        });
+        expect(has(validate_scenario(scenario), 'V011')).toBe(false);
+    });
 });
 
 describe('V012 — a circular chain in next[] transitions', () => {

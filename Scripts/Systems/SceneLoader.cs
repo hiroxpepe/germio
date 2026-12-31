@@ -28,12 +28,19 @@ namespace Germio.Systems {
     /// <author>h.adachi (STUDIO MeowToon)</author>
     public class SceneLoader : IDisposable {
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // Const [nouns]
+
+        /// <summary>How many nodes a way may go on through, before it stops.</summary>
+        const int MOST_STEPS = 16;
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // Fields
 
         readonly Store _store;
         readonly Action<string> _load_scene;
         readonly Bus? _bus;
         bool _disposed;
+        int _steps;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Constructor
@@ -93,7 +100,17 @@ namespace Germio.Systems {
             // (e.g. reset_flags on title entry). This is the symmetric counterpart to
             // external triggers (vol_*, sig_*, signal_btn_*) — internal state changes
             // also flow through the same Bus/Store dispatch mechanism.
-            _store.DispatchTrigger(trigger_id: "_on_enter_node");
+            // A rule of the way in may send on. Then the scene at the end is read, and not this one.
+            if (_steps < MOST_STEPS) {
+                _steps++;
+                try {
+                    if (_store.DispatchTrigger(trigger_id: "_on_enter_node")) { return; }
+                } finally {
+                    _steps--;
+                }
+            } else {
+                Germio.GermioLog.Write(message: $"[Germio SceneLoader] the ways in go round for ever, so '{target_node_id}' is read now");
+            }
             _store.WriteFirstValuesOfScene();
 
             // Persist the snapshot so the next scene can resume from this current_node.

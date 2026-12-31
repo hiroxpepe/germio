@@ -374,10 +374,10 @@ namespace Germio.Core {
             Node node, Map<string, Node> node_map, State state,
             List<ValidationResult> results,
             IReadOnlyCollection<string>? known_actors = null,
-            IReadOnlyDictionary<string, IReadOnlyCollection<string>>? known_needs = null) {
+            IReadOnlyDictionary<string, IReadOnlyCollection<string>>? known_needs = null, bool has_rules_above = false) {
 
-            // V011: dead end — no rules and no next
-            if ((node.rules == null || node.rules.Count == 0) &&
+            // V011: dead end — no rules and no next. A rule of a node above works here too.
+            if (!has_rules_above && (node.rules == null || node.rules.Count == 0) &&
                 (node.next == null || node.next.Count == 0)) {
                 if (node.children == null || node.children.Count == 0) {
                     // This is a leaf with no rules and no transitions
@@ -658,7 +658,8 @@ namespace Germio.Core {
                         state: state,
                         results: results,
                         known_actors: known_actors,
-                        known_needs: known_needs);
+                        known_needs: known_needs,
+                        has_rules_above: has_rules_above || node.rules?.Count > 0);
                 }
             }
         }

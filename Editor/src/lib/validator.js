@@ -83,9 +83,9 @@ function check_duplicate_scenes(node, results, seen = new Set()) {
     for (const child of node.children) check_duplicate_scenes(child, results, seen);
 }
 
-function walk_node(node, results, depth, ancestors, state) {
-    // V011: a dead end (no rules, no next, no children).
-    if (node.rules.length === 0 && node.next.length === 0 && node.children.length === 0) {
+function walk_node(node, results, depth, ancestors, state, has_rules_above = false) {
+    // V011: a dead end (no rules, no next, no children). A rule of a node above works here too.
+    if (!has_rules_above && node.rules.length === 0 && node.next.length === 0 && node.children.length === 0) {
         push(results, 'V011', 'Warning', `Node '${node.id}' is a dead end (no rules, no next, no children).`);
     }
 
@@ -157,7 +157,7 @@ function walk_node(node, results, depth, ancestors, state) {
     }
 
     for (const child of node.children) {
-        walk_node(child, results, depth + 1, [...ancestors, node.id], state);
+        walk_node(child, results, depth + 1, [...ancestors, node.id], state, has_rules_above || node.rules.length > 0);
     }
 }
 

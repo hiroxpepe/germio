@@ -31,6 +31,21 @@ used), checked by `Validator` (V009), and run by `Evaluator`.
 > `command.request_transition: "<target_id>"`, held inside a Rule — never
 > through `next[]`. See `dsl_cookbook.md` for the same note.
 
+### 1.1 Which rules a signal asks (TASK-126)
+
+A rule of a node works in all nodes under it. So what is the same in all
+levels is written one time, at the node above them.
+
+| No. | Point | What happens |
+| --- | --- | --- |
+| 1 | The order | The rules of the node itself, then those of the node above it, and so on up to `root` |
+| 2 | A level needs another answer | It gets a rule with the same `id`. That one stands for the rule above, also when its `condition` says no |
+| 3 | More than one rule asks for a scene | All rules do their part first. Then the game goes to the scene that was asked for first, and to no other |
+| 4 | A rule asks for a node that has no scene | It is no way, and the next one is taken |
+| 5 | `once` in a rule of a node above | It fires one time for all the nodes under it, and not one time for each. Most rules there need `"once": false` |
+| 6 | `_on_enter_node` in a rule of a node above | It is asked on the way into each node under it |
+| 7 | `_on_enter_node` sends on to one more node | Only the scene at the end is read. After 16 nodes it stops |
+
 ---
 
 ## 2. EBNF Grammar

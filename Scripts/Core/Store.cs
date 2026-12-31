@@ -25,8 +25,10 @@ namespace Germio.Core {
         Snapshot? _snapshot;
         string   _base_path;
         bool     _is_dirty;
-        int      _ways;
+        int      _depth;
+        string?  _way;
         State?   _first;
+        readonly List<Node> _path = new List<Node>();
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Constructor
@@ -204,7 +206,8 @@ namespace Germio.Core {
         }
 
         /// <summary>
-        /// Dispatches a trigger ID against the current node's rules.
+        /// Dispatches a trigger ID against the rules of the current node, and then against those of the nodes above it.
+        /// A rule stands for one above it with the same id. All rules do their part, and then the store goes to one scene at most: the first that was asked for.
         /// G2 once-guard: rules with once=true fire at most once per session.
         /// </summary>
         /// <param name="trigger_id">The trigger identifier, e.g. "vol_goal".</param>
@@ -216,59 +219,43 @@ namespace Germio.Core {
         /// <returns>True when a rule went to a scene that is there.</returns>
         public bool DispatchTrigger(string trigger_id, string actor = "") {
             string current_id = _scenario.initial_state.current_node;
-            var node = FindNode(node_id: current_id);
-            if (node == null) {
+            // One list is used again and again. A signal that is sent inside of another one gets its own.
+            List<Node> path = _depth == 0 ? _path : new List<Node>();
+            path.Clear();
+            if (!findPath(node: _scenario.root, node_id: current_id, path: path)) {
                 Germio.GermioLog.Write(message: $"[Germio Store] DispatchTrigger('{trigger_id}'): node '{current_id}' not found");
                 return false;
             }
             if (Germio.GermioLog.Detailed) {
-                Germio.GermioLog.Write(message: $"[Germio Store] DispatchTrigger('{trigger_id}') on '{current_id}' ({node.rules.Count} rules)");
+                Germio.GermioLog.Write(message: $"[Germio Store] DispatchTrigger('{trigger_id}') on '{current_id}' ({path[0].rules.Count} rules)");
             }
 
-            int matched = 0, ways = _ways;
-            foreach (var rule in node.rules) {
-                if (rule.trigger != trigger_id) { continue; }
-
-                // A rule with no actor belongs to the world, and fires whoever calls.
-                // A rule naming an actor fires only when that same actor calls.
-                if (!string.IsNullOrEmpty(value: rule.actor) && rule.actor != actor) {
-                    if (Germio.GermioLog.Detailed) {
-                        Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (actor '{rule.actor}' does not match '{actor}')");
+            // A fault in a listener may have left a way here.
+            if (_depth == 0) { _way = null; }
+            int matched = 0;
+            _depth++;
+            try {
+                for (int at = 0; at < path.Count; at++) {
+                    foreach (var rule in path[at].rules) {
+                        if (rule.trigger != trigger_id || hasNearer(path: path, at: at, rule_id: rule.id)) { continue; }
+                        matched++;
+                        ask(rule: rule, actor: actor);
                     }
-                    continue;
                 }
-
-                matched++;
-
-                if (rule.once && hasFired(rule_id: rule.id)) {
-                    if (Germio.GermioLog.Detailed) {
-                        Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (once + already fired)");
-                    }
-                    continue;
-                }
-
-                bool condition_ok = Evaluator.Evaluate(condition: rule.condition, state: _scenario.initial_state, history: _snapshot?.history);
-                if (Germio.GermioLog.Detailed) {
-                    Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' trigger matched, condition='{rule.condition}' → {condition_ok}");
-                }
-                if (!condition_ok) { continue; }
-
-                if (Germio.GermioLog.Detailed) {
-                    Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' executing command ({rule.command?.ToLogString() ?? "(none)"})");
-                }
-                Executor.Execute(command: rule.command, store: this);
-
-                if (rule.once) {
-                    RecordHistoryEvent(kind: "rule_fire", target_id: rule.id);
-                }
+            } finally {
+                _depth--;
+            }
+            if (matched == 0 && Germio.GermioLog.Detailed) {
+                Germio.GermioLog.Write(message: $"[Germio Store]   no rules with trigger='{trigger_id}'");
             }
 
-            if (matched == 0) {
-                if (Germio.GermioLog.Detailed) {
-                    Germio.GermioLog.Write(message: $"[Germio Store]   no rules with trigger='{trigger_id}'");
-                }
+            bool is_away = _way != null;
+            if (_depth == 0 && _way != null) {
+                string target_id = _way;
+                _way = null;
+                TransitionRequested?.Invoke(target_id);
             }
-            return _ways != ways;
+            return is_away;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -369,12 +356,15 @@ namespace Germio.Core {
         // public Methods - Existing (unchanged)
 
         /// <summary>
-        /// Fires the TransitionRequested event with the given target ID.
+        /// Fires the TransitionRequested event with the given target ID. Inside of a signal it waits till all rules have done their part, and only the first scene that is asked for counts.
         /// Called by Executor for request_transition commands.
         /// </summary>
         public void RequestTransition(string target_id) {
-            // A signal says at its end if it went to a scene. A node that has none is no way.
-            if (!string.IsNullOrEmpty(value: FindNode(node_id: target_id)?.scene)) { _ways++; }
+            // A node that has no scene is no way, so the next one may be taken.
+            if (_depth > 0 && !string.IsNullOrEmpty(value: FindNode(node_id: target_id)?.scene)) {
+                _way ??= target_id;
+                return;
+            }
             TransitionRequested?.Invoke(target_id);
         }
 
@@ -414,6 +404,70 @@ namespace Germio.Core {
             made.current_team = from.current_team;
             KeptValues.Copy(names: _scenario.keep, from: from, to: made, is_full: is_full);
             return made;
+        }
+
+        /// <summary>
+        /// Asks one rule, and runs its command when all of it says yes.
+        /// </summary>
+        void ask(Rule rule, string actor) {
+            // A rule with no actor belongs to the world, and fires whoever calls.
+            // A rule naming an actor fires only when that same actor calls.
+            if (!string.IsNullOrEmpty(value: rule.actor) && rule.actor != actor) {
+                if (Germio.GermioLog.Detailed) {
+                    Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (actor '{rule.actor}' does not match '{actor}')");
+                }
+                return;
+            }
+            if (rule.once && hasFired(rule_id: rule.id)) {
+                if (Germio.GermioLog.Detailed) {
+                    Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (once + already fired)");
+                }
+                return;
+            }
+
+            bool condition_ok = Evaluator.Evaluate(condition: rule.condition, state: _scenario.initial_state, history: _snapshot?.history);
+            if (Germio.GermioLog.Detailed) {
+                Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' trigger matched, condition='{rule.condition}' → {condition_ok}");
+            }
+            if (!condition_ok) { return; }
+
+            if (Germio.GermioLog.Detailed) {
+                Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' executing command ({rule.command?.ToLogString() ?? "(none)"})");
+            }
+            Executor.Execute(command: rule.command, store: this);
+            if (rule.once) {
+                RecordHistoryEvent(kind: "rule_fire", target_id: rule.id);
+            }
+        }
+
+        /// <summary>
+        /// True when a node that is nearer has a rule with this id. That one stands for it.
+        /// </summary>
+        bool hasNearer(List<Node> path, int at, string rule_id) {
+            if (string.IsNullOrEmpty(value: rule_id)) { return false; }
+            for (int i = 0; i < at; i++) {
+                foreach (var rule in path[i].rules) {
+                    if (rule.id == rule_id) { return true; }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Puts a node, and all nodes above it, into the list. The node itself is the first.
+        /// </summary>
+        bool findPath(Node node, string node_id, List<Node> path) {
+            bool is_here = node.id == node_id;
+            if (!is_here) {
+                foreach (Node child in node.children) {
+                    if (findPath(node: child, node_id: node_id, path: path)) {
+                        is_here = true;
+                        break;
+                    }
+                }
+            }
+            if (is_here) { path.Add(item: node); }
+            return is_here;
         }
 
         /// <summary>

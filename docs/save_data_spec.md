@@ -267,7 +267,7 @@ its values are gone. It has to call `GameSystem.ReadSceneAgain`, or a rule.
 | scene | a string | needed for a leaf | "" | the Unity Scene's own name |
 | children | `List<Node>` | no | [] | the child nodes (empty means this is a leaf) |
 | next | `List<Next>` | no | [] | where a transition can lead |
-| rules | `List<Rule>` | no | [] | the rules that live inside this node |
+| rules | `List<Rule>` | no | [] | the rules that work in this node, and in all nodes under it |
 
 **Limits on the node tree**:
 

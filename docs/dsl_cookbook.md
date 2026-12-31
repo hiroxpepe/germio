@@ -41,6 +41,7 @@ test suite.
 | a scene change (while running) | `command.request_transition`, inside a Rule | `"command": { "request_transition": "lv_02" }` |
 | a scene change (a hint only, not read while running) | `next[].id`, with an optional `condition` | `{ "id": "lv_02", "condition": "flags.goal == true" }` |
 | a text value | `state.persistence` / `set_persistence` | `{ "key": "player_name", "value": "Aria" }` |
+| the same rule in all levels | a rule of the node above them | `"id": "levels", "rules": [ … ], "children": [ … ]` (`dsl_spec.md`, 1.1) |
 | a value that goes from scene to scene, and stays when the game ends | `keep`, beside `initial_state` | `"keep": ["counters.coin", "persistence.player_name"]` |
 | a one-time UI notify (e.g. a "Level Clear!" message) | `command.request_notify` | `"command": { "request_notify": "level_clear" }` |
 | clear every flag, counter, or item (a new game) | `command.reset_flags`, `reset_counters`, `reset_inventory` | `"command": { "reset_flags": true }` (Pattern 8.1) |

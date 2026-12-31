@@ -122,6 +122,7 @@ one line of `Scripts/` is enough to need them.
 + [ ] TASK-123 [PHASE-XX] [PLAN-XX]: Put a draft repository between the games and this one
 + [~] TASK-124 [PHASE-XX] [PLAN-XX]: Make the rules, the history and the save file do what the papers say
 + [~] TASK-125 [PHASE-XX] [PLAN-XX]: Let the JSON name the values that go from scene to scene
++ [~] TASK-126 [PHASE-XX] [PLAN-XX]: Let a rule of a node work in all nodes under it
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3277,3 +3278,18 @@ Put in on 2026-12-31, on the GO of the master for steps 2 to 5. A new list in `g
 | 5 | The four games, with no `keep` | They go as before: 6,000 scenes with signals by chance are the same before and after |
 
 **Done, once**: a game with a value in `keep` is played in Unity: over two scenes, over a fall, and over a new start.
+
+### TASK-126
+
+Put in on 2026-12-31, on the GO of the master for steps 2 to 5. `tropika` has 278 rules that go to a scene, and many are the same in each level. Now one rule at the node above is enough for those. The points are in `docs/dsl_spec.md`, 1.1.
+
+| No. | Case | Before | Now |
+| --- | --- | --- | --- |
+| 1 | A rule of a node above | No one asked it, and nothing said so | It works |
+| 2 | Two rules of one signal go to a scene | The two scenes were read, one after the other | Only the first |
+| 3 | A rule after the one that goes away | It worked on the values of the next scene | It works on those of its own scene |
+| 4 | Two ways in that send to each other | The game stopped with a fault | It stops after 16 nodes |
+
+The four games have no rule at a node above, and go as before: 6,000 scenes with signals by chance are the same. A signal with no `condition` makes no memory, as before.
+
+**Done, once**: a game with a rule at the node above its levels is played in Unity.
