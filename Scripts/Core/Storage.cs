@@ -3,6 +3,7 @@
 
 #nullable enable
 
+using System;
 using System.IO;
 using System.Text;
 using System.Security.Cryptography;
@@ -94,16 +95,7 @@ namespace Germio.Core {
             string plain_full = Path.Combine(base_dir, plain_path);
             string enc_full = Path.Combine(base_dir, enc_path);
 
-            if (File.Exists(plain_full)) {
-                string text = await File.ReadAllTextAsync(plain_full);
-                return JsonConvert.DeserializeObject<Snapshot>(value: text, settings: SETTINGS);
-            }
-            if (File.Exists(enc_full)) {
-                byte[] enc_bytes = await File.ReadAllBytesAsync(enc_full);
-                string text = await decryptAesAsync(data: enc_bytes, key: Vault.GetKey().key, iv: Vault.GetKey().iv);
-                return JsonConvert.DeserializeObject<Snapshot>(value: text, settings: SETTINGS);
-            }
-            return null;
+            return await readSnapshotAsync(path: plain_full, is_encrypted: false) ?? await readSnapshotAsync(path: enc_full, is_encrypted: true);
         }
 
         /// <summary>
@@ -116,12 +108,12 @@ namespace Germio.Core {
 #if UNITY_EDITOR || DEBUG
             string plain_path = string.Format(SNAPSHOT_PATH_TEMPLATE, slot);
             string plain_full = Path.Combine(base_dir, plain_path);
-            await File.WriteAllTextAsync(plain_full, text);
+            await Task.Run(() => SafeFile.Write(path: plain_full, bytes: Encoding.UTF8.GetBytes(text)));
 #else
             string enc_path = string.Format(SNAPSHOT_ENC_PATH_TEMPLATE, slot);
             string enc_full = Path.Combine(base_dir, enc_path);
             byte[] enc_bytes = await encryptAesAsync(plain_text: text, key: Vault.GetKey().key, iv: Vault.GetKey().iv);
-            await File.WriteAllBytesAsync(enc_full, enc_bytes);
+            await Task.Run(() => SafeFile.Write(path: enc_full, bytes: enc_bytes));
 #endif
         }
 
@@ -140,7 +132,7 @@ namespace Germio.Core {
             string text = JsonConvert.SerializeObject(value: snapshot, settings: SETTINGS);
             string plain_path = string.Format(SNAPSHOT_PATH_TEMPLATE, slot);
             string plain_full = Path.Combine(base_dir, plain_path);
-            File.WriteAllText(plain_full, text);
+            SafeFile.Write(path: plain_full, bytes: Encoding.UTF8.GetBytes(text));
         }
 
         /// <summary>
@@ -150,7 +142,7 @@ namespace Germio.Core {
             string base_dir = getSnapshotFolder();
             string plain_full = Path.Combine(base_dir, string.Format(SNAPSHOT_PATH_TEMPLATE, slot));
             string enc_full = Path.Combine(base_dir, string.Format(SNAPSHOT_ENC_PATH_TEMPLATE, slot));
-            bool exists = File.Exists(plain_full) || File.Exists(enc_full);
+            bool exists = SafeFile.Exists(path: plain_full) || SafeFile.Exists(path: enc_full);
             return Task.FromResult(exists);
         }
 
@@ -161,12 +153,8 @@ namespace Germio.Core {
             string base_dir = getSnapshotFolder();
             string plain_full = Path.Combine(base_dir, string.Format(SNAPSHOT_PATH_TEMPLATE, slot));
             string enc_full = Path.Combine(base_dir, string.Format(SNAPSHOT_ENC_PATH_TEMPLATE, slot));
-            if (File.Exists(plain_full)) {
-                File.Delete(plain_full);
-            }
-            if (File.Exists(enc_full)) {
-                File.Delete(enc_full);
-            }
+            SafeFile.Delete(path: plain_full);
+            SafeFile.Delete(path: enc_full);
             return Task.CompletedTask;
         }
 
@@ -183,6 +171,29 @@ namespace Germio.Core {
 #else
             return "StreamingAssets";
 #endif
+        }
+
+        /// <summary>
+        /// Reads a snapshot from a file, and gives null when there is none. A file that cannot be read is put aside, so that the game begins.
+        /// </summary>
+        static async Task<Snapshot?> readSnapshotAsync(string path, bool is_encrypted) {
+            byte[]? bytes = SafeFile.Read(path: path);
+            if (bytes == null) { return null; }
+            try {
+                string text = is_encrypted
+                    ? await decryptAesAsync(data: bytes, key: Vault.GetKey().key, iv: Vault.GetKey().iv)
+                    : toText(bytes: bytes);
+                Snapshot? read = JsonConvert.DeserializeObject<Snapshot>(value: text, settings: SETTINGS);
+                if (read != null) {
+                    read.state   ??= new State();
+                    read.history ??= new History();
+                    return read;
+                }
+            } catch (Exception fault) when (fault is JsonException or CryptographicException) {
+                Germio.GermioLog.Write(message: $"[Germio Storage] the snapshot could not be read: {fault.Message}");
+            }
+            SafeFile.PutAside(path: path);
+            return null;
         }
 
         /// <summary>

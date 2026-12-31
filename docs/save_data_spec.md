@@ -56,6 +56,20 @@ longer used.
 2. if that is not found, try `snapshot_{slot}.dat`
 3. if neither is found, give back `null` (a fresh, new slot)
 
+**A file that cannot be read (TASK-124).** A file may be cut off in the
+middle, when a phone goes off just then. `LoadSnapshotAsync` puts such a
+file aside as `snapshot_{slot}_broken.json`, and goes on to the next
+step, so a game always starts.
+
+**How a Snapshot is written (TASK-124).** It goes into
+`snapshot_{slot}_new.json` first. Only when all of it is on the disk is
+the old file taken away, and the new one gets its name. When the game ends
+between the two, the next start finds the new one, and uses it. So there
+is a whole file at any time.
+
+**A fresh slot (TASK-124)** begins with a copy of `initial_state`. A value
+that is given there is there from the first scene on.
+
 **On an Android phone (TASK-118)** the files that ship with a game are
 inside the package of the game. `ShippedFile` reads the Scenario out of it.
 Nothing may be written there, so the Snapshots are in

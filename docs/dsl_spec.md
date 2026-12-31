@@ -166,11 +166,10 @@ The `history.*` family of functions reads from `Snapshot.history.entries`.
 To turn this on, pass a `History` object as the third argument to
 `Evaluator.Evaluate(condition, state, history)`.
 
-> **The running game does not turn it on yet (checked 2026-12-23).**
-> `Store.DispatchTrigger` gives no `History` when it reads the `condition`
-> of a Rule. So in a game today, a Rule whose `condition` calls
-> `history.*` never fires. `TASK-075` is to put this right. The tests give
-> a `History` themselves, so they pass.
+> **The running game turns it on (TASK-124).** `Store.DispatchTrigger`
+> gives the `History` of the Snapshot when it reads the `condition` of a
+> Rule. It takes the entries of all, and does not ask whose they are:
+> `TASK-074` is for that.
 >
 > **Entries recorded on their own, against entries recorded by hand.** The
 > running game only records **one** kind of entry on its own:
@@ -207,7 +206,8 @@ To turn this on, pass a `History` object as the third argument to
 **Shape**: `history.count(kind=..., target_id=...) → a whole number`
 
 **What it does**: gives back how many entries in `History.entries` match
-the given `kind` (and, if given, `target_id`).
+the given `kind` (and, if given, `target_id`). With no number beside it,
+it is true when there is one or more, in any place of a condition.
 
 **Examples**:
 

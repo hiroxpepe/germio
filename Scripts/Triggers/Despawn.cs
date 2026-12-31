@@ -59,18 +59,17 @@ namespace Germio.Triggers {
         // Start is called before the first frame update.
         void Start() {
             /// <summary>
-            /// When the player enters the despawn trigger:
-            ///   1. Reload the active scene directly (primary, always works).
-            ///   2. Emit "sig_despawn" signal so Store can react (counters, flags).
-            /// Both LoadScene calls targeting the same scene are idempotent in Unity.
+            /// When the player enters the despawn trigger, the rules are asked first with "sig_despawn".
+            /// The scene is read again here only when no rule goes to a scene.
             /// </summary>
             this.OnTriggerEnterAsObservable()
                 .Where(predicate: x =>
                     x.Like(type: PLAYER_TYPE))
                 .Subscribe(onNext: _ => {
                     Despawned?.Invoke();
-                    LoadScene(sceneName: GetActiveScene().name);
-                    _game_system.Bus?.Publish(signal_id: "sig_despawn");
+                    if (_game_system.Bus?.Publish(signal_id: "sig_despawn") != true) {
+                        LoadScene(sceneName: GetActiveScene().name);
+                    }
                 }).AddTo(gameObjectComponent: this);
         }
     }

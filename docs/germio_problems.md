@@ -63,7 +63,6 @@ These were found on 2026-11-28 by reading the real files.
 | --- | --- | --- |
 | 1 | A condition is read again each time it is used | It is used only when something happens, and not each frame |
 | 2 | The key of the saved data goes with the game | `security_spec.md` says this is by design |
-| 3 | A rule condition gets no history, so a Rule that asks `history.*` never fires in a game | It is a true fault, and TASK-075 is for it already |
 
 ---
 

@@ -259,17 +259,16 @@ namespace Germio.Systems {
             GermioLog.Write(message: "[Germio GameSystem]   step2: loading snapshot slot 0...");
             var snapshot_task = Storage.LoadSnapshotAsync(slot: 0);
             while (!snapshot_task.IsCompleted) { yield return null; }
-            Snapshot loaded = snapshot_task.Result;
+            Snapshot? loaded = snapshot_task.Result;
             if (loaded == null) {
                 GermioLog.Write(message: "[Germio GameSystem]   step2 done; no snapshot file (creating fresh)");
             } else {
                 string ld = loaded.state == null ? "<null>" : loaded.state.current_node;
                 GermioLog.Write(message: $"[Germio GameSystem]   step2 done; snapshot.state.current_node='{ld}'");
             }
-            Snapshot snapshot = loaded ?? new Snapshot { state = _store.Scenario.initial_state };
 
-            GermioLog.Write(message: "[Germio GameSystem]   step3: SetSnapshot...");
-            _store.SetSnapshot(snapshot: snapshot);
+            GermioLog.Write(message: "[Germio GameSystem]   step3: BeginSnapshot...");
+            _store.BeginSnapshot(loaded: loaded);
 
             // hotfix9: Unity Scene is the single source of truth for current_node.
             // Override whatever value came from snapshot/germio.json with the result of

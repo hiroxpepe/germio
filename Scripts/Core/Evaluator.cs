@@ -65,7 +65,7 @@ namespace Germio.Core {
         // private static Methods [verb]
 
         /// <summary>
-        /// Evaluates an AST tree with history context available.
+        /// Evaluates an AST tree with history context available. Each node goes this one way, so a history call means the same wherever it stands.
         /// </summary>
         static bool evaluateWithHistory(ExprAST ast, State state, History history) {
             return ast switch {
@@ -76,57 +76,10 @@ namespace Germio.Core {
                 HistorySessionCountNode node => (int)evaluateHistorySessionCount(node: node, state: state) >= 0,
                 HistoryTotalPlayTimeNode node => (float)evaluateHistoryTotalPlayTime(node: node, state: state) >= 0,
                 GenericComparisonNode comp_node => evaluateGenericComparison(node: comp_node, state: state, history: history),
-                AndNode and_node => evaluateAndWithHistory(node: and_node, state: state, history: history),
-                OrNode or_node => evaluateOrWithHistory(node: or_node, state: state, history: history),
-                NotNode not_node => evaluateNotWithHistory(node: not_node, state: state, history: history),
+                AndNode and_node => evaluateWithHistory(ast: and_node.Left, state: state, history: history) && evaluateWithHistory(ast: and_node.Right, state: state, history: history),
+                OrNode or_node => evaluateWithHistory(ast: or_node.Left, state: state, history: history) || evaluateWithHistory(ast: or_node.Right, state: state, history: history),
+                NotNode not_node => !evaluateWithHistory(ast: not_node.Operand, state: state, history: history),
                 _ => ast.Evaluate(state: state)
-            };
-        }
-
-        /// <summary>
-        /// Evaluates an AndNode with history context.
-        /// </summary>
-        static bool evaluateAndWithHistory(AndNode node, State state, History history) {
-            // Both sides are read the same way this node itself is read, so a
-            // history call works wherever it stands, however deep.
-            return evaluateRecursiveWithHistory(node: node.Left, state: state, history: history)
-                && evaluateRecursiveWithHistory(node: node.Right, state: state, history: history);
-        }
-
-        /// <summary>
-        /// Evaluates an OrNode with history context.
-        /// </summary>
-        static bool evaluateOrWithHistory(OrNode node, State state, History history) {
-            return evaluateRecursiveWithHistory(node: node.Left, state: state, history: history)
-                || evaluateRecursiveWithHistory(node: node.Right, state: state, history: history);
-        }
-
-        /// <summary>
-        /// Evaluates a NotNode with history context.
-        /// </summary>
-        static bool evaluateNotWithHistory(NotNode node, State state, History history) {
-            return !evaluateRecursiveWithHistory(node: node.Operand, state: state, history: history);
-        }
-
-        /// <summary>
-        /// Fallback recursive evaluator that tries to evaluate using history-aware logic.
-        /// For nodes without history support, falls back to regular evaluation.
-        /// </summary>
-        static bool evaluateRecursiveWithHistory(ExprAST node, State state, History history) {
-            // Every node kind is taken here, and history is carried down through
-            // And, Or and Not alike. So a history call works wherever it stands,
-            // however deep — which it did not before 2026-08-22.
-            return node switch {
-                AndNode and_node => evaluateAndWithHistory(node: and_node, state: state, history: history),
-                OrNode or_node => evaluateOrWithHistory(node: or_node, state: state, history: history),
-                NotNode not_node => evaluateNotWithHistory(node: not_node, state: state, history: history),
-                HistoryCountNode count_node => (int)evaluateHistoryCount(node: count_node, history: history) >= 0,
-                HistoryHasNode has_node => (bool)evaluateHistoryHas(node: has_node, history: history),
-                HistoryTimeSinceNode since_node => (float)evaluateHistoryTimeSince(node: since_node, history: history) >= 0,
-                HistorySessionCountNode session_node => (int)evaluateHistorySessionCount(node: session_node, state: state) >= 0,
-                HistoryTotalPlayTimeNode time_node => (float)evaluateHistoryTotalPlayTime(node: time_node, state: state) >= 0,
-                GenericComparisonNode comp_node => evaluateGenericComparison(node: comp_node, state: state, history: history),
-                _ => node.Evaluate(state: state)
             };
         }
 

@@ -120,6 +120,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-121 [PHASE-XX] [PLAN-XX]: Try a body that is not pushed the way it cannot go
 + [~] TASK-122 [PHASE-XX] [PLAN-XX]: Let a game begin and end a turn bit by bit
 + [ ] TASK-123 [PHASE-XX] [PLAN-XX]: Put a draft repository between the games and this one
++ [~] TASK-124 [PHASE-XX] [PLAN-XX]: Make the rules, the history and the save file do what the papers say
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3242,3 +3243,22 @@ An idea, not settled:
 | 3 | Germio | What two games have used, what the master has said yes to, and what has tests |
 
 The way there: put the code of `sn2` and `tropika` side by side, use the draft in `tropika2` first, then in `sn2`. `tropika` stays as it is till it is sold, and `stemic` stays the one that others are looked at beside. Begin after `TASK-121`.
+
+### TASK-124
+
+Put in on 2026-12-31, on the GO of the master. `germio` is to be a frame for any game, with the play of it in JSON. This is the first of five steps. It puts in no new word for the JSON: it makes the code do what the papers say. The four games go on with their JSON as it is.
+
+| No. | Part | Before | Now |
+| --- | --- | --- | --- |
+| 1 | `Store.DispatchTrigger` | A condition with `history.*` was always false | The history of the Snapshot is given to it |
+| 2 | `Evaluator` | `history.count` with no number beside it was true for 0 entries, inside `&&`, `\|\|` or `!` | It is true for one entry or more, in any place |
+| 3 | `Store.BeginSnapshot` | At the very first start the values of `initial_state` were gone | The Snapshot begins with a copy of them |
+| 4 | `Storage.LoadSnapshotAsync` | A file that was cut off gave a fault, and the game did not begin | The file is put aside, and the game begins |
+| 5 | `SafeFile` | A file was written over in its place | The new one is whole on the disk before the old one goes |
+| 6 | `Despawn` | The code read the scene again, and then asked the rules | The rules are asked first. The scene is read again only when no rule goes to a scene |
+
+The next four steps: values that are kept from scene to scene (`keep`), rules of a node that work in its children, `next` that moves, and more triggers. Each one waits for its own GO.
+
+Open: the actor of an entry (`TASK-074` and the rest of `TASK-075`). A condition is read again at each signal, and that makes memory as before.
+
+**Done, once**: `tropika` is played on a phone from its title to the end of 1-1, and `stemic` one time on the PC, with a fall in each.

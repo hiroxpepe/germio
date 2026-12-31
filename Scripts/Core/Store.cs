@@ -25,6 +25,7 @@ namespace Germio.Core {
         Snapshot? _snapshot;
         string   _base_path;
         bool     _is_dirty;
+        int      _ways;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Constructor
@@ -147,6 +148,14 @@ namespace Germio.Core {
         }
 
         /// <summary>
+        /// Begins with a snapshot that was read, or with a fresh one when there is none. A fresh one has a copy of the state that the scenario starts with.
+        /// </summary>
+        /// <param name="loaded">What was read from the disk, or null.</param>
+        public void BeginSnapshot(Snapshot? loaded) {
+            SetSnapshot(snapshot: loaded ?? new Snapshot { state = _scenario.initial_state.DeepCopy() });
+        }
+
+        /// <summary>
         /// Persists state to disk if dirty.
         /// </summary>
         public async Task SaveAsync(bool encrypt = false) {
@@ -173,18 +182,19 @@ namespace Germio.Core {
         /// A rule with an empty actor fires whoever calls; a rule naming an actor
         /// fires only when that same actor calls. See modio's own docs/modio_spec.md.
         /// </param>
-        public void DispatchTrigger(string trigger_id, string actor = "") {
+        /// <returns>True when a rule went to a scene that is there.</returns>
+        public bool DispatchTrigger(string trigger_id, string actor = "") {
             string current_id = _scenario.initial_state.current_node;
             var node = FindNode(node_id: current_id);
             if (node == null) {
                 Germio.GermioLog.Write(message: $"[Germio Store] DispatchTrigger('{trigger_id}'): node '{current_id}' not found");
-                return;
+                return false;
             }
             if (Germio.GermioLog.Detailed) {
                 Germio.GermioLog.Write(message: $"[Germio Store] DispatchTrigger('{trigger_id}') on '{current_id}' ({node.rules.Count} rules)");
             }
 
-            int matched = 0;
+            int matched = 0, ways = _ways;
             foreach (var rule in node.rules) {
                 if (rule.trigger != trigger_id) { continue; }
 
@@ -206,7 +216,7 @@ namespace Germio.Core {
                     continue;
                 }
 
-                bool condition_ok = Evaluator.Evaluate(condition: rule.condition, state: _scenario.initial_state);
+                bool condition_ok = Evaluator.Evaluate(condition: rule.condition, state: _scenario.initial_state, history: _snapshot?.history);
                 if (Germio.GermioLog.Detailed) {
                     Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' trigger matched, condition='{rule.condition}' → {condition_ok}");
                 }
@@ -227,6 +237,7 @@ namespace Germio.Core {
                     Germio.GermioLog.Write(message: $"[Germio Store]   no rules with trigger='{trigger_id}'");
                 }
             }
+            return _ways != ways;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -331,6 +342,8 @@ namespace Germio.Core {
         /// Called by Executor for request_transition commands.
         /// </summary>
         public void RequestTransition(string target_id) {
+            // A signal says at its end if it went to a scene. A node that has none is no way.
+            if (!string.IsNullOrEmpty(value: FindNode(node_id: target_id)?.scene)) { _ways++; }
             TransitionRequested?.Invoke(target_id);
         }
 

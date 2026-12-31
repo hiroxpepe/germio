@@ -25,6 +25,7 @@
 
 ### Put right
 
++ The rules read the history, a save file that was cut off does not stop a game, the first values of a game are there at its first start, and a fall goes the way that the rules say (`TASK-124`, not yet checked in Unity).
 + A body that went at a wall a little off straight was sent to the side, and fast. `WallPush` (`Scripts/Core/WallPush.cs`) takes away the part of the push that goes into the wall (played in `tropika`, not yet in `stemic` and `sn2`).
 + The look round had no end up or down, so the view went the wrong way up. Up was down, and two ways at one time did not go. It now stops at 80 degrees, and goes the way of the button (looked at in Unity on the PC).
 + The sound of a piece was cut by a landing, a jump or a climb. `SoundPlayer` gives each short sound a source of its own (not yet checked in Unity).

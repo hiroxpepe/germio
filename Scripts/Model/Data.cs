@@ -600,6 +600,19 @@ namespace Germio.Model {
 
         /// <summary>Arbitrary key-value persistence store. Survives transitions and save/load.</summary>
         public Map<string, string> persistence { get; set; } = new Map<string, string>();
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // public Methods [verb]
+
+        /// <summary>Gives back a copy holding nothing in common with this one.</summary>
+        public State DeepCopy() {
+            var made = new State { current_node = this.current_node, current_team = this.current_team };
+            foreach (var one in this.flags)       { made.flags[one.Key] = one.Value; }
+            foreach (var one in this.counters)    { made.counters[one.Key] = one.Value; }
+            foreach (var one in this.inventory)   { made.inventory[one.Key] = one.Value; }
+            foreach (var one in this.persistence) { made.persistence[one.Key] = one.Value; }
+            return made;
+        }
     }
 
     /// <summary>

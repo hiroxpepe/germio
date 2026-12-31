@@ -14,7 +14,7 @@
 | 2 | What is used as it is | The packages and tools of the family (section 6), and the shared frame of a repository: hooks, word lists, convention tests |
 | 3 | What is only read | The games before: `stemic`, `sn2`, `tropika`. Take the numbers and the faults from them, and no file |
 | 4 | `stemic` is right | When a body does not move as it has to, put all its values beside those of `stemic` first |
-| 5 | One Germio | No game has a Germio of its own. A game changes the values of its objects and its own code. A change of `germio` is for a bug, and needs the word of the owner |
+| 5 | One Germio | No game has a Germio of its own. A game changes the values of its objects and its own code. A change of `germio` is for a bug, or for a part that any game can use as it is, and needs the word of the owner. No word of one game goes in (the word of the owner, 2026-12-31) |
 | 6 | **The look comes first** | N64 and PS1, with the grid of STUDIO MeowToon. Section 2 is read before any model, bone, motion or picture is begun. Too pretty is a fault |
 | 7 | **The levels** | They go the way of `Tomb Raider` 1, 2 and 3, and not of `Super Mario 64`, because the tricks of blocks come to life there (section 3) |
 | 8 | **Real places** | Papers and pictures of ruins and towns are collected before the levels are planned (section 4) |
