@@ -8,6 +8,8 @@ using System.Collections;
 using UnityEngine;
 using static UnityEngine.GameObject;
 using static UnityEngine.SceneManagement.SceneManager;
+using UniRx;
+using UniRx.Triggers;
 using Germio;
 using Germio.Core;
 using Germio.Triggers;
@@ -39,6 +41,9 @@ namespace Germio.Systems {
 
         /// <summary>Subscribes to transition requests and calls SceneManager.</summary>
         SceneLoader _scene_loader = null!;
+
+        /// <summary>Tells when a second of the play is full.</summary>
+        readonly EverySecond _second = new EverySecond();
 
         bool _home;
         bool _beat;
@@ -92,12 +97,7 @@ namespace Germio.Systems {
             get => _home;
             set {
                 _home = value;
-                if (_store?.Scenario?.initial_state?.flags != null) {
-                    _store.Scenario.initial_state.flags["player_at_home"] = value;
-                    GermioLog.Write(message: $"[Germio GameSystem] home={value}, flags.player_at_home={value}");
-                } else {
-                    GermioLog.Write(message: $"[Germio GameSystem] home={value} BUT flags dict is null");
-                }
+                SetFlag(key: OldWords.HOME_FLAG, value: value);
             }
         }
 
@@ -109,12 +109,7 @@ namespace Germio.Systems {
             get => _beat;
             set {
                 _beat = value;
-                if (_store?.Scenario?.initial_state?.flags != null) {
-                    _store.Scenario.initial_state.flags["is_beat"] = value;
-                    GermioLog.Write(message: $"[Germio GameSystem] beat={value}, flags.is_beat={value}");
-                } else {
-                    GermioLog.Write(message: $"[Germio GameSystem] beat={value} BUT flags dict is null");
-                }
+                SetFlag(key: OldWords.BEAT_FLAG, value: value);
             }
         }
 
@@ -125,6 +120,16 @@ namespace Germio.Systems {
         public bool IsReady { get; private set; } = false;
 
         /// <summary>
+        /// True from the moment on that the next scene is asked for. What goes away then goes with its scene.
+        /// </summary>
+        public bool IsLeaving { get; private set; } = false;
+
+        /// <summary>
+        /// What reads a scene by its name. A game that reads its scenes ahead puts its own reader in here. With none, Unity reads it at once.
+        /// </summary>
+        public Action<string>? SceneReader { get; set; }
+
+        /// <summary>
         /// Exposes the Bus for use by Zone, Home, and Despawn.
         /// </summary>
         public Bus? Bus => _bus;
@@ -133,12 +138,26 @@ namespace Germio.Systems {
         // public Methods [verb]
 
         /// <summary>
+        /// Sets a flag that the rules read. It is for the code of a game, for what only the code sees.
+        /// </summary>
+        /// <param name="key">The name of the flag in germio.json.</param>
+        /// <param name="value">What it is from now on.</param>
+        public void SetFlag(string key, bool value) {
+            if (_store?.Scenario?.initial_state?.flags != null) {
+                _store.Scenario.initial_state.flags[key] = value;
+                GermioLog.Write(message: $"[Germio GameSystem] flags.{key}={value}");
+            } else {
+                GermioLog.Write(message: $"[Germio GameSystem] {key}={value} BUT flags dict is null");
+            }
+        }
+
+        /// <summary>
         /// Reads the scene of now again, from its beginning. The values that are kept stay.
         /// </summary>
         public void ReadSceneAgain() {
             if (_store.KeepValues()) { Storage.SaveSnapshot(snapshot: _store.Snapshot!, slot: 0); }
             if (IsReady) { _entered_node = _store.Scenario.initial_state.current_node; }
-            LoadScene(sceneName: GetActiveScene().name);
+            readScene(name: GetActiveScene().name);
         }
 
         /// <summary>Fires the Paused event. Called by application Scene controllers.</summary>
@@ -193,6 +212,7 @@ namespace Germio.Systems {
             GermioLog.Write(message: "[Germio GameSystem] Awake start");
             // Sets the frame rate.
             Application.targetFrameRate = FPS;
+            Application.quitting += leave;
 
             // --- Germio state machine bootstrap ---
             // Create objects synchronously with an empty root so that Zone,
@@ -206,7 +226,7 @@ namespace Germio.Systems {
                     GermioLog.Write(message: $"[Germio GameSystem] LoadScene('{name}'), resetting timeScale=1");
                     Time.timeScale = 1f;
                     _entered_node = _store.Scenario.initial_state.current_node;
-                    LoadScene(sceneName: name);
+                    readScene(name: name);
                 }
             );
             // -----------------------------------------------
@@ -238,6 +258,7 @@ namespace Germio.Systems {
 
         // OnDestroy is called when the MonoBehaviour will be destroyed.
         void OnDestroy() {
+            Application.quitting -= leave;
             _scene_loader?.Dispose();
         }
 
@@ -251,9 +272,37 @@ namespace Germio.Systems {
             StartCoroutine(initializeStateCoroutine());
 
             /// <summary>
+            /// Sends a signal for each second of the play. In a pause the time stops, and the signals with it.
+            /// </summary>
+            this.UpdateAsObservable()
+                .Subscribe(onNext: _ => {
+                    if (!IsReady || IsLeaving) { return; }
+                    for (int left = _second.Add(delta: Time.deltaTime); left > 0 && !IsLeaving; left--) {
+                        _bus.Publish(signal_id: "_on_every_second");
+                    }
+                }).AddTo(gameObjectComponent: this);
+
+            /// <summary>
             /// Calls the ability update handler for initialization.
             /// </summary>
             abilities_OnStart();
+        }
+
+        /// <summary>
+        /// Tells all parts that the scene, or the game, comes to its end.
+        /// </summary>
+        void leave() { IsLeaving = true; }
+
+        /// <summary>
+        /// Reads a scene, by the reader of the game or by Unity.
+        /// </summary>
+        void readScene(string name) {
+            leave();
+            if (SceneReader != null) {
+                SceneReader(name);
+            } else {
+                LoadScene(sceneName: name);
+            }
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////

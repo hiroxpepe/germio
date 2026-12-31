@@ -49,6 +49,30 @@ levels is written one time, at the node above them.
 The tree of a condition is made one time, and kept. So a condition makes no
 memory in the middle of a play.
 
+### 1.3 Where a signal comes from (TASK-128)
+
+The `trigger` of a Rule is the name of a signal. A game needs code of its
+own only for what is not in this table.
+
+| No. | Signal | Who sends it, and when |
+| --- | --- | --- |
+| 1 | `_on_enter_node` | Germio, on the way into a node by a rule or by `next` |
+| 2 | `_on_every_second` | Germio, for each second of the play. In a pause it stops |
+| 3 | A name of the game | `Zone`: the player comes into a place |
+| 4 | A name of the game | `TouchSignal`: it is touched. `Who` in its scene says which things count, and two of them on one thing tell two sorts apart |
+| 5 | A name of the game | `GoneSignal`: the thing goes away in the middle of a play. The end of a scene is no signal |
+| 6 | `signal_btn_start_pressed`, and the same with `select`, `up` and `down` | The buttons |
+| 7 | `sig_despawn` | `Despawn`: the player has a fall. When no rule goes to a scene, the same scene is read again |
+| 8 | `vol_home`, or a name of the game | `Home`: the player comes to it |
+| 9 | Any name | The code of a game, by `Bus.Publish` |
+
+For a value that only code sees, a game calls `GameSystem.SetFlag`. A game
+that reads its scenes ahead puts its reader into `GameSystem.SceneReader`.
+
+The words `level_clear`, `is_beat`, `player_at_home` and `vol_home` are of
+single games. They stand in `OldWords.cs` till those games have their own,
+and nothing new comes in there.
+
 ---
 
 ## 2. EBNF Grammar

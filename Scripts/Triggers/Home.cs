@@ -10,6 +10,7 @@ using static UnityEngine.Mathf;
 using UniRx;
 using UniRx.Triggers;
 using Germio;
+using Germio.Core;
 using Germio.Systems;
 using static Germio.Env;
 
@@ -34,6 +35,11 @@ namespace Germio.Triggers {
         /// Indicates whether this object is currently moving.
         /// </summary>
         [SerializeField] bool _move = false;
+
+        /// <summary>
+        /// The signal that is sent on contact. A game may give its own.
+        /// </summary>
+        [SerializeField] string _signal_id = OldWords.HOME_SIGNAL;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Fields
@@ -99,7 +105,7 @@ namespace Germio.Triggers {
                     // Time.timeScale=1f before LoadScene, preventing the next scene
                     // from starting frozen.
                     Returned?.Invoke();
-                    _game_system.Bus?.Publish(signal_id: "vol_home");
+                    _game_system.Bus?.Publish(signal_id: _signal_id);
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
@@ -110,7 +116,7 @@ namespace Germio.Triggers {
                     x.Like(type: PLAYER_TYPE))
                 .Subscribe(onNext: _ => {
                     Returned?.Invoke();
-                    _game_system.Bus?.Publish(signal_id: "vol_home");
+                    _game_system.Bus?.Publish(signal_id: _signal_id);
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
@@ -122,7 +128,7 @@ namespace Germio.Triggers {
                     _game_system.Beat)
                 .Subscribe(onNext: _ => {
                     Returned?.Invoke();
-                    _game_system.Bus?.Publish(signal_id: "vol_home");
+                    _game_system.Bus?.Publish(signal_id: _signal_id);
                 }).AddTo(gameObjectComponent: this);
         }
     }

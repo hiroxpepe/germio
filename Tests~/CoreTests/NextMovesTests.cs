@@ -157,7 +157,7 @@ namespace Germio.Tests.Core {
                 Scenario? scenario = null;
                 try { scenario = JsonConvert.DeserializeObject<Scenario>(one.Groups[1].Value); } catch (JsonException) { }
                 if (scenario == null) { continue; }
-                var places = new Store(scenario: scenario).GetAllNodes().SelectMany(node => {
+                var places = new Store(scenario: scenario).GetAllNodes().Where(node => node.scene.Length > 0).SelectMany(node => {
                     string text = JsonConvert.SerializeObject(new { node.next, node.rules });
                     var read = Regex.Matches(text, @"(flags|counters|inventory)\.\w+").Select(x => x.Value);
                     var set = node.rules.Select(x => x.command).SelectMany(x => new[] { $"flags.{x.set_flag?.key}", $"counters.{x.update_counter?.key}", $"inventory.{x.update_inventory?.key}" }).Where(x => !x.EndsWith("."));

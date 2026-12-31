@@ -44,6 +44,7 @@ test suite.
 | a scene change (while running) | `command.request_transition`, inside a Rule | `"command": { "request_transition": "lv_02" }` |
 | a scene change when a state is reached | `next[].id`, with a `condition` | `{ "id": "lv_02", "condition": "flags.goal == true" }` |
 | a text value | `state.persistence` / `set_persistence` | `{ "key": "player_name", "value": "Aria" }` |
+| something in each second, a touch, a thing that is gone | `trigger`: `_on_every_second`, or the name in `TouchSignal` or `GoneSignal` | Pattern 8.3 |
 | the same rule in all levels | a rule of the node above them | `"id": "levels", "rules": [ … ], "children": [ … ]` (`dsl_spec.md`, 1.1) |
 | a value that goes from scene to scene, and stays when the game ends | `keep`, beside `initial_state` | `"keep": ["counters.coin", "persistence.player_name"]` |
 | a one-time UI notify (e.g. a "Level Clear!" message) | `command.request_notify` | `"command": { "request_notify": "level_clear" }` |
@@ -3515,3 +3516,106 @@ and one over zero makes it more.
 + wrong: a `delta` of 0 (V029), or an empty `key` (V028)
 + wrong: a word of your own for `motion`, `kind`, or `act` (V030, V033,
   V034)
+
+---
+
+### Pattern 8.3 — a level with a time, coins and a fight, and no code
+
+**Aim**: five coins or no enemy left opens the way. The level has 60
+seconds. The coins stay for the shop, and the time does not.
+
+**The key part**: `_on_every_second`, and the signals of `TouchSignal` and
+`GoneSignal`, whose names the game gives in its scene.
+
+**Pattern**:
+
+```json
+{
+  "schema_version": 1,
+  "initial_state": {
+    "flags": {},
+    "counters": { "coin": 0, "found": 0, "enemy": 3, "time": 60 },
+    "inventory": {},
+    "current_node": "cave",
+    "current_team": "",
+    "persistence": {}
+  },
+  "keep": ["counters.coin"],
+  "root": {
+    "id": "game",
+    "name": "Game",
+    "kind": "world",
+    "scene": "",
+    "children": [
+      {
+        "id": "levels",
+        "name": "Levels",
+        "kind": "world",
+        "scene": "",
+        "children": [
+          {
+            "id": "cave",
+            "name": "The Cave",
+            "kind": "level",
+            "scene": "Cave",
+            "children": [],
+            "next": [
+              { "id": "shop", "condition": "counters.found >= 5 || counters.enemy <= 0" },
+              { "id": "title", "condition": "counters.time <= 0" }
+            ],
+            "rules": []
+          }
+        ],
+        "next": [],
+        "rules": [
+          { "id": "tick", "trigger": "_on_every_second", "condition": "", "once": false,
+            "command": { "update_counter": { "key": "time", "delta": 1, "op": "Sub" } } },
+          { "id": "coin", "trigger": "coin_touched", "condition": "", "once": false,
+            "command": { "update_counter": { "key": "coin", "delta": 1, "op": "Add" } } },
+          { "id": "found", "trigger": "coin_touched", "condition": "", "once": false,
+            "command": { "update_counter": { "key": "found", "delta": 1, "op": "Add" } } },
+          { "id": "enemy", "trigger": "enemy_gone", "condition": "", "once": false,
+            "command": { "update_counter": { "key": "enemy", "delta": 1, "op": "Sub" } } }
+        ]
+      },
+      {
+        "id": "shop",
+        "name": "Shop",
+        "kind": "shop",
+        "scene": "Shop",
+        "children": [],
+        "next": [],
+        "rules": [
+          { "id": "leave", "trigger": "signal_btn_start_pressed", "condition": "", "once": false,
+            "command": { "request_transition": "title" } }
+        ]
+      },
+      {
+        "id": "title",
+        "name": "Title",
+        "kind": "title",
+        "scene": "Title",
+        "children": [],
+        "next": [],
+        "rules": [
+          { "id": "start", "trigger": "signal_btn_start_pressed", "condition": "", "once": false,
+            "command": { "request_transition": "cave" } }
+        ]
+      }
+    ],
+    "next": [],
+    "rules": []
+  }
+}
+```
+
+**Why this pattern**: the four rules stand one time at the node above all
+levels. A new level needs only its `next`. `found` begins again in each
+level, and `coin` goes on, so the two are apart.
+
+**Mistakes to avoid**:
+
++ wrong: rules like these with no `"once": false` — they fire one time in
+  the whole game
++ wrong: `counters.time == 0` — write `<= 0`, so that a jump over 0 is no
+  trouble

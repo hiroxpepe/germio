@@ -124,6 +124,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-125 [PHASE-XX] [PLAN-XX]: Let the JSON name the values that go from scene to scene
 + [~] TASK-126 [PHASE-XX] [PLAN-XX]: Let a rule of a node work in all nodes under it
 + [~] TASK-127 [PHASE-XX] [PLAN-XX]: Let an entry of next go to its node when its condition is true
++ [~] TASK-128 [PHASE-XX] [PLAN-XX]: Add signals for a second, a touch and a thing that is gone
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3310,3 +3311,18 @@ Put in on 2026-12-31, on the GO of the master for steps 2 to 5. `next` was in th
 The four games have no entry in `next`, and go as before: 6,000 scenes with signals by chance are the same.
 
 **Done, once**: a game goes on by an entry of `next` in Unity.
+
+### TASK-128
+
+Put in on 2026-12-31, on the GO of the master for steps 2 to 5. This is the last of the five steps. Where each signal comes from is in `docs/dsl_spec.md`, 1.3. The pattern 8.3 of the book is a level with a time, coins and a fight, with no code.
+
+| No. | Part | What it does |
+| --- | --- | --- |
+| 1 | `EverySecond` | Adds up the time of the frames. `GameSystem` sends `_on_every_second` with it, with no memory made |
+| 2 | `TouchSignal`, `GoneSignal` | Two parts for a scene, with the name of the signal in them |
+| 3 | `GameSystem.SceneReader` | The door for a game that reads its scenes ahead, as `tropika` has to |
+| 4 | `OldWords` | `level_clear`, `is_beat`, `player_at_home` and `vol_home` in one file. `Home` and `NoticeSystem` take other words from a scene |
+
+Open: `GameSystem.Home`, `GameSystem.Beat` and `OldWords` are still there, because the code of `stemic`, `sn2`, `flugi` and `tropika` uses them. Each game gives them up when it is moved, and the last one takes them away.
+
+**Done, once**: `tropika` is built with these parts and played, and a scene in Unity shows that `GoneSignal` is quiet when a scene ends.

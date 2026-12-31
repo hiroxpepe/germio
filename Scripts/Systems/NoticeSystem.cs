@@ -12,6 +12,7 @@ using static UnityEngine.SceneManagement.SceneManager;
 using UniRx;
 using UniRx.Triggers;
 using Germio;
+using Germio.Core;
 using static Germio.Env;
 using static Germio.Utils;
 
@@ -46,6 +47,16 @@ namespace Germio.Systems {
         /// Gets whether the mode was put on the screen at least one time.
         /// </summary>
         bool _mode_told;
+
+        /// <summary>
+        /// Gets the notifies that have a text. A game may give its own.
+        /// </summary>
+        [SerializeField] string[] _notice_ids = { OldWords.CLEAR_NOTICE };
+
+        /// <summary>
+        /// Gets the text for each of the notifies, in the same order.
+        /// </summary>
+        [SerializeField] string[] _notice_texts = { MESSAGE_LEVEL_CLEAR };
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // protected Fields
@@ -187,9 +198,10 @@ namespace Germio.Systems {
             // time any object's Start() runs.
             GameSystem.Store.NotifyRequested += (notify_id) => {
                 GermioLog.Write(message: $"[Germio NoticeSystem] NotifyRequested fired, notify_id='{notify_id}'");
-                if (notify_id == "level_clear") {
-                    MessageText.text = MESSAGE_LEVEL_CLEAR;
-                    GermioLog.Write(message: $"[Germio NoticeSystem] MessageText.text set to '{MESSAGE_LEVEL_CLEAR}'");
+                int at = Array.IndexOf(array: _notice_ids, value: notify_id);
+                if (at >= 0 && at < _notice_texts.Length) {
+                    MessageText.text = _notice_texts[at];
+                    GermioLog.Write(message: $"[Germio NoticeSystem] MessageText.text set to '{_notice_texts[at]}'");
                 } else {
                     GermioLog.Write(message: $"[Germio NoticeSystem] notify_id='{notify_id}' has no known meaning here, ignored");
                 }
