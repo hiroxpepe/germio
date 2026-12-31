@@ -167,7 +167,7 @@ namespace Germio.Tests.Core {
         public void Fall_GoesByTheOneWayThatKeeps() {
             string folder = Path.GetFullPath(Path.Combine(TestContext.CurrentContext.TestDirectory, "../../../../../Scripts"));
             Assert.That(File.ReadAllText(Path.Combine(folder, "Triggers/Despawn.cs")), Does.Contain("_game_system.ReadSceneAgain();").And.Not.Contain("LoadScene("));
-            Assert.That(File.ReadAllText(Path.Combine(folder, "Systems/GameSystem.cs")), Does.Match(@"void ReadSceneAgain\(\) \{\s*if \(_store\.KeepValues\(\)\) \{ Storage\.SaveSnapshot\(").And.Contain("is_entered: "));
+            Assert.That(File.ReadAllText(Path.Combine(folder, "Systems/GameSystem.cs")), Does.Match(@"void ReadSceneAgain\(\) \{\s*KeepNow\(\);").And.Match(@"public void KeepNow\(\) \{\s*if \(_store\.KeepValues\(\)\) \{ Storage\.SaveSnapshot\(").And.Contain("is_entered: "));
         }
 
         static void change(Store store) {

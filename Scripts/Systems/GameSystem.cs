@@ -152,10 +152,17 @@ namespace Germio.Systems {
         }
 
         /// <summary>
+        /// Writes the values that are kept to the disk now, and not only when the scene is left. It is for a great moment, such as a level that is done, as a write may take longer than a frame.
+        /// </summary>
+        public void KeepNow() {
+            if (_store.KeepValues()) { Storage.SaveSnapshot(snapshot: _store.Snapshot!, slot: 0); }
+        }
+
+        /// <summary>
         /// Reads the scene of now again, from its beginning. The values that are kept stay.
         /// </summary>
         public void ReadSceneAgain() {
-            if (_store.KeepValues()) { Storage.SaveSnapshot(snapshot: _store.Snapshot!, slot: 0); }
+            KeepNow();
             if (IsReady) { _entered_node = _store.Scenario.initial_state.current_node; }
             readScene(name: GetActiveScene().name);
         }

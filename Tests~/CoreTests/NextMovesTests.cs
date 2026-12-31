@@ -120,6 +120,23 @@ namespace Germio.Tests.Core {
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
         }
 
+        // They are read when the file is read. So the first signal in the middle of a play makes no memory either.
+        [Test]
+        public void Condition_IsReadBeforeTheFirstSignal() {
+            string folder = Path.Combine(TestContext.CurrentContext.WorkDirectory, "ahead_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "germio.json"), "{ \"initial_state\": { \"current_node\": \"one\", \"counters\": { \"coin\": 1 } }, \"root\": { \"id\": \"one\", \"scene\": \"One\", "
+                + "\"next\": [ { \"id\": \"one\", \"condition\": \"counters.coin >= 98765\" } ], \"rules\": [ { \"id\": \"r\", \"trigger\": \"t\", \"condition\": \"counters.coin >= 87654\", \"once\": false } ] } }");
+            var store = new Store(scenario: new Scenario());
+            store.InitializeAsync(base_path: folder).Wait();
+            store.DispatchTrigger(trigger_id: "a signal of no rule before");
+            // The way through the code has been gone. What is left is the two conditions.
+            Assert.That(Evaluator.IsRead(condition: "counters.coin >= 98765"), Is.True);
+            Assert.That(Evaluator.IsRead(condition: "counters.coin >= 87654"), Is.True);
+            Assert.That(Evaluator.IsRead(condition: "counters.coin >= 76543"), Is.False);
+            Directory.Delete(folder, recursive: true);
+        }
+
         [TestCase("history.last(kind=clear).timestamp > 100", false), TestCase("history.last(kind=clear).timestamp > 5", true), TestCase("history.last(kind=clear).timestamp", true), TestCase("history.last(kind=fall).timestamp", false), TestCase("history.last(kind=clear).target_id", true)]
         public void Last_IsReadAsThePaperSays(string condition, bool is_true) {
             var history = new History { entries = { new HistoryEntry { kind = "clear", target_id = "one", timestamp = 200f }, new HistoryEntry { kind = "clear", target_id = "two", timestamp = 9f } } };

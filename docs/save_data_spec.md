@@ -249,7 +249,9 @@ scene. A file with no `keep` keeps nothing.
 | 7 | A new name in a game that is out, and the file of a player does not have it | Has the value of `initial_state` | |
 
 A scene counts when it is left. So a coin that was taken is not in the
-file till then (row 4).
+file till then (row 4). At a great moment, such as a level that is done,
+the code of a game calls `GameSystem.KeepNow`, and the values are written
+at once. It is not for each coin: a write may take longer than a frame.
 
 The history is written at the same time as the values. When a scene is
 read again after a fall and nothing is kept, no file is written, as before.

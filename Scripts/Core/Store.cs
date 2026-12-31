@@ -112,6 +112,10 @@ namespace Germio.Core {
             if (loaded != null) {
                 _scenario = loaded;
                 _first = loaded.initial_state.DeepCopy();
+                foreach (Node node in GetAllNodes()) {
+                    foreach (Rule rule in node.rules) { Evaluator.ReadAhead(condition: rule.condition); }
+                    foreach (Next next in node.next) { Evaluator.ReadAhead(condition: next.condition); }
+                }
             }
             _is_dirty = false;
         }

@@ -46,7 +46,7 @@ levels is written one time, at the node above them.
 | 5 | A value that is changed by the code of the game, with no signal | It is seen at the next signal |
 | 6 | A round, from the title to a level and back | It is right when the entries have a condition. V012 tells of a round with none |
 
-The tree of a condition is made one time, and kept. So a condition makes no
+The tree of a condition is made when the file is read, and kept. So a condition makes no
 memory in the middle of a play.
 
 ### 1.3 Where a signal comes from (TASK-128)

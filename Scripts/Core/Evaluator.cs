@@ -32,6 +32,19 @@ namespace Germio.Core {
         // public static Methods [verb]
 
         /// <summary>
+        /// Says if a condition was read before.
+        /// </summary>
+        public static bool IsRead(string condition) { return READ_CONDITIONS.ContainsKey(key: condition); }
+
+        /// <summary>
+        /// Reads a condition ahead, so that the first signal that asks it makes no memory.
+        /// </summary>
+        /// <param name="condition">The condition. An empty one is left out.</param>
+        public static void ReadAhead(string? condition) {
+            if (!string.IsNullOrWhiteSpace(condition)) { treeOf(condition: condition!); }
+        }
+
+        /// <summary>
         /// Evaluates the given condition expression against the provided state.
         /// </summary>
         /// <param name="condition">Condition string, e.g. "counters.score >= 100".</param>
@@ -52,10 +65,7 @@ namespace Germio.Core {
         public static bool Evaluate(string? condition, State state, History? history) {
             if (string.IsNullOrWhiteSpace(condition)) { return true; }
             // Backward-compatible: unknown or invalid expressions return false.
-            if (!READ_CONDITIONS.TryGetValue(key: condition, value: out ExprAST? ast)) {
-                ast = readOne(condition: condition);
-                READ_CONDITIONS[condition] = ast;
-            }
+            ExprAST? ast = treeOf(condition: condition);
             if (ast == null) { return false; }
             try {
                 // If history is provided, use the history-aware evaluator
@@ -72,6 +82,17 @@ namespace Germio.Core {
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private static Methods [verb]
+
+        /// <summary>
+        /// Gives the tree of a condition. It is made the first time only.
+        /// </summary>
+        static ExprAST? treeOf(string condition) {
+            if (!READ_CONDITIONS.TryGetValue(key: condition, value: out ExprAST? ast)) {
+                ast = readOne(condition: condition);
+                READ_CONDITIONS[condition] = ast;
+            }
+            return ast;
+        }
 
         /// <summary>
         /// Makes the tree of a condition. Null when it is not right.

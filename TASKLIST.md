@@ -3321,7 +3321,8 @@ Put in on 2026-12-31, on the GO of the master for steps 2 to 5. This is the last
 | 1 | `EverySecond` | Adds up the time of the frames. `GameSystem` sends `_on_every_second` with it, with no memory made |
 | 2 | `TouchSignal`, `GoneSignal` | Two parts for a scene, with the name of the signal in them |
 | 3 | `GameSystem.SceneReader` | The door for a game that reads its scenes ahead, as `tropika` has to |
-| 4 | `OldWords` | `level_clear`, `is_beat`, `player_at_home` and `vol_home` in one file. `Home` and `NoticeSystem` take other words from a scene |
+| 4 | `GameSystem.KeepNow` | Writes the values in `keep` at once. `tropika` needs it when a door opens, as a player may leave the game at that moment |
+| 5 | `OldWords` | `level_clear`, `is_beat`, `player_at_home` and `vol_home` in one file. `Home` and `NoticeSystem` take other words from a scene |
 
 Open: `GameSystem.Home`, `GameSystem.Beat` and `OldWords` are still there, because the code of `stemic`, `sn2`, `flugi` and `tropika` uses them. Each game gives them up when it is moved, and the last one takes them away.
 
