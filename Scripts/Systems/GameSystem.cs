@@ -18,6 +18,7 @@ using static Germio.Env;
 using static Germio.Utils;
 using Scenario = Germio.Model.Scenario;
 using Snapshot = Germio.Model.Snapshot;
+using ValidationLevel = Germio.Core.ValidationLevel;
 
 namespace Germio.Systems {
     ///////////////////////////////////////////////////////////////////////////////////////////////////

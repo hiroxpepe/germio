@@ -251,6 +251,7 @@ namespace Germio.Tests.Core {
         public void Unity_StepsTheSignals_AndTellsOfFaults() {
             string text = File.ReadAllText(Path.GetFullPath(Path.Combine(TestContext.CurrentContext.TestDirectory, "../../../../../Scripts/Systems/GameSystem.cs")));
             Assert.That(text, Does.Contain("_store.StepSignals(seconds: Time.deltaTime);").And.Contain("node_id: resolved").And.Match(@"#if UNITY_EDITOR\s+tellFaults\(\);\s+#endif"));
+            Assert.That(text, Does.Contain("using ValidationLevel = Germio.Core.ValidationLevel;"), "Unity has a ValidationLevel of its own, so the name alone is an error there");
         }
 
         static string[] tellsOf(Store store, params string[] rule_ids) => Validator.Validate(scenario: store.Scenario).Select(x => x.RuleID).Where(rule_ids.Contains).ToArray();
