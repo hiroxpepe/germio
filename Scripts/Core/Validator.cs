@@ -185,7 +185,7 @@ namespace Germio.Core {
     /// 
     /// Phase 5.8 v2 fix6 changes:
     ///   - V010 now also recognises reset_flags / reset_counters / reset_inventory
-    ///     as valid command effects.
+    ///     (and reset_history, TASK-129) as valid command effects.
     /// 
     /// Deed changes (2026-08-22):
     ///   - V007 is held back where a rule names an actor: a deed rule leaves its
@@ -651,7 +651,8 @@ namespace Germio.Core {
                          rule.command.request_deed == null &&
                          !rule.command.reset_flags &&
                          !rule.command.reset_counters &&
-                         !rule.command.reset_inventory)) {
+                         !rule.command.reset_inventory &&
+                         !rule.command.reset_history)) {
                         results.Add(new ValidationResult(
                             level:          ValidationLevel.Error,
                             rule_id:        "V010",

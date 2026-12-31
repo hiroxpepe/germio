@@ -19,6 +19,7 @@ const KIND_FIELDS = {
     reset_flags: [],
     reset_counters: [],
     reset_inventory: [],
+    reset_history: [],
 };
 
 function field_input(kind, field, current) {

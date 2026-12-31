@@ -253,8 +253,10 @@ file till then (row 4). At a great moment, such as a level that is done,
 the code of a game calls `GameSystem.KeepNow`, and the values are written
 at once. It is not for each coin: a write may take longer than a frame.
 
-The history is written at the same time as the values. When a scene is
-read again after a fall and nothing is kept, no file is written, as before.
+The history is written at the same time as the values, and it stays when
+a scene is read again. A game that keeps nothing writes a file after a
+fall only when something new is in the history. `reset_history` takes all
+of it away.
 
 A game that reads a scene by itself, and not by a rule, leaves this way:
 its values are gone. It has to call `GameSystem.ReadSceneAgain`, or a rule.
@@ -294,7 +296,7 @@ its values are gone. It has to call `GameSystem.ReadSceneAgain`, or a rule.
 | trigger | a string | "" | the ID it fires on (a Zone's `zone_id`, or a signal from the Bus) |
 | condition | a string | "" | a DSL string |
 | command | Command | (empty) | the action taken once the rule fires |
-| once | a bool | true | if true, this fires one time for as long as the save file is there, also after a new start of the game |
+| once | a bool | true | if true, this fires one time from the start of a scene to its end (`docs/dsl_spec.md`, 1.4). It is not written in the save file |
 
 ### 4.5 Command
 
@@ -311,6 +313,8 @@ since it changes no saved state:
 | request_notify | string? | asks for a one-time notify; a free-form id the game gives meaning to. Changes no saved state |
 | set_persistence | SetPersistence? | sets one key and value in persistence |
 | record_event | RecordEvent? | records any event you choose, into the History |
+| reset_flags, reset_counters, reset_inventory | a bool | clears all of that group, also what is in `keep` |
+| reset_history | a bool | clears the History. It comes before `record_event` of the same command |
 
 ### 4.6 State (what the changing state holds)
 

@@ -30,6 +30,16 @@ namespace Germio.Core {
         State?   _first;
         readonly List<Node> _path = new List<Node>(capacity: 16);
 
+        /// <summary>
+        /// The rules with once that have fired since the scene began. It is the rule itself, and not its id, since two nodes may have a rule with the same id.
+        /// </summary>
+        HashSet<Rule> _fired = new HashSet<Rule>();
+
+        /// <summary>
+        /// True when the history is not the same as in the file.
+        /// </summary>
+        bool _is_history_new;
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Constructor
 
@@ -112,10 +122,16 @@ namespace Germio.Core {
             if (loaded != null) {
                 _scenario = loaded;
                 _first = loaded.initial_state.DeepCopy();
+                int most = 0;
                 foreach (Node node in GetAllNodes()) {
-                    foreach (Rule rule in node.rules) { Evaluator.ReadAhead(condition: rule.condition); }
+                    foreach (Rule rule in node.rules) { 
+                        Evaluator.ReadAhead(condition: rule.condition);
+                        if (rule.once) { most++; }
+                    }
                     foreach (Next next in node.next) { Evaluator.ReadAhead(condition: next.condition); }
                 }
+                // Its room is made here, so that none is made in the middle of a play.
+                _fired = new HashSet<Rule>(capacity: most);
             }
             _is_dirty = false;
         }
@@ -156,13 +172,17 @@ namespace Germio.Core {
                 loaded.state = firstWithKept(from: loaded.state, is_full: false);
             }
             SetSnapshot(snapshot: loaded);
+            _fired.Clear();
+            _is_history_new = false;
         }
 
         /// <summary>
-        /// Goes into a node. The values that are kept go with it, and all others begin again.
+        /// Goes into a node. The values that are kept go with it. All others begin again, and so do the rules with once.
         /// </summary>
         /// <param name="node_id">The node.</param>
         public void EnterNode(string node_id) {
+            // The values begin again, so the rules that fire once do too.
+            _fired.Clear();
             if (_snapshot != null) {
                 // A store that did not begin by BeginSnapshot has no first values to go back to.
                 if (_first != null) { _scenario.initial_state.TakeValues(from: firstWithKept(from: _scenario.initial_state, is_full: true)); }
@@ -183,11 +203,11 @@ namespace Germio.Core {
         }
 
         /// <summary>
-        /// Puts the values that are kept into the snapshot, before the same scene is read again.
+        /// Puts the values that are kept into the snapshot, before the same scene is read again. The history is in the snapshot at all times.
         /// </summary>
-        /// <returns>False when the game keeps nothing, so nothing has to be written.</returns>
+        /// <returns>False when the game keeps nothing and the history is the same as before, so nothing has to be written.</returns>
         public bool KeepValues() {
-            if (_snapshot == null || _scenario.keep.Count == 0) { return false; }
+            if (_snapshot == null || (_scenario.keep.Count == 0 && !_is_history_new)) { return false; }
             KeptValues.Copy(names: _scenario.keep, from: _scenario.initial_state, to: _snapshot.state, is_full: true);
             return true;
         }
@@ -213,7 +233,7 @@ namespace Germio.Core {
         /// Dispatches a trigger ID against the rules of the current node, and then against those of the nodes above it.
         /// A rule stands for one above it with the same id. All rules do their part, and then the store goes to one scene at most: the first that was asked for.
         /// When no rule asked for one, it goes to the first entry of next whose condition is true.
-        /// G2 once-guard: rules with once=true fire at most once per session.
+        /// G2 once-guard: a rule with once=true fires at most one time from the start of a scene to its end.
         /// </summary>
         /// <param name="trigger_id">The trigger identifier, e.g. "vol_goal".</param>
         /// <param name="actor">
@@ -352,10 +372,20 @@ namespace Germio.Core {
                 timestamp = getElapsedTime()
             };
             _snapshot.history.entries.Add(item: entry);
+            _is_history_new = true;
             // Trim if exceeded
             while (_snapshot.history.entries.Count > _snapshot.history.max_entries) {
                 _snapshot.history.entries.RemoveAt(index: 0);
             }
+        }
+
+        /// <summary>
+        /// Takes all entries out of the history. Called by Executor for reset_history.
+        /// </summary>
+        public void ClearHistory() {
+            if (_snapshot == null) { return; }
+            _snapshot.history.entries.Clear();
+            _is_history_new = true;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -424,7 +454,7 @@ namespace Germio.Core {
                 }
                 return;
             }
-            if (rule.once && hasFired(rule_id: rule.id)) {
+            if (rule.once && _fired.Contains(item: rule)) {
                 if (Germio.GermioLog.Detailed) {
                     Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' skipped (once + already fired)");
                 }
@@ -440,6 +470,8 @@ namespace Germio.Core {
             if (Germio.GermioLog.Detailed) {
                 Germio.GermioLog.Write(message: $"[Germio Store]   rule '{rule.id}' executing command ({rule.command?.ToLogString() ?? "(none)"})");
             }
+            // It is put down before the command, since the command may send the same signal again.
+            if (rule.once) { _fired.Add(item: rule); }
             Executor.Execute(command: rule.command, store: this);
             if (rule.once) {
                 RecordHistoryEvent(kind: "rule_fire", target_id: rule.id);
@@ -488,17 +520,6 @@ namespace Germio.Core {
             }
             if (is_here) { path.Add(item: node); }
             return is_here;
-        }
-
-        /// <summary>
-        /// True when a rule that fires once has fired in this session. A loop, so that a signal makes no memory.
-        /// </summary>
-        bool hasFired(string rule_id) {
-            if (_snapshot == null) { return false; }
-            foreach (var entry in _snapshot.history.entries) {
-                if (entry.kind == "rule_fire" && entry.target_id == rule_id) { return true; }
-            }
-            return false;
         }
 
         /// <summary>

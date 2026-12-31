@@ -30,7 +30,7 @@ State on 2026-12-31, checked against the code.
 
 **In thought, and not a task:** the climb goes into Germio, with a value of each block that says if a hand holds on it. Read `docs/climb_draft.md`. Its section 5 has what the master has to settle, and row 1 of it is the next question.
 
-**The rules in JSON (2026-12-31):** `TASK-124` to `TASK-128` are made with tests, and `tropika` goes by them. On a phone only the old rules were played with the new code. `keep`, the rules of a node above and `KeepNow` are played with the next build of `tropika`. No game uses `next`, `_on_every_second`, `TouchSignal`, `GoneSignal` or `SceneReader` yet. `stemic`, `flugi` and `sn2` were not built with it.
+**The rules in JSON (2026-12-31):** `TASK-124` to `TASK-129` are made with tests, and `tropika` goes by them. `keep`, the rules of a node above and `KeepNow` were played on a phone with `tropika`, and all was good. `TASK-129` came after that. No game uses `next`, `_on_every_second`, `TouchSignal`, `GoneSignal` or `SceneReader` yet. `stemic`, `flugi` and `sn2` were not built with it.
 
 **Then**, each on its own GO of the master:
 

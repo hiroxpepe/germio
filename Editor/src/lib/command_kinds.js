@@ -7,7 +7,7 @@ export const COMMAND_KINDS = [
     'set_flag', 'update_counter', 'update_inventory', 'update_need',
     'request_deed', 'request_transition', 'request_notify',
     'set_persistence', 'record_event',
-    'reset_flags', 'reset_counters', 'reset_inventory',
+    'reset_flags', 'reset_counters', 'reset_inventory', 'reset_history',
 ];
 
 /**

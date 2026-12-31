@@ -20,6 +20,7 @@ export function blank_form_state() {
         reset_flags: blank_flag(),
         reset_counters: blank_flag(),
         reset_inventory: blank_flag(),
+        reset_history: blank_flag(),
         kept: {},
     };
 }
@@ -55,6 +56,7 @@ export function command_to_form_state(command) {
     if (command.reset_flags) state.reset_flags = { enabled: true };
     if (command.reset_counters) state.reset_counters = { enabled: true };
     if (command.reset_inventory) state.reset_inventory = { enabled: true };
+    if (command.reset_history) state.reset_history = { enabled: true };
     return state;
 }
 
@@ -86,5 +88,6 @@ export function form_state_to_command(state) {
     if (state.reset_flags.enabled) command.reset_flags = true;
     if (state.reset_counters.enabled) command.reset_counters = true;
     if (state.reset_inventory.enabled) command.reset_inventory = true;
+    if (state.reset_history.enabled) command.reset_history = true;
     return { ...command, ...state.kept };
 }

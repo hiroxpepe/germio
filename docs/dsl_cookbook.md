@@ -48,7 +48,8 @@ test suite.
 | the same rule in all levels | a rule of the node above them | `"id": "levels", "rules": [ … ], "children": [ … ]` (`dsl_spec.md`, 1.1) |
 | a value that goes from scene to scene, and stays when the game ends | `keep`, beside `initial_state` | `"keep": ["counters.coin", "persistence.player_name"]` |
 | a one-time UI notify (e.g. a "Level Clear!" message) | `command.request_notify` | `"command": { "request_notify": "level_clear" }` |
-| clear every flag, counter, or item (a new game) | `command.reset_flags`, `reset_counters`, `reset_inventory` | `"command": { "reset_flags": true }` (Pattern 8.1) |
+| clear every flag, counter, item, or the history (a new game) | `command.reset_flags`, `reset_counters`, `reset_inventory`, `reset_history` | `"command": { "reset_flags": true }` (Pattern 8.1) |
+| a thing that is there one time in the whole game | a flag in `keep`, and a `condition` that asks for it | `"condition": "!flags.box_open"` (Pattern 3.5) |
 | an NPC goes somewhere and does something | `command.request_deed`, inside a Rule with an `actor` | Pattern 8.2 |
 | change how much an NPC wants something | `command.update_need` | `"update_need": [ { "key": "curiosity", "delta": -25.0 } ]` (Pattern 8.2) |
 
@@ -148,7 +149,7 @@ ending.
 ```
 
 **Why this pattern**: one `set_flag` rule per stage, with `once: true`,
-makes sure the clear flag fires exactly once. The `next[].condition`
+makes sure the clear flag fires one time in each play of the stage. The `next[].condition`
 gates the transition until that flag is set.
 
 **Mistakes to avoid**:
@@ -1348,7 +1349,8 @@ takes away 1.
 
 **Why this pattern**: `&&` joins more than one inventory check inside a
 single condition string. Each key's own rule fires `once: true`, so it
-cannot stack.
+cannot stack. When the level begins again, the keys are gone and the
+rules may fire again.
 
 ---
 
@@ -1431,6 +1433,72 @@ cannot stack.
 **Why this pattern**: the check for the better item fires when
 `signal_upgrade_check` is sent (say, the player presses a
 button) AND the stone count is enough.
+
+---
+
+### Pattern 3.5 — a box that opens one time in the whole game
+
+**Aim**: a box gives a coin. It stays open when the level is played again,
+and after the game was closed. A new game shuts it.
+
+**Pattern**:
+
+```json
+{
+  "schema_version": 1,
+  "initial_state": {
+    "flags": { "box_1_open": false },
+    "counters": {},
+    "inventory": { "coin": 0 },
+    "current_node": "lv_cave",
+    "current_team": "",
+    "persistence": {}
+  },
+  "keep": ["flags.box_1_open", "inventory.coin"],
+  "root": {
+    "id": "w_main",
+    "name": "Main World",
+    "kind": "world",
+    "scene": "",
+    "children": [
+      {
+        "id": "lv_cave",
+        "name": "Cave",
+        "kind": "level",
+        "scene": "Cave",
+        "children": [],
+        "next": [],
+        "rules": [
+          {
+            "id": "rule_open_box_1",
+            "trigger": "zone_box_1",
+            "condition": "!flags.box_1_open",
+            "command": {
+              "set_flag": { "key": "box_1_open", "value": true },
+              "update_inventory": { "key": "coin", "delta": 1 }
+            },
+            "once": true
+          }
+        ]
+      }
+    ],
+    "next": [],
+    "rules": []
+  }
+}
+```
+
+**Why this pattern**: `once: true` holds for one play of the level only
+(`docs/dsl_spec.md`, 1.4). The flag is in `keep`, so it goes on from
+there.
+
+**Mistakes to avoid**:
+
++ wrong: `once: true` alone, for a coin that is in `keep`. The player gets
+  one more coin each time the level begins again
++ wrong: the coin in `keep`, and the flag not. It is the same fault
++ when one box gives two kinds of items, write two rules. The one that
+  sets the flag comes last
 
 ---
 
@@ -3350,7 +3418,8 @@ left is cleared, and the player has 3 lives again.
             "command": {
               "reset_flags": true,
               "reset_counters": true,
-              "reset_inventory": true
+              "reset_inventory": true,
+              "reset_history": true
             },
             "once": false
           },
@@ -3375,8 +3444,9 @@ left is cleared, and the player has 3 lives again.
 **Why this pattern**:
 
 + `_on_enter_node` is fired by the game itself each time a node starts
-+ each of the three clears one list, and one list only. Use the ones you
-  need
++ each of the four clears one list, and one list only. Use the ones you
+  need. `reset_history` is for a game that asks `history.*` in a
+  condition
 + a reset makes the list empty. It does **not** put back the values of
   `initial_state`, so `lives` would be 0. The second rule gives them back
 + rules with the same trigger run from top to bottom, so the reset rule
@@ -3386,11 +3456,14 @@ left is cleared, and the player has 3 lives again.
 
 + wrong: a `set_flag` or `update_counter` in the same `command` as a
   reset of that list. The reset runs last, and takes the new value away.
-  Write two rules
+  Write two rules. Only `reset_history` runs before the `record_event`
+  of the same command
 + wrong: `"once": true` on the reset rule. It would work for the first
   game alone
-+ `persistence` and the history are not cleared. So a rule with
-  `once: true` that has fired does not fire again in the new game
++ `persistence` is not cleared
++ a flag that has to stay in a new game too, such as a prize, is cleared
+  by `reset_flags` as well. Then set the others back one by one, with
+  `set_flag`
 
 ---
 

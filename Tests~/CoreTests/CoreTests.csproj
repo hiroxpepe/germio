@@ -130,6 +130,7 @@
     <Compile Include="ParentRulesTests.cs" />
     <Compile Include="NextMovesTests.cs" />
     <Compile Include="MoreSignalsTests.cs" />
+    <Compile Include="OnceTests.cs" />
     <Compile Include="OldFingersTests.cs" />
     <Compile Include="SoundPlacesTests.cs" />
     <Compile Include="TurnStepTests.cs" />

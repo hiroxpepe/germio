@@ -93,6 +93,12 @@ namespace Germio.Core {
                 mutated = true;
             }
 
+            // Before record_event, so that a new game may write down its own start.
+            if (command.reset_history) {
+                store.ClearHistory();
+                mutated = true;
+            }
+
             if (command.record_event != null) {
                 store.RecordHistoryEvent(
                     kind: command.record_event.kind,

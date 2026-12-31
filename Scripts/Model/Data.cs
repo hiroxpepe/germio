@@ -139,7 +139,7 @@ namespace Germio.Model {
         /// <summary>Command to execute when this rule fires.</summary>
         public Command command { get; set; } = new Command();
 
-        /// <summary>If true (default), this rule fires at most once per session.</summary>
+        /// <summary>If true (default), this rule fires at most one time from the start of a scene to its end. It may fire again when the scene begins again.</summary>
         public bool once { get; set; } = true;
 
         /// <summary>
@@ -235,6 +235,11 @@ namespace Germio.Model {
         /// </summary>
         public bool reset_inventory { get; set; } = false;
 
+        /// <summary>
+        /// Takes all entries out of the <c>History</c>. It comes before <c>record_event</c> of the same command. It is for the start of a new game.
+        /// </summary>
+        public bool reset_history { get; set; } = false;
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Methods [verb]
 
@@ -261,7 +266,8 @@ namespace Germio.Model {
                     : new RecordEvent { kind = this.record_event.kind, target_id = this.record_event.target_id },
                 reset_flags = this.reset_flags,
                 reset_counters = this.reset_counters,
-                reset_inventory = this.reset_inventory
+                reset_inventory = this.reset_inventory,
+                reset_history = this.reset_history
             };
         }
 
@@ -298,6 +304,7 @@ namespace Germio.Model {
             if (reset_flags)     { parts.Add("reset_flags=True"); }
             if (reset_counters)  { parts.Add("reset_counters=True"); }
             if (reset_inventory) { parts.Add("reset_inventory=True"); }
+            if (reset_history)   { parts.Add("reset_history=True"); }
             return parts.Count == 0 ? "(none)" : string.Join(", ", parts);
         }
 

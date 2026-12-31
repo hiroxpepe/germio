@@ -31,7 +31,7 @@ levels is written one time, at the node above them.
 | 2 | A level needs another answer | It gets a rule with the same `id`. That one stands for the rule above, also when its `condition` says no |
 | 3 | More than one rule asks for a scene | All rules do their part first. Then the game goes to the scene that was asked for first, and to no other |
 | 4 | A rule asks for a node that has no scene | It is no way, and the next one is taken |
-| 5 | `once` in a rule of a node above | It fires one time for all the nodes under it, and not one time for each. It does not fire again after a new start of the game, and `reset_flags` and the others like it do not change that. Most rules there need `"once": false` |
+| 5 | `once` in a rule of a node above | It may fire one time in each scene, as any rule with `once` (1.4). Most rules there need `"once": false` |
 | 6 | `_on_enter_node` in a rule of a node above | It is asked on the way into each node under it |
 | 7 | `_on_enter_node` sends on to one more node | Only the scene at the end is read. After 16 nodes it stops |
 
@@ -72,6 +72,25 @@ that reads its scenes ahead puts its reader into `GameSystem.SceneReader`.
 The words `level_clear`, `is_beat`, `player_at_home` and `vol_home` are of
 single games. They stand in `OldWords.cs` till those games have their own,
 and nothing new comes in there.
+
+### 1.4 How long `once` holds (TASK-129)
+
+A rule with `"once": true` fires one time from the start of a scene to
+its end. It goes the same way as the values: when they begin again, it
+may fire again.
+
+| No. | When | The values that are not in `keep` | A rule with `once` |
+| --- | --- | --- | --- |
+| 1 | A rule goes to a scene | Begin again | May fire again |
+| 2 | A fall, and the scene is read again | Begin again | May fire again |
+| 3 | The game is ended and started | Begin again | May fire again |
+| 4 | The command of the rule sends the same signal | Stay | Does not fire again |
+| 5 | Two rules in two nodes have the same `id` | Stay | Each of the two fires |
+
+For a thing that is there one time in the whole game, such as a box with
+a coin in it, put a flag in `keep` and ask for it in the `condition`. See
+pattern 3.5 of `docs/dsl_cookbook.md`. `reset_flags` gives the box back
+in a new game.
 
 ---
 

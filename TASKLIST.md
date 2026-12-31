@@ -125,6 +125,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-126 [PHASE-XX] [PLAN-XX]: Let a rule of a node work in all nodes under it
 + [~] TASK-127 [PHASE-XX] [PLAN-XX]: Let an entry of next go to its node when its condition is true
 + [~] TASK-128 [PHASE-XX] [PLAN-XX]: Add signals for a second, a touch and a thing that is gone
++ [~] TASK-129 [PHASE-XX] [PLAN-XX]: Let a rule with once go the same way as the values of its scene
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3325,10 +3326,27 @@ Put in on 2026-12-31, on the GO of the master for steps 2 to 5. This is the last
 | 5 | The first signal of a scene, and the text for the log at a notify | Found by going through all of it again: 296 bytes, and a text in each frame at a door that stays shut. Both are 0 now |
 | 6 | `OldWords` | `level_clear`, `is_beat`, `player_at_home` and `vol_home` in one file. `Home` and `NoticeSystem` take other words from a scene |
 
-Open, for the word of the master: a rule with `once` has no way to fire again in a new game, since `reset_flags`, `reset_counters` and `reset_inventory` leave the history as it is. It was so before too.
-
 Open: V007 and V008 tell of 167 things in the rules of `tropika` that are all right. So a true warning is not seen among them.
 
 Open: `GameSystem.Home`, `GameSystem.Beat` and `OldWords` are still there, because the code of `stemic`, `sn2`, `flugi` and `tropika` uses them. Each game gives them up when it is moved, and the last one takes them away.
 
 **Done, once**: `tropika` is built with these parts and played, and a scene in Unity shows that `GoneSignal` is quiet when a scene ends.
+
+### TASK-129
+
+Put in on 2026-12-31, on the GO of the master. With `TASK-125` the values begin again in each scene, and the assistant had not seen that a rule with `once` did not. So a door that was shut again after a fall stayed shut for ever. How long `once` holds now is in `docs/dsl_spec.md`, 1.4.
+
+| No. | Part | Before | Now |
+| --- | --- | --- | --- |
+| 1 | A level is played again, or read again after a fall | A rule with `once` never fired again | It fires one time in each play |
+| 2 | Two rules with the same `id` in two nodes | Only the first of them fired | Each of them fires |
+| 3 | The command of a rule sends the same signal | The rule fired again inside of itself | It fires one time |
+| 4 | More than 1000 things in the history | The rule fired again in the middle of a play | It does not |
+| 5 | A game that keeps nothing reads a scene again | What was new in the history was gone, so "help after 5 falls" never came | It is written |
+| 6 | A new game | No way to clear the history | `reset_history`, in the browser editor too |
+
+All six were seen as faults in the tests first. The four games have no rule with `once`, and go as before: 6,000 scenes with signals by chance are the same. A rule that has fired makes no memory at the next signal.
+
+Open: `history.time_since` gives the time at which a thing was, and not the time since then. That time begins again from 0 with each start of the game. No game uses it.
+
+**Done, once**: a game with a rule with `once` is played in Unity.

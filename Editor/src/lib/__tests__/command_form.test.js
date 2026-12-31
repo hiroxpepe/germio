@@ -39,11 +39,12 @@ describe('command_to_form_state', () => {
     });
 
     test('reads the three reset_* bools', () => {
-        const command = { reset_flags: true, reset_inventory: true };
+        const command = { reset_flags: true, reset_inventory: true, reset_history: true };
         const state = command_to_form_state(command);
         expect(state.reset_flags.enabled).toBe(true);
         expect(state.reset_counters.enabled).toBe(false);
         expect(state.reset_inventory.enabled).toBe(true);
+        expect(state.reset_history.enabled).toBe(true);
     });
 });
 

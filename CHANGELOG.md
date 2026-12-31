@@ -4,6 +4,7 @@
 
 ### New
 
++ A rule with `once` fires one time in each play of a scene, and no more only one time in the whole game. What is there one time in a game has a flag in `keep`. `reset_history` clears the history for a new game (`TASK-129`, not yet checked in Unity).
 + A signal for each second (`_on_every_second`), for a touch (`TouchSignal`) and for a thing that is gone (`GoneSignal`). `GameSystem` has `SetFlag`, `KeepNow` and `SceneReader`, and the words of single games stand in one file (`TASK-128`, not yet checked in Unity).
 + An entry of `next` goes to its node when its `condition` is true, and a condition makes no memory in the middle of a play (`TASK-127`, not yet checked in Unity).
 + A rule of a node works in all nodes under it, and a signal goes to one scene at most (`TASK-126`, not yet checked in Unity).
