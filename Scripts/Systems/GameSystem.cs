@@ -145,9 +145,7 @@ namespace Germio.Systems {
         public void SetFlag(string key, bool value) {
             if (_store?.Scenario?.initial_state?.flags != null) {
                 _store.Scenario.initial_state.flags[key] = value;
-                GermioLog.Write(message: $"[Germio GameSystem] flags.{key}={value}");
-            } else {
-                GermioLog.Write(message: $"[Germio GameSystem] {key}={value} BUT flags dict is null");
+                if (GermioLog.Detailed) { GermioLog.Write(message: $"[Germio GameSystem] flags.{key}={value}"); }
             }
         }
 

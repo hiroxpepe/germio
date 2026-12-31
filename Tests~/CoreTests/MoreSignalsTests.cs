@@ -85,6 +85,36 @@ namespace Germio.Tests.Core {
             Assert.That(found, Is.Empty);
         }
 
+        // The first signal of a scene makes no memory either: the lists that it needs are there from the start.
+        [Test]
+        public void FirstSignalOfAScene_MakesNoMemory() {
+            Store make() {
+                var deep = new Node { id = "one", kind = "level", scene = "One" };
+                Node top = deep;
+                for (int i = 0; i < 8; i++) { top = new Node { id = "up_" + i, kind = "world", children = { top } }; }
+                var scenario = new Scenario { root = top };
+                scenario.initial_state.current_node = "one";
+                return new Store(scenario: scenario);
+            }
+            make().DispatchTrigger(trigger_id: "t");
+            Store next = make();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            next.DispatchTrigger(trigger_id: "t");
+            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+        }
+
+        // A text for the log is made also when no log is written. So what may come in each frame makes one only when a fault is looked for.
+        [TestCase("Systems/NoticeSystem.cs", "NotifyRequested += "), TestCase("Systems/GameSystem.cs", "public void SetFlag(")]
+        public void Log_OfWhatMayComeInEachFrame_IsForLookingOnly(string file, string from) {
+            string text = read(file);
+            text = text.Substring(text.IndexOf(from, StringComparison.Ordinal));
+            text = text.Substring(0, text.IndexOf(from.StartsWith("public") ? "\n        }" : "\n            };", StringComparison.Ordinal));
+            foreach (Match one in Regex.Matches(text, @"[^\n]*GermioLog\.Write")) {
+                Assert.That(one.Value, Does.Contain("if (GermioLog.Detailed)"));
+            }
+            Assert.That(text, Does.Contain("GermioLog.Write"));
+        }
+
         // Unity is needed for the rest, so its text is read.
         [Test]
         public void GameSystem_SendsTheSecond_OnlyWhenItIsReadyAndHere() {

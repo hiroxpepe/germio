@@ -28,7 +28,7 @@ namespace Germio.Core {
         int      _depth;
         string?  _way;
         State?   _first;
-        readonly List<Node> _path = new List<Node>();
+        readonly List<Node> _path = new List<Node>(capacity: 16);
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Constructor

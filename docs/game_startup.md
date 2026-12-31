@@ -698,8 +698,9 @@ Read `dsl_spec.md` and the patterns in `dsl_cookbook.md`. This is the smallest f
 | 4 | A new game | Clear the flags, counters and things on `_on_enter_node` of the title (pattern 8.1) |
 | 5 | Many levels | The file is made by a tool from the list of levels, and not by hand |
 | 6 | The check | `Germio > Dashboard`, or `Validator.Validate`. Give the text of `ToLlmReadable()` back to the LLM word for word |
-| 7 | What stays in code | The rules file holds how the game goes on. What a body or a block does in one frame is code |
-| 8 | Logs | A game that is sold writes none. `GermioLog.Enabled` is on in the work only: look at it in the first build. On a phone there is no folder beside the game to write in |
+| 7 | What the rules are able to do | `docs/dsl_spec.md`, 1.1 to 1.3, and the pattern 8.3 of `docs/dsl_cookbook.md`: a level with a time, coins and a fight, with no code. `tropika` is the first game that goes by it |
+| 8 | What stays in code | The rules file holds how the game goes on. What a body or a block does in one frame is code |
+| 9 | Logs | A game that is sold writes none. `GermioLog.Enabled` is on in the work only: look at it in the first build. On a phone there is no folder beside the game to write in |
 
 ---
 

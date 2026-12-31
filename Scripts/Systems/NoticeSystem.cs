@@ -197,13 +197,10 @@ namespace Germio.Systems {
             // Unity guarantees every object's Awake() has already run by the
             // time any object's Start() runs.
             GameSystem.Store.NotifyRequested += (notify_id) => {
-                GermioLog.Write(message: $"[Germio NoticeSystem] NotifyRequested fired, notify_id='{notify_id}'");
+                if (GermioLog.Detailed) { GermioLog.Write(message: $"[Germio NoticeSystem] NotifyRequested fired, notify_id='{notify_id}'"); }
                 int at = Array.IndexOf(array: _notice_ids, value: notify_id);
                 if (at >= 0 && at < _notice_texts.Length) {
                     MessageText.text = _notice_texts[at];
-                    GermioLog.Write(message: $"[Germio NoticeSystem] MessageText.text set to '{_notice_texts[at]}'");
-                } else {
-                    GermioLog.Write(message: $"[Germio NoticeSystem] notify_id='{notify_id}' has no known meaning here, ignored");
                 }
             };
 

@@ -294,7 +294,7 @@ its values are gone. It has to call `GameSystem.ReadSceneAgain`, or a rule.
 | trigger | a string | "" | the ID it fires on (a Zone's `zone_id`, or a signal from the Bus) |
 | condition | a string | "" | a DSL string |
 | command | Command | (empty) | the action taken once the rule fires |
-| once | a bool | true | if true, this fires at most once per session |
+| once | a bool | true | if true, this fires one time for as long as the save file is there, also after a new start of the game |
 
 ### 4.5 Command
 

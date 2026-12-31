@@ -3322,7 +3322,12 @@ Put in on 2026-12-31, on the GO of the master for steps 2 to 5. This is the last
 | 2 | `TouchSignal`, `GoneSignal` | Two parts for a scene, with the name of the signal in them |
 | 3 | `GameSystem.SceneReader` | The door for a game that reads its scenes ahead, as `tropika` has to |
 | 4 | `GameSystem.KeepNow` | Writes the values in `keep` at once. `tropika` needs it when a door opens, as a player may leave the game at that moment |
-| 5 | `OldWords` | `level_clear`, `is_beat`, `player_at_home` and `vol_home` in one file. `Home` and `NoticeSystem` take other words from a scene |
+| 5 | The first signal of a scene, and the text for the log at a notify | Found by going through all of it again: 296 bytes, and a text in each frame at a door that stays shut. Both are 0 now |
+| 6 | `OldWords` | `level_clear`, `is_beat`, `player_at_home` and `vol_home` in one file. `Home` and `NoticeSystem` take other words from a scene |
+
+Open, for the word of the master: a rule with `once` has no way to fire again in a new game, since `reset_flags`, `reset_counters` and `reset_inventory` leave the history as it is. It was so before too.
+
+Open: V007 and V008 tell of 167 things in the rules of `tropika` that are all right. So a true warning is not seen among them.
 
 Open: `GameSystem.Home`, `GameSystem.Beat` and `OldWords` are still there, because the code of `stemic`, `sn2`, `flugi` and `tropika` uses them. Each game gives them up when it is moved, and the last one takes them away.
 

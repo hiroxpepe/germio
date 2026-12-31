@@ -22,13 +22,15 @@ State on 2026-12-31, checked against the code.
 | 3 | The Package move | `stemic` and `flugi` take `germio` in through the Package Manager; `tropika` names the package and still holds its submodule line (`TASK-005`, `TASK-097`) |
 | 4 | An NPC in the body of a player | Built: `InputMapper` reads every button through `IButtonState`, and `UseButtonSet` points the buttons at a `ButtonSet` (`TASK-070`, `TASK-100`). The NPC of `modio` runs this way in `stemic`. Not built: `TASK-071` to `TASK-075` |
 | 5 | The play of the master as data | Built: the record, its numbers, the meter, the trace, and the play back of a trace (`TASK-101`, `102`, `104`, `105`, `110`, `111`). Not built: the part in the scene (`TASK-103`) |
-| 6 | The tests | 1,095 in `Tests~/CoreTests` (with the 115 of `Tests~/ModelTests`), 106 in `Tests~/ConventionTests`: all pass (2026-12-31). 185 in `Editor`: all pass (2026-12-31) |
+| 6 | The tests | 1,098 in `Tests~/CoreTests` (with the 115 of `Tests~/ModelTests`), 106 in `Tests~/ConventionTests`: all pass (2026-12-31). 185 in `Editor`: all pass (2026-12-31) |
 
 ## Next move
 
 **First:** `TASK-115`, a bug of `Human.cs`: a jump next to the line of two floors was taken as a landing and stopped. The code is made with tests (`bfc026a`, 2026-12-23), and Unity made it with no error on 2026-12-24, in `tropika`. Next: the four checks on the PC, in the order of `TASK-115`. Row 1 is with the old `Human.cs`.
 
 **In thought, and not a task:** the climb goes into Germio, with a value of each block that says if a hand holds on it. Read `docs/climb_draft.md`. Its section 5 has what the master has to settle, and row 1 of it is the next question.
+
+**The rules in JSON (2026-12-31):** `TASK-124` to `TASK-128` are made with tests, and `tropika` goes by them. On a phone only the old rules were played with the new code. `keep`, the rules of a node above and `KeepNow` are played with the next build of `tropika`. No game uses `next`, `_on_every_second`, `TouchSignal`, `GoneSignal` or `SceneReader` yet. `stemic`, `flugi` and `sn2` were not built with it.
 
 **Then**, each on its own GO of the master:
 
