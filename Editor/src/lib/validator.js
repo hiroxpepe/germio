@@ -1,6 +1,6 @@
 // A JavaScript mirror of germio's real Validator.cs, covering every
 // STRUCTURAL rule (one that needs no DSL parser to check): V004-V012,
-// V020-V027, V038 and V039. V001/V002/V003 (undefined flag/counter/inventory keys)
+// V020-V027, V038 to V040. V001/V002/V003 (undefined flag/counter/inventory keys)
 // and V009 (a condition's own DSL syntax) are NOT ported here — those
 // need the real ExprLexer/ExprParser, which is its own, much bigger
 // piece of work, left for later. This file is a deliberate mirror,
@@ -83,7 +83,8 @@ function check_duplicate_scenes(node, results, seen = new Set()) {
     for (const child of node.children) check_duplicate_scenes(child, results, seen);
 }
 
-function walk_node(node, results, depth, ancestors, state, has_rules_above = false) {
+function walk_node(node, results, depth, ancestors, state, has_rules_above = false, ways_above = []) {
+    const ways = [...ways_above, ...node.rules.map((rule) => rule.command?.request_transition)];
     // V011: a dead end (no rules, no next, no children). A rule of a node above works here too.
     if (!has_rules_above && node.rules.length === 0 && node.next.length === 0 && node.children.length === 0) {
         push(results, 'V011', 'Warning', `Node '${node.id}' is a dead end (no rules, no next, no children).`);
@@ -153,11 +154,15 @@ function walk_node(node, results, depth, ancestors, state, has_rules_above = fal
         if (!all_ids.includes(next_entry.id)) {
             push(results, 'V006', 'Error', `Node '${node.id}' -> next.id '${next_entry.id}' does not exist.`);
         }
+        // V040: it never goes by itself, and no rule goes there.
+        if (!next_entry.condition?.trim() && !ways.includes(next_entry.id)) {
+            push(results, 'V040', 'Warning', `Node '${node.id}' -> next '${next_entry.id}' has no condition, and no rule goes there.`);
+        }
         check_condition_keys(next_entry.condition, state, node.id, results);
     }
 
     for (const child of node.children) {
-        walk_node(child, results, depth + 1, [...ancestors, node.id], state, has_rules_above || node.rules.length > 0);
+        walk_node(child, results, depth + 1, [...ancestors, node.id], state, has_rules_above || node.rules.length > 0, ways);
     }
 }
 
@@ -197,6 +202,8 @@ function has_cycle(current_id, node_map, visited, rec_stack, path, results) {
     if (node) {
         for (const next_entry of node.next) {
             if (!node_map.has(next_entry.id)) continue;
+            // A way with a condition waits for it, so a round of them is right.
+            if (next_entry.condition?.trim()) continue;
             if (!visited.has(next_entry.id)) {
                 if (has_cycle(next_entry.id, node_map, visited, rec_stack, path, results)) return true;
             } else if (rec_stack.has(next_entry.id)) {

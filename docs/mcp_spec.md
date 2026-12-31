@@ -131,7 +131,7 @@ scenario, encrypt: encrypt, base_path: path)`
 
 ### Tool 3: `germio.validate`
 
-**What it does**: runs every Germio validation rule (V000-V039, with some gaps) against a
+**What it does**: runs every Germio validation rule (V000-V040, with some gaps) against a
 Scenario, and gives back a list of ValidationResults.
 
 **What goes in**:
@@ -175,7 +175,7 @@ Scenario, and gives back a list of ValidationResults.
 }
 ```
 
-**Validation rules** (V000-V039, with gaps at V013-V019, V022, V023, and V035):
+**Validation rules** (V000-V040, with gaps at V013-V019, V022, V023, and V035):
 
 | Code | How serious | What it checks |
 | --- | --- | --- |
@@ -191,7 +191,7 @@ Scenario, and gives back a list of ValidationResults.
 | V009 | Error | a condition's DSL has a parse error, or breaks a type rule (an unknown prefix, a counter with nothing to set it against, an ordering operator used on flags, a float compared with an inventory value) |
 | V010 | Error | `command` has no field set at all — the rule has no effect |
 | V011 | Warning | a node has no `rules` and no `next` — a dead end |
-| V012 | Error | a loop back through node transitions is found, through a search |
+| V012 | Error | a round of `next` entries that have no `condition` is found, through a search |
 | V020 | Error | `Node.scene` is not unique across the Scenario (an empty string does not count) |
 | V021 | Error | a leaf node (with empty `children`) has no `scene` value |
 | V024 | Error | the node tree goes deeper than `MAX_NODE_DEPTH` |
@@ -209,6 +209,7 @@ Scenario, and gives back a list of ValidationResults.
 | V037 | Error | a Need that no persona answers to (only where the names are given) |
 | V038 | Error | `keep` holds a name that is not the name of a value |
 | V039 | Warning | `keep` holds a name that `initial_state` does not have |
+| V040 | Warning | an entry of `next` has no `condition`, and no rule goes there |
 
 **What this calls inside**: `Germio.Core.Validator.Validate(scenario:
 scenario)`

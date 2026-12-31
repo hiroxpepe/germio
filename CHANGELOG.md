@@ -4,6 +4,7 @@
 
 ### New
 
++ An entry of `next` goes to its node when its `condition` is true, and a condition makes no memory in the middle of a play (`TASK-127`, not yet checked in Unity).
 + A rule of a node works in all nodes under it, and a signal goes to one scene at most (`TASK-126`, not yet checked in Unity).
 + `keep` in `germio.json`: the values that go from scene to scene, and stay when the game ends. The browser editor has a button for it, and `V038` and `V039` look at the names (`TASK-125`, not yet checked in Unity).
 + `WorldNames` (`Scripts/Core/WorldNames.cs`), a table of the kind and id of each thing in the world, with 5 tests. The part that fills it at scene load is not built.

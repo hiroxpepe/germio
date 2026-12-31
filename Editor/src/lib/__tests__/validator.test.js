@@ -147,6 +147,15 @@ describe('V012 — a circular chain in next[] transitions', () => {
             },
         };
         expect(has(validate_scenario(scenario), 'V012')).toBe(true);
+        for (const node of scenario.root.children) node.next[0].condition = 'flags.goal';
+        expect(has(validate_scenario(scenario), 'V012')).toBe(false);
+    });
+
+    test('V040 tells of an entry with no condition, when no rule goes there', () => {
+        const scenario = base_scenario({ next: [{ id: 'root', condition: '' }] });
+        expect(has(validate_scenario(scenario), 'V040')).toBe(true);
+        scenario.root.rules = [{ id: 'r', trigger: 't', condition: '', command: { request_transition: 'root' }, once: true }];
+        expect(has(validate_scenario(scenario), 'V040')).toBe(false);
     });
 });
 

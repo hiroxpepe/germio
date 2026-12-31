@@ -208,6 +208,7 @@ namespace Germio.Core {
         /// <summary>
         /// Dispatches a trigger ID against the rules of the current node, and then against those of the nodes above it.
         /// A rule stands for one above it with the same id. All rules do their part, and then the store goes to one scene at most: the first that was asked for.
+        /// When no rule asked for one, it goes to the first entry of next whose condition is true.
         /// G2 once-guard: rules with once=true fire at most once per session.
         /// </summary>
         /// <param name="trigger_id">The trigger identifier, e.g. "vol_goal".</param>
@@ -242,6 +243,7 @@ namespace Germio.Core {
                         ask(rule: rule, actor: actor);
                     }
                 }
+                if (_depth == 1 && _way == null) { askNext(node: path[0]); }
             } finally {
                 _depth--;
             }
@@ -437,6 +439,20 @@ namespace Germio.Core {
             Executor.Execute(command: rule.command, store: this);
             if (rule.once) {
                 RecordHistoryEvent(kind: "rule_fire", target_id: rule.id);
+            }
+        }
+
+        /// <summary>
+        /// Goes to the first entry of next whose condition is true. One with no condition never goes by itself.
+        /// </summary>
+        void askNext(Node node) {
+            foreach (Next one in node.next) {
+                if (string.IsNullOrWhiteSpace(value: one.condition)) { continue; }
+                if (string.IsNullOrEmpty(value: FindNode(node_id: one.id)?.scene)) { continue; }
+                if (Evaluator.Evaluate(condition: one.condition, state: _scenario.initial_state, history: _snapshot?.history)) {
+                    _way = one.id;
+                    return;
+                }
             }
         }
 

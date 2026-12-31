@@ -4,6 +4,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Concurrent;
 using Germio.Model;
 
 namespace Germio.Core {
@@ -19,6 +20,14 @@ namespace Germio.Core {
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     public static class Evaluator {
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+        // private static Fields
+
+        /// <summary>
+        /// Each condition is read one time, and its tree is kept, so a signal in the middle of a play makes no memory. Null is a condition that is not right.
+        /// </summary>
+        static readonly ConcurrentDictionary<string, ExprAST?> READ_CONDITIONS = new ConcurrentDictionary<string, ExprAST?>();
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public static Methods [verb]
 
@@ -42,19 +51,19 @@ namespace Germio.Core {
         /// <returns>True if the condition is satisfied or is null/empty; false on parse error.</returns>
         public static bool Evaluate(string? condition, State state, History? history) {
             if (string.IsNullOrWhiteSpace(condition)) { return true; }
+            // Backward-compatible: unknown or invalid expressions return false.
+            if (!READ_CONDITIONS.TryGetValue(key: condition, value: out ExprAST? ast)) {
+                ast = readOne(condition: condition);
+                READ_CONDITIONS[condition] = ast;
+            }
+            if (ast == null) { return false; }
             try {
-                var tokens = ExprLexer.Tokenize(source: condition);
-                var ast    = ExprParser.Parse(tokens: tokens);
-                
                 // If history is provided, use the history-aware evaluator
                 if (history != null) {
                     return evaluateWithHistory(ast: ast, state: state, history: history);
                 }
-                
+
                 return ast.Evaluate(state: state);
-            } catch (ExprParseException) {
-                // Backward-compatible: unknown or invalid expressions return false.
-                return false;
             } catch (InvalidOperationException) {
                 // Backward-compatible: history nodes evaluated without history context return false.
                 return false;
@@ -65,16 +74,27 @@ namespace Germio.Core {
         // private static Methods [verb]
 
         /// <summary>
+        /// Makes the tree of a condition. Null when it is not right.
+        /// </summary>
+        static ExprAST? readOne(string condition) {
+            try {
+                return ExprParser.Parse(tokens: ExprLexer.Tokenize(source: condition));
+            } catch (ExprParseException) {
+                return null;
+            }
+        }
+
+        /// <summary>
         /// Evaluates an AST tree with history context available. Each node goes this one way, so a history call means the same wherever it stands.
         /// </summary>
         static bool evaluateWithHistory(ExprAST ast, State state, History history) {
             return ast switch {
-                HistoryCountNode node => (int)evaluateHistoryCount(node: node, history: history) > 0,
-                HistoryHasNode node => (bool)evaluateHistoryHas(node: node, history: history),
-                HistoryLastNode node => !string.IsNullOrEmpty((string?)evaluateHistoryLast(node: node, history: history)),
-                HistoryTimeSinceNode node => (float)evaluateHistoryTimeSince(node: node, history: history) >= 0,
-                HistorySessionCountNode node => (int)evaluateHistorySessionCount(node: node, state: state) >= 0,
-                HistoryTotalPlayTimeNode node => (float)evaluateHistoryTotalPlayTime(node: node, state: state) >= 0,
+                HistoryCountNode node => evaluateHistoryCount(node: node, history: history) > 0,
+                HistoryHasNode node => evaluateHistoryHas(node: node, history: history),
+                HistoryLastNode node => isLastThere(node: node, history: history),
+                HistoryTimeSinceNode node => evaluateHistoryTimeSince(node: node, history: history) >= 0,
+                HistorySessionCountNode node => evaluateHistorySessionCount(state: state) >= 0,
+                HistoryTotalPlayTimeNode node => evaluateHistoryTotalPlayTime(state: state) >= 0,
                 GenericComparisonNode comp_node => evaluateGenericComparison(node: comp_node, state: state, history: history),
                 AndNode and_node => evaluateWithHistory(ast: and_node.Left, state: state, history: history) && evaluateWithHistory(ast: and_node.Right, state: state, history: history),
                 OrNode or_node => evaluateWithHistory(ast: or_node.Left, state: state, history: history) || evaluateWithHistory(ast: or_node.Right, state: state, history: history),
@@ -87,7 +107,7 @@ namespace Germio.Core {
         /// Evaluates history.count(kind=..., target_id=...).
         /// Returns the count of matching history entries.
         /// </summary>
-        static object evaluateHistoryCount(HistoryCountNode node, History history) {
+        static int evaluateHistoryCount(HistoryCountNode node, History history) {
             int count = 0;
             foreach (var entry in history.entries) {
                 if (entry.kind == node.Kind) {
@@ -103,7 +123,7 @@ namespace Germio.Core {
         /// Evaluates history.has(kind=..., target_id=...).
         /// Returns true if a matching history entry exists.
         /// </summary>
-        static object evaluateHistoryHas(HistoryHasNode node, History history) {
+        static bool evaluateHistoryHas(HistoryHasNode node, History history) {
             foreach (var entry in history.entries) {
                 if (entry.kind == node.Kind) {
                     if (node.TargetID == null || entry.target_id == node.TargetID) {
@@ -115,37 +135,33 @@ namespace Germio.Core {
         }
 
         /// <summary>
-        /// Evaluates history.last(kind=..., target_id=...).property.
-        /// Returns the property value of the last matching entry, or string.Empty if none found.
+        /// Finds the last entry for history.last(kind=..., target_id=...), or null.
         /// </summary>
-        static object evaluateHistoryLast(HistoryLastNode node, History history) {
-            HistoryEntry? last = null;
-            foreach (var entry in history.entries) {
-                if (entry.kind == node.Kind) {
-                    if (node.TargetID == null || entry.target_id == node.TargetID) {
-                        last = entry;
-                    }
-                }
+        static HistoryEntry? findLast(HistoryLastNode node, History history) {
+            for (int i = history.entries.Count - 1; i >= 0; i--) {
+                HistoryEntry entry = history.entries[i];
+                if (entry.kind == node.Kind && (node.TargetID == null || entry.target_id == node.TargetID)) { return entry; }
             }
-            
-            if (last == null) {
-                return string.Empty;
-            }
-            
-            if (node.Property == "target_id") {
-                return last.target_id ?? string.Empty;
-            }
-            if (node.Property == "timestamp") {
-                return last.timestamp;
-            }
-            return string.Empty;
+            return null;
+        }
+
+        /// <summary>
+        /// Evaluates history.last(...).property with nothing beside it: true when the last entry is there and has that property.
+        /// </summary>
+        static bool isLastThere(HistoryLastNode node, History history) {
+            HistoryEntry? last = findLast(node: node, history: history);
+            return node.Property switch {
+                "target_id" => !string.IsNullOrEmpty(value: last?.target_id),
+                "timestamp" => last != null,
+                _           => false
+            };
         }
 
         /// <summary>
         /// Evaluates history.time_since(kind=..., target_id=...).
         /// Returns the timestamp of the last matching entry, or 0 if none found.
         /// </summary>
-        static object evaluateHistoryTimeSince(HistoryTimeSinceNode node, History history) {
+        static float evaluateHistoryTimeSince(HistoryTimeSinceNode node, History history) {
             float last_time = 0.0f;
             foreach (var entry in history.entries) {
                 if (entry.kind == node.Kind) {
@@ -161,7 +177,7 @@ namespace Germio.Core {
         /// Evaluates history.session_count().
         /// Returns the session count from the state counters.
         /// </summary>
-        static object evaluateHistorySessionCount(HistorySessionCountNode node, State state) {
+        static int evaluateHistorySessionCount(State state) {
             if (state.counters.TryGetValue(key: "_session_count", out float value)) {
                 return (int)value;
             }
@@ -172,7 +188,7 @@ namespace Germio.Core {
         /// Evaluates history.total_play_time().
         /// Returns the total play time from the state counters.
         /// </summary>
-        static object evaluateHistoryTotalPlayTime(HistoryTotalPlayTimeNode node, State state) {
+        static float evaluateHistoryTotalPlayTime(State state) {
             if (state.counters.TryGetValue(key: "_total_play_time", out float value)) {
                 return value;
             }
@@ -186,13 +202,15 @@ namespace Germio.Core {
             double left_num = 0;
             // Evaluate left side with history context
             if (node.Left is HistoryCountNode count_node) {
-                left_num = (int)evaluateHistoryCount(node: count_node, history: history);
+                left_num = evaluateHistoryCount(node: count_node, history: history);
             } else if (node.Left is HistoryTimeSinceNode time_node) {
-                left_num = (float)evaluateHistoryTimeSince(node: time_node, history: history);
-            } else if (node.Left is HistorySessionCountNode session_node) {
-                left_num = (int)evaluateHistorySessionCount(node: session_node, state: state);
-            } else if (node.Left is HistoryTotalPlayTimeNode play_node) {
-                left_num = (float)evaluateHistoryTotalPlayTime(node: play_node, state: state);
+                left_num = evaluateHistoryTimeSince(node: time_node, history: history);
+            } else if (node.Left is HistorySessionCountNode) {
+                left_num = evaluateHistorySessionCount(state: state);
+            } else if (node.Left is HistoryTotalPlayTimeNode) {
+                left_num = evaluateHistoryTotalPlayTime(state: state);
+            } else if (node.Left is HistoryLastNode { Property: "timestamp" } last_node) {
+                left_num = findLast(node: last_node, history: history)?.timestamp ?? 0f;
             } else {
                 throw new InvalidOperationException($"Unsupported left operand type: {node.Left.GetType().Name}");
             }

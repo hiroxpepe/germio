@@ -123,6 +123,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-124 [PHASE-XX] [PLAN-XX]: Make the rules, the history and the save file do what the papers say
 + [~] TASK-125 [PHASE-XX] [PLAN-XX]: Let the JSON name the values that go from scene to scene
 + [~] TASK-126 [PHASE-XX] [PLAN-XX]: Let a rule of a node work in all nodes under it
++ [~] TASK-127 [PHASE-XX] [PLAN-XX]: Let an entry of next go to its node when its condition is true
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3261,7 +3262,7 @@ Put in on 2026-12-31, on the GO of the master. `germio` is to be a frame for any
 
 The next four steps: values that are kept from scene to scene (`keep`), rules of a node that work in its children, `next` that moves, and more triggers. Each one waits for its own GO.
 
-Open: the actor of an entry (`TASK-074` and the rest of `TASK-075`). A condition is read again at each signal, and that makes memory as before.
+Open: the actor of an entry (`TASK-074` and the rest of `TASK-075`).
 
 **Done, once**: `tropika` is played on a phone from its title to the end of 1-1, and `stemic` one time on the PC, with a fall in each. The master wants one play for all five steps, at the end (2026-12-31).
 
@@ -3293,3 +3294,19 @@ Put in on 2026-12-31, on the GO of the master for steps 2 to 5. `tropika` has 27
 The four games have no rule at a node above, and go as before: 6,000 scenes with signals by chance are the same. A signal with no `condition` makes no memory, as before.
 
 **Done, once**: a game with a rule at the node above its levels is played in Unity.
+
+### TASK-127
+
+Put in on 2026-12-31, on the GO of the master for steps 2 to 5. `next` was in the file and in the book of patterns, and did nothing in a game. When it goes is in `docs/dsl_spec.md`, 1.2.
+
+| No. | Part | Before | Now |
+| --- | --- | --- | --- |
+| 1 | `Store` | `next` was not looked at | After the rules of a signal, the first entry that is true is taken |
+| 2 | `Evaluator` | A condition was read again at each signal, with new memory each time | Its tree is made one time. 0 bytes for each signal after that |
+| 3 | `history.last(...).timestamp > 100` | Always false, though the paper said it works | It works |
+| 4 | `Validator` | V012 called a round from the title to a level and back an error | Only a round with no condition is one. V040 tells of an entry that never goes |
+| 5 | The book of patterns | It said "do not follow these patterns" | A test goes through all of them. 5 patterns had to be put right |
+
+The four games have no entry in `next`, and go as before: 6,000 scenes with signals by chance are the same.
+
+**Done, once**: a game goes on by an entry of `next` in Unity.

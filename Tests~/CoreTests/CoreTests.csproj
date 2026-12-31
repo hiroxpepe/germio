@@ -126,6 +126,7 @@
     <Compile Include="RulesAsWrittenTests.cs" />
     <Compile Include="KeptValuesTests.cs" />
     <Compile Include="ParentRulesTests.cs" />
+    <Compile Include="NextMovesTests.cs" />
     <Compile Include="OldFingersTests.cs" />
     <Compile Include="SoundPlacesTests.cs" />
     <Compile Include="TurnStepTests.cs" />

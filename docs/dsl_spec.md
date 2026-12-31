@@ -20,17 +20,6 @@ used), checked by `Validator` (V009), and run by `Evaluator`.
 
 + the `history.*` family of functions (reading from the history log)
 
-> **Where a condition is actually checked, at runtime.**
-> A condition can sit in two places in `germio.json`: `Rule.condition` and
-> `Next.condition`. Only **`Rule.condition`** is ever read by the running
-> game — `Store.DispatchTrigger` calls `Evaluator.Evaluate(rule.condition,
-> state)` right before it runs `rule.command`. `Next.condition` is, right
-> now, only read by the `Validator` (its V006/V009/V011/V012 structural
-> checks) and by `Grapher` (for the labels on a Mermaid edge). A running
-> game moves between nodes only through
-> `command.request_transition: "<target_id>"`, held inside a Rule — never
-> through `next[]`. See `dsl_cookbook.md` for the same note.
-
 ### 1.1 Which rules a signal asks (TASK-126)
 
 A rule of a node works in all nodes under it. So what is the same in all
@@ -45,6 +34,20 @@ levels is written one time, at the node above them.
 | 5 | `once` in a rule of a node above | It fires one time for all the nodes under it, and not one time for each. Most rules there need `"once": false` |
 | 6 | `_on_enter_node` in a rule of a node above | It is asked on the way into each node under it |
 | 7 | `_on_enter_node` sends on to one more node | Only the scene at the end is read. After 16 nodes it stops |
+
+### 1.2 When `next` goes (TASK-127)
+
+| No. | Point | What happens |
+| --- | --- | --- |
+| 1 | When it is looked at | After the rules of each signal, when none of them went to a scene. The signal may be any, also one that no rule asks for |
+| 2 | Which one | The first entry whose `condition` is true. Only the `next` of the node itself, and not of the nodes above it |
+| 3 | An empty `condition`, or one that is not right | It never goes. V040 tells of an empty one, when no rule goes there either |
+| 4 | On the way in | The signal `_on_enter_node` is a signal too, so an entry that is true then goes on at once. All values but those in `keep` are those of `initial_state` there |
+| 5 | A value that is changed by the code of the game, with no signal | It is seen at the next signal |
+| 6 | A round, from the title to a level and back | It is right when the entries have a condition. V012 tells of a round with none |
+
+The tree of a condition is made one time, and kept. So a condition makes no
+memory in the middle of a play.
 
 ---
 
@@ -288,7 +291,7 @@ history.time_since(kind=node_enter, target_id=shop) >= 100
 **What it does**: gives back the number of sessions (times the game has
 been started). By custom, this reads `state.counters["_session_count"]`.
 **The running game does not raise this counter on its own** — the game's
-own code must raise it by hand (the Evaluator gives back `0` if this
+own code must raise it by hand, and it has to be in `keep` (the Evaluator gives back `0` if this
 counter was never set).
 
 **Examples**:
@@ -391,7 +394,7 @@ The AST nodes are set out in `ExprAST.cs`:
 | `Scripts/Core/ExprParser.cs` | `Germio.Core` | builds a parse tree, following the EBNF, top-down |
 | `Scripts/Core/ExprAST.cs` | `Germio.Core` | the tree of AST node types |
 | `Scripts/Core/Evaluator.cs` | `Germio.Core` | checks the AST (given the state, and the history) |
-| `Scripts/Core/Validator.cs` | `Germio.Core` | checks the structure and the meaning (V000-V039, with some gaps) |
+| `Scripts/Core/Validator.cs` | `Germio.Core` | checks the structure and the meaning (V000-V040, with some gaps) |
 
 ---
 

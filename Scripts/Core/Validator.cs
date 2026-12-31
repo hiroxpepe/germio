@@ -181,6 +181,7 @@ namespace Germio.Core {
     ///   V036: an actor no persona answers to (Error, only where names are given)
     ///   V038: a name in keep is not the name of a value (Error)
     ///   V039: a name in keep is not in initial_state (Warning)
+    ///   V040: an entry of next has no condition, and no rule goes there (Warning)
     /// 
     /// Phase 5.8 v2 fix6 changes:
     ///   - V010 now also recognises reset_flags / reset_counters / reset_inventory
@@ -374,7 +375,10 @@ namespace Germio.Core {
             Node node, Map<string, Node> node_map, State state,
             List<ValidationResult> results,
             IReadOnlyCollection<string>? known_actors = null,
-            IReadOnlyDictionary<string, IReadOnlyCollection<string>>? known_needs = null, bool has_rules_above = false) {
+            IReadOnlyDictionary<string, IReadOnlyCollection<string>>? known_needs = null, bool has_rules_above = false, HashSet<string>? ways = null) {
+
+            // Where the rules of the nodes above go to.
+            HashSet<string> ways_above = ways ?? new HashSet<string>();
 
             // V011: dead end — no rules and no next. A rule of a node above works here too.
             if (!has_rules_above && (node.rules == null || node.rules.Count == 0) &&
@@ -404,6 +408,16 @@ namespace Germio.Core {
                             cause_detail:   $"No node with id '{next.id}' was found.{suggestSimilar(target: next.id, candidates: node_map.Keys)}",
                             fix_suggestion: $"Add a node with id '{next.id}', or correct the typo.",
                             location:       new Location { JSONPath = $"$.root..[?(@.id='{node.id}')].next[{n_index}].id" }));
+                    }
+                    // V040: an entry with no condition, and no rule that goes there
+                    if (string.IsNullOrWhiteSpace(value: next.condition) && !goesTo(rules: node.rules, node_id: next.id) && !ways_above.Contains(item: next.id)) {
+                        results.Add(new ValidationResult(
+                            level:          ValidationLevel.Warning,
+                            rule_id:        "V040",
+                            message:        $"Node '{node.id}' → next '{next.id}' has no condition, and no rule goes there.",
+                            cause_detail:   "An entry of next goes by itself only when its condition is true. With no condition it never goes.",
+                            fix_suggestion: $"Give it a condition, or add a rule with request_transition '{next.id}'.",
+                            location:       new Location { JSONPath = $"$.root..[?(@.id='{node.id}')].next[{n_index}].condition" }));
                     }
                     // V009 / V001 / V002 / V003: validate condition
                     validateCondition(
@@ -651,6 +665,10 @@ namespace Germio.Core {
 
             // Recursively validate child nodes
             if (node.children != null) {
+                var ways_here = new HashSet<string>(ways_above);
+                foreach (var rule in node.rules ?? new List<Rule>()) {
+                    if (rule.command?.request_transition is string way) { ways_here.Add(item: way); }
+                }
                 foreach (var child in node.children) {
                     validateNodeRecursive(
                         node: child,
@@ -659,7 +677,8 @@ namespace Germio.Core {
                         results: results,
                         known_actors: known_actors,
                         known_needs: known_needs,
-                        has_rules_above: has_rules_above || node.rules?.Count > 0);
+                        has_rules_above: has_rules_above || node.rules?.Count > 0,
+                        ways: ways_here);
                 }
             }
         }
@@ -819,6 +838,13 @@ namespace Germio.Core {
             kind == TokenKind.GtEq || kind == TokenKind.LtEq;
 
         /// <summary>
+        /// True when one of these rules goes to the node.
+        /// </summary>
+        static bool goesTo(List<Rule>? rules, string node_id) {
+            return rules != null && rules.Any(predicate: x => x.command?.request_transition == node_id);
+        }
+
+        /// <summary>
         /// V038 & V039: each name in `keep` is that of a value, and the value is in initial_state.
         /// </summary>
         static void checkKeptNames(Scenario scenario, List<ValidationResult> results) {
@@ -917,7 +943,7 @@ namespace Germio.Core {
 
         /// <summary>
         /// V012: Circular transition chain detection via DFS.
-        /// Detects cycles in the next[] transition graph.
+        /// Detects cycles in the next[] transition graph, of entries that have no condition.
         /// </summary>
         static void checkCircularTransitions(
             Map<string, Node> node_map,
@@ -965,6 +991,8 @@ namespace Germio.Core {
                             // V006 already caught this
                             continue;
                         }
+                        // A way with a condition waits for it, so from the title to a level and back is right.
+                        if (!string.IsNullOrWhiteSpace(value: next_entry.condition)) { continue; }
 
                         if (!visited.Contains(next_entry.id)) {
                             if (hasCycle(

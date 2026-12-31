@@ -266,7 +266,7 @@ its values are gone. It has to call `GameSystem.ReadSceneAgain`, or a rule.
 | kind | a string | yes | "" | a type label ("world", "level", "title", "ending", "boss", "shop", or any word you choose) |
 | scene | a string | needed for a leaf | "" | the Unity Scene's own name |
 | children | `List<Node>` | no | [] | the child nodes (empty means this is a leaf) |
-| next | `List<Next>` | no | [] | where a transition can lead |
+| next | `List<Next>` | no | [] | where the game goes when a state is reached |
 | rules | `List<Rule>` | no | [] | the rules that work in this node, and in all nodes under it |
 
 **Limits on the node tree**:
@@ -282,7 +282,7 @@ its values are gone. It has to call `GameSystem.ReadSceneAgain`, or a rule.
 | Field | Type | Default | What it is |
 | --- | --- | --- | --- |
 | id | a string | "" | the target Node's own ID |
-| condition | a string | "" | a DSL string (empty means it always holds true) |
+| condition | a string | "" | a DSL string. When it is true, the game goes there (`dsl_spec.md`, 1.2). An empty one never goes by itself |
 
 ### 4.4 Rule
 

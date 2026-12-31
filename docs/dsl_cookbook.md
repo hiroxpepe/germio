@@ -6,15 +6,18 @@
 
 ---
 
-> ## A Warning — Do Not Follow These Patterns Word for Word Yet
+> ## How a game goes on
 >
-> This book was written before it was fully checked against the running code, and it holds a **known gap against how the game truly runs now**:
+> A game goes from one node to another in two ways (`TASK-127`):
 >
-> **`next[].condition` is NOT read by the running game.** `Store.GetNextNode` exists, but nothing calls it; `Store.DispatchTrigger` only ever fires `rules[]`, and never looks at `next[]` at all. The `next[]` array is only read by the **Validator** (its V006/V011/V012 checks) and by **Grapher** (for a Mermaid picture). To truly move between nodes while the game runs, a Rule must run `command.request_transition: "<target_node_id>"`.
+> 1. A Rule runs `command.request_transition: "<target_node_id>"`. This is the way for a button, or for anything that is done at one moment.
+> 2. An entry of `next[]` whose `condition` is true. This is the way for a state that is reached, such as five coins. After each signal, when no Rule went to a scene, the first entry that is true is taken.
 >
-> Most patterns below (1.1 through 5.x) show a gate on a transition written as `next[].condition`. Read those `next[]` blocks as **a plain hint for the Validator and for the picture Grapher draws**, not as something that truly guides the game while it runs. The `Assets/StreamingAssets/germio.json` shipped with the game follows the correct pattern instead: every node's `next[]` is left empty, and every real transition lives inside a Rule, through `command.request_transition`.
+> **An entry of `next[]` with an empty `condition` never goes by itself.** Write the condition of it in full, also for "all others": beside `counters.score >= 1000` it is `counters.score < 1000`.
 >
-> This book will be rewritten once Phase 6 (the LLM dogfood test) makes clear which way of writing this is the one true way. Until then, **choose the working `request_transition` pattern over the `next[].condition` pattern shown here**.
+> **All values but those in `keep` begin again with each scene.** A value that one level sets, and another one reads, has to be in `keep`.
+>
+> Each `next[]` in this book is tried by a test: it goes where it says (`NextMovesTests.cs`).
 
 ---
 
@@ -39,7 +42,7 @@ test suite.
 | a number counter | `state.counters` / `update_counter` | `{ "key": "score", "delta": 100, "op": "Add" }` |
 | an inventory item | `state.inventory` / `update_inventory` | `{ "key": "key_item", "delta": 1 }` |
 | a scene change (while running) | `command.request_transition`, inside a Rule | `"command": { "request_transition": "lv_02" }` |
-| a scene change (a hint only, not read while running) | `next[].id`, with an optional `condition` | `{ "id": "lv_02", "condition": "flags.goal == true" }` |
+| a scene change when a state is reached | `next[].id`, with a `condition` | `{ "id": "lv_02", "condition": "flags.goal == true" }` |
 | a text value | `state.persistence` / `set_persistence` | `{ "key": "player_name", "value": "Aria" }` |
 | the same rule in all levels | a rule of the node above them | `"id": "levels", "rules": [ … ], "children": [ … ]` (`dsl_spec.md`, 1.1) |
 | a value that goes from scene to scene, and stays when the game ends | `keep`, beside `initial_state` | `"keep": ["counters.coin", "persistence.player_name"]` |
@@ -987,15 +990,12 @@ order of priority. While `lives > 0`, only the lives go down by one.
 Once `lives == 0` and `continues > 0`, a continue is spent, and lives
 are set back to 3 (this stands in for the "continue" action). Only
 once BOTH reach zero does the transition to `lv_game_over` turn on.
-This avoids any loop in the transitions (`lv_stage → lv_game_over →
-lv_stage`), which would trip Validator V012.
+All of it is in one stage, so the values are not lost on the way.
 
 **Mistakes to avoid**:
 
-+ wrong: a loop in the transitions: `lv_game_over → lv_stage` trips
-  V012 (a loop found in the transition chain). Handle a continue
-  *within* the stage itself, rather than going back from a separate
-  game-over screen.
++ wrong: a continue from a separate game-over screen, with no `keep`:
+  the lives and the continues begin again with each scene.
 + wrong: leaving out the `condition` that keeps things apart: dropping
   `counters.lives > 0` from `rule_lose_life` lets lives go below zero on
   that same death event.
@@ -1669,6 +1669,7 @@ last through a scene change.
     "current_team": "",
     "persistence": {}
   },
+  "keep": ["persistence.player_name"],
   "root": {
     "id": "w_main",
     "name": "Main World",
@@ -1728,8 +1729,8 @@ last through a scene change.
 }
 ```
 
-**Why this pattern**: `set_persistence` holds a string value that lives
-on through a new load of the scene. Unlike `flags` or `counters`,
+**Why this pattern**: `set_persistence` holds a string value, and
+`keep` makes it stay in the next scene and after the game ends. Unlike `flags` or `counters`,
 `persistence`'s values must always be strings.
 
 **Mistakes to avoid**:
@@ -2238,12 +2239,13 @@ lives ends the game.
   "schema_version": 1,
   "initial_state": {
     "flags": {},
-    "counters": {},
+    "counters": { "lives": 3 },
     "inventory": {},
     "current_node": "lv_rush_boss1",
     "current_team": "",
     "persistence": {}
   },
+  "keep": ["counters.lives"],
   "root": {
     "id": "w_boss_rush",
     "name": "Main World",
@@ -2921,7 +2923,7 @@ target_id=shop) >= 2`
         "children": [],
         "next": [
           { "id": "dialog_greeting_short", "condition": "history.count(kind=node_enter, target_id=shop) >= 2" },
-          { "id": "dialog_greeting_first", "condition": "" }
+          { "id": "dialog_greeting_first", "condition": "history.count(kind=node_enter, target_id=shop) == 1" }
         ],
         "rules": [
           {
@@ -2992,12 +2994,13 @@ or later; a first-time player sees the normal ending instead.
   "schema_version": 1,
   "initial_state": {
     "flags": {},
-    "counters": {},
+    "counters": { "_session_count": 0 },
     "inventory": {},
     "current_node": "ending_check",
     "current_team": "",
     "persistence": {}
   },
+  "keep": ["counters._session_count"],
   "root": {
     "id": "w_main",
     "name": "Main World",
@@ -3012,7 +3015,7 @@ or later; a first-time player sees the normal ending instead.
         "children": [],
         "next": [
           { "id": "secret_ending", "condition": "history.session_count() >= 2" },
-          { "id": "normal_ending", "condition": "" }
+          { "id": "normal_ending", "condition": "history.session_count() < 2" }
         ],
         "rules": []
       },
@@ -3049,6 +3052,7 @@ or later; a first-time player sees the normal ending instead.
   game's own code must raise it by hand (say, through `update_counter`
   on a launch trigger, or in its own start-up code), for this pattern to
   work
++ the number is in `keep`, so it stays when the game ends
 + conditions are checked from top to bottom; the first `next` that comes
   out true is the one chosen
 + the order matters here: put `secret_ending` first
@@ -3096,10 +3100,15 @@ target_id=optional_dungeon) >= 1`
         "kind": "level",
         "scene": "OptionalDungeon",
         "children": [],
-        "next": [
-          { "id": "boss_door", "condition": "" }
-        ],
+        "next": [],
         "rules": [
+          {
+            "id": "rule_leave_dungeon",
+            "trigger": "zone_dungeon_exit",
+            "condition": "",
+            "command": { "request_transition": "boss_door" },
+            "once": false
+          },
           {
             "id": "rule_record_optional_visit",
             "trigger": "zone_dungeon_enter",
@@ -3124,7 +3133,7 @@ target_id=optional_dungeon) >= 1`
           },
           {
             "id": "boss_normal_route",
-            "condition": ""
+            "condition": "history.count(kind=node_enter, target_id=optional_dungeon) == 0"
           }
         ],
         "rules": []
