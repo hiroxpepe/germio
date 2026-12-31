@@ -30,7 +30,7 @@ State on 2026-12-31, checked against the code.
 
 **In thought, and not a task:** the climb goes into Germio, with a value of each block that says if a hand holds on it. Read `docs/climb_draft.md`. Its section 5 has what the master has to settle, and row 1 of it is the next question.
 
-**The rules in JSON (2026-12-31):** `TASK-124` to `TASK-130` are made with tests, and `tropika` goes by them. `keep`, the rules of a node above and `KeepNow` were played on a phone with `tropika`, and all was good. `TASK-129` and `TASK-130` came after that. `stemic` goes by the rules and by `next` too, and plays itself in Unity with no fault. No game uses `_on_every_second`, `TouchSignal`, `GoneSignal`, `SceneReader` or the three things of `TASK-130` yet. `sn2` is the next game to go by the rules.
+**The rules in JSON (2026-12-31):** `TASK-124` to `TASK-131` are made with tests, and `tropika` goes by them. `keep`, the rules of a node above and `KeepNow` were played on a phone with `tropika`, and all was good. `TASK-129` and `TASK-130` came after that. `stemic` goes by the rules and by `next` too, and plays itself in Unity with no fault. `sn2` and `flugi` go by the rules now, and play themselves in Unity with no fault. With that the words of single games are gone from Germio (`TASK-131`): a game says that a level has ended with `FireLevelEnded`. No game uses `GoneSignal` yet. What is left in the code of `tropika` is what a blow of an enemy does.
 
 **Then**, each on its own GO of the master:
 

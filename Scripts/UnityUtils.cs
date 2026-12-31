@@ -137,14 +137,6 @@ namespace Germio {
             return game_object is not null;
         }
 
-        /// <summary>
-        /// Determines whether a home component exists in the scene.
-        /// </summary>
-        public static bool HasHome() {
-            GameObject game_object = Find(name: HOME_TYPE);
-            return game_object is not null;
-        }
-
         #endregion
 
         #region generic static methods.

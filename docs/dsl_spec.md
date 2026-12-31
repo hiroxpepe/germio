@@ -63,15 +63,18 @@ own only for what is not in this table.
 | 5 | A name of the game | `GoneSignal`: the thing goes away in the middle of a play. The end of a scene is no signal |
 | 6 | `signal_btn_start_pressed`, and the same with `select`, `up` and `down` | The buttons |
 | 7 | `sig_despawn` | `Despawn`: the player has a fall. When no rule goes to a scene, the same scene is read again |
-| 8 | `vol_home`, or a name of the game | `Home`: the player comes to it |
+| 8 | `home_touched`, or a name of the game | `Home`: the player or a machine touches it. It is sent for each touch, so the rules say when it counts |
 | 9 | Any name | The code of a game, by `Bus.Publish` |
 
 For a value that only code sees, a game calls `GameSystem.SetFlag`. A game
 that reads its scenes ahead puts its reader into `GameSystem.SceneReader`.
 
-The words `level_clear`, `is_beat`, `player_at_home` and `vol_home` are of
-single games. They stand in `OldWords.cs` till those games have their own,
-and nothing new comes in there.
+Germio sets no flag by itself. When a level ends is in the rules too: a rule
+gives a `request_notify`, and the code of the game hears it and calls
+`GameSystem.FireLevelEnded`. From then on `GameSystem.HasEnded` is true, the
+player stands still, and `GameSystem.LevelEnded` has told all others. The text
+of a clear comes with the notify `level_clear`, or with the name that
+`NoticeSystem` has in its scene.
 
 ### 1.4 How long `once` holds (TASK-129)
 

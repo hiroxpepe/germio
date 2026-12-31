@@ -46,9 +46,6 @@ namespace Germio.Systems {
         /// <summary>Tells when a second of the play is full.</summary>
         readonly EverySecond _second = new EverySecond();
 
-        bool _home;
-        bool _beat;
-
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private static Fields
 
@@ -77,10 +74,10 @@ namespace Germio.Systems {
         public event Action? LevelStarted;
 
         /// <summary>
-        /// Fires once when the player has returned home.
+        /// Fires once when a level has ended, by a clear or by the end of the game.
         /// (past participle: a single, completed happening)
         /// </summary>
-        public event Action? HomeReturned;
+        public event Action? LevelEnded;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Properties [noun, adjective]
@@ -91,28 +88,9 @@ namespace Germio.Systems {
         public string Mode { get => Status.Mode; set => Status.Mode = value; }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the player is at home.
-        /// Setter mirrors to flags.player_at_home so DSL rules can read it.
+        /// True from the end of the level on. The player stands still then, and the start button is no pause. What a level ends by is in germio.json, and the game says it by FireLevelEnded.
         /// </summary>
-        public bool Home {
-            get => _home;
-            set {
-                _home = value;
-                SetFlag(key: OldWords.HOME_FLAG, value: value);
-            }
-        }
-
-        /// <summary>
-        /// Gets or sets a value indicating whether the level is beaten.
-        /// Setter mirrors to flags.is_beat so DSL rules can read it.
-        /// </summary>
-        public bool Beat {
-            get => _beat;
-            set {
-                _beat = value;
-                SetFlag(key: OldWords.BEAT_FLAG, value: value);
-            }
-        }
+        public bool HasEnded { get; private set; }
 
         /// <summary>Exposes the Store for use by Scene base class.</summary>
         public Store Store => _store;
@@ -184,6 +162,14 @@ namespace Germio.Systems {
             LevelStarted?.Invoke();
         }
 
+        /// <summary>Says that the level has ended, and fires the LevelEnded event. A second call does nothing.</summary>
+        public void FireLevelEnded() {
+            if (HasEnded) { return; }
+            HasEnded = true;
+            GermioLog.Write(message: "[Germio GameSystem] FireLevelEnded relay");
+            LevelEnded?.Invoke();
+        }
+
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // protected Methods [verb]
 
@@ -239,22 +225,6 @@ namespace Germio.Systems {
 
             // hotfix1: Push reversal — Scene-side controllers call FirePaused / FireResumed /
             // FireLevelStarted relay methods directly. GameSystem (Germio) does not import Stemic types.
-
-            if (HasHome()) {
-                // Gets the home.
-                Home home = Find(name: HOME_TYPE).Get<Home>();
-
-                /// <summary>
-                /// Invokes the event when the player returns home.
-                /// </summary>
-                this.Home = false;
-                home.Returned += () => {
-                    GermioLog.Write(message: "[Germio GameSystem] Home.Returned fired");
-                    this.Home = true;
-                    HomeReturned?.Invoke();
-                };
-                GermioLog.Write(message: "[Germio GameSystem] Home.Returned subscription registered");
-            }
 
             /// <summary>
             /// Calls the ability load handler for initialization.

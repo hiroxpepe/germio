@@ -62,10 +62,10 @@ namespace Germio.Tests.Core {
         public void EverySignalStanding_StillFires() {
             // Taken off a real read of germio's own Scripts, 2026-08-22:
             //   Despawn.cs  → sig_despawn
-            //   Home.cs     → vol_home (three places)
+            //   Home.cs     → home_touched
             //   Scene.cs    → signal_btn_start_pressed, _select_, _up_, _down_
             var signals = new[] {
-                "sig_despawn", "vol_home",
+                "sig_despawn", "home_touched",
                 "signal_btn_start_pressed", "signal_btn_select_pressed",
                 "signal_btn_up_pressed", "signal_btn_down_pressed"
             };

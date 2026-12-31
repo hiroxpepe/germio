@@ -18,7 +18,7 @@ namespace Germio {
 
     /// <summary>
     /// Plays the game by itself, from the title to the ending (TASK-111). In a level, it plays back
-    /// `Logs/germio_master_&lt;scene&gt;.tsv` by the place of the Human (or `Logs/germio_check_&lt;scene&gt;.tsv`, when it is there); at the clear (HomeReturned of the
+    /// `Logs/germio_master_&lt;scene&gt;.tsv` by the place of the Human (or `Logs/germio_check_&lt;scene&gt;.tsv`, when it is there); at the clear (LevelEnded of the
     /// GameSystem) and in the first scene (the title), it presses the a button every 0.5 seconds of
     /// the real time; in any other scene (the ending), it does nothing, and the run ends.
     /// </summary>
@@ -108,7 +108,7 @@ namespace Germio {
             _one = null;
             SceneManager.sceneLoaded -= onLoaded;
             if (_game != null) {
-                _game.HomeReturned -= onHome;
+                _game.LevelEnded -= onEnded;
             }
         }
 
@@ -119,7 +119,7 @@ namespace Germio {
             begin(scene: scene);
         }
 
-        void onHome() {
+        void onEnded() {
             if (_player == null || _cleared) {
                 return;
             }
@@ -137,11 +137,11 @@ namespace Germio {
             _cleared = false;
             _scenes++;
             if (_game != null) {
-                _game.HomeReturned -= onHome;
+                _game.LevelEnded -= onEnded;
             }
             _game = FindFirstObjectByType<GameSystem>();
             if (_game != null) {
-                _game.HomeReturned += onHome;
+                _game.LevelEnded += onEnded;
             }
             _human = FindFirstObjectByType<Human>();
             string path = traceOf(start: "germio_check_", scene: scene);

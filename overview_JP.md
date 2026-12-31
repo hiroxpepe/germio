@@ -236,7 +236,7 @@ Scenario
 {
   "schema_version": 1,
   "initial_state": {
-    "flags": { "player_at_home": false, "is_beat": false },
+    "flags": { "is_clear": false },
     "counters": {},
     "inventory": {},
     "persistence": {},
@@ -281,9 +281,15 @@ Scenario
             "scene": "Level_1",
             "rules": [
               {
+                "id": "rule_level_1_clear",
+                "trigger": "home_touched",
+                "command": { "set_flag": { "key": "is_clear", "value": true }, "request_notify": "level_clear" },
+                "once": true
+              },
+              {
                 "id": "rule_level_1_to_level_2",
                 "trigger": "signal_btn_start_pressed",
-                "condition": "flags.player_at_home && flags.is_beat",
+                "condition": "flags.is_clear",
                 "command": { "request_transition": "level_2" },
                 "once": false
               }

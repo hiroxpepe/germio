@@ -20,16 +20,21 @@ namespace Germio.Triggers {
 
     /// <summary>
     /// Represents a home object in the game and manages player and vehicle interactions.
-    /// On contact, emits the "vol_home" signal to <see cref="Bus"/>
+    /// On contact, emits the "home_touched" signal to <see cref="Bus"/>
     /// so that scene transitions are driven by the JSON config (Strangler Fig Pattern).
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     public class Home : MonoBehaviour {
         ///////////////////////////////////////////////////////////////////////////////////////////////
-        // Fields
+        // Const [nouns]
+
+        /// <summary>
+        /// The signal of a home whose scene gives no other.
+        /// </summary>
+        const string TOUCHED = "home_touched";
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
-        // References [bool => is+adjective, has+past participle, can+verb prototype, triad verb]
+        // Fields
 
         /// <summary>
         /// Indicates whether this object is currently moving.
@@ -39,10 +44,7 @@ namespace Germio.Triggers {
         /// <summary>
         /// The signal that is sent on contact. A game may give its own.
         /// </summary>
-        [SerializeField] string _signal_id = OldWords.HOME_SIGNAL;
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        // Fields
+        [SerializeField] string _signal_id = TOUCHED;
 
         /// <summary>
         /// Holds a reference to the game system instance.
@@ -50,16 +52,14 @@ namespace Germio.Triggers {
         GameSystem _game_system = null!;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
-        // public Events [verb, verb phrase]
+        // private Methods [verb]
 
         /// <summary>
-        /// Fires once when the player has returned to the home object.
-        /// (past participle: a single, completed happening)
+        /// Sends the signal to the rules.
         /// </summary>
-        public event Action? Returned;
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        // private Methods [verb]
+        void send() {
+            _game_system.Bus?.Publish(signal_id: _signal_id);
+        }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // update Methods
@@ -93,42 +93,23 @@ namespace Germio.Triggers {
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
-            /// When the player collides with this object, emit "vol_home" signal.
-            /// Store resolves the transition from germio.json.
+            /// Sends the signal for each touch of the player, or of a machine. What comes of it is in germio.json.
             /// </summary>
             this.OnCollisionEnterAsObservable()
                 .Where(predicate: x =>
-                    x.Like(type: PLAYER_TYPE))
+                    x.Like(type: PLAYER_TYPE) || x.Like(type: VEHICLE_TYPE))
                 .Subscribe(onNext: _ => {
-                    // Returned fires first so Level.cs can react (e.g. play sound).
-                    // Publish fires second so SceneLoader resets
-                    // Time.timeScale=1f before LoadScene, preventing the next scene
-                    // from starting frozen.
-                    Returned?.Invoke();
-                    _game_system.Bus?.Publish(signal_id: _signal_id);
+                    send();
                 }).AddTo(gameObjectComponent: this);
 
             /// <summary>
-            /// Handles the event when the player enters the trigger of this object.
+            /// The same for a home that one can go into.
             /// </summary>
             this.OnTriggerEnterAsObservable()
                 .Where(predicate: x =>
-                    x.Like(type: PLAYER_TYPE))
+                    x.Like(type: PLAYER_TYPE) || x.Like(type: VEHICLE_TYPE))
                 .Subscribe(onNext: _ => {
-                    Returned?.Invoke();
-                    _game_system.Bus?.Publish(signal_id: _signal_id);
-                }).AddTo(gameObjectComponent: this);
-
-            /// <summary>
-            /// Handles the event when a vehicle collides with this object while the beat is active.
-            /// </summary>
-            this.OnCollisionEnterAsObservable()
-                .Where(predicate: x =>
-                    x.Like(type: VEHICLE_TYPE) &&
-                    _game_system.Beat)
-                .Subscribe(onNext: _ => {
-                    Returned?.Invoke();
-                    _game_system.Bus?.Publish(signal_id: _signal_id);
+                    send();
                 }).AddTo(gameObjectComponent: this);
         }
     }

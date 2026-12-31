@@ -26,6 +26,14 @@ namespace Germio.Systems {
     /// <author>h.adachi (STUDIO MeowToon)</author>
     public class NoticeSystem : MonoBehaviour {
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // Const [nouns]
+
+        /// <summary>
+        /// The notify that has a text, when the scene gives no other.
+        /// </summary>
+        const string CLEAR_NOTICE = "level_clear";
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // Fields
 
         /// <summary>
@@ -51,7 +59,7 @@ namespace Germio.Systems {
         /// <summary>
         /// Gets the notifies that have a text. A game may give its own.
         /// </summary>
-        [SerializeField] string[] _notice_ids = { OldWords.CLEAR_NOTICE };
+        [SerializeField] string[] _notice_ids = { CLEAR_NOTICE };
 
         /// <summary>
         /// Gets the text for each of the notifies, in the same order.
@@ -142,7 +150,7 @@ namespace Germio.Systems {
             /// </summary>
             GameSystem.Paused += () => {
                 GermioLog.Write(message: "[Germio NoticeSystem] Paused fired");
-                if (!GameSystem.Home) { MessageText.text = MESSAGE_GAME_PAUSE; }
+                if (!GameSystem.HasEnded) { MessageText.text = MESSAGE_GAME_PAUSE; }
             };
 
             /// <summary>

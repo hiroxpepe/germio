@@ -54,7 +54,6 @@
     <Compile Include="..\..\Scripts\Core\KeptValues.cs" />
     <Compile Include="..\..\Scripts\Core\SignalClock.cs" />
     <Compile Include="..\..\Scripts\Core\EverySecond.cs" />
-    <Compile Include="..\..\Scripts\Core\OldWords.cs" />
     <Compile Include="..\..\Scripts\Core\Storage.cs" />
     <Compile Include="..\..\Scripts\Core\Evaluator.cs" />
     <Compile Include="..\..\Scripts\Core\ExprAST.cs" />

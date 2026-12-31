@@ -75,14 +75,34 @@ namespace Germio.Tests.Core {
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(200), "the function of the test itself makes a little");
         }
 
-        // The words of one game have no place in a frame for all. Those that are left stand in one file, till the last game that uses them has its own.
+        // The words of one game have no place in a frame for all. Two parts of the scene send or hear a word when the scene gives no other, and no flag is set by Germio.
         [Test]
         public void Words_OfAGame_StandInOnePlace() {
             var found = Directory.GetFiles(SCRIPTS, "*.cs", SearchOption.AllDirectories)
-                .Where(x => Path.GetFileName(x) != "OldWords.cs")
-                .Where(x => File.ReadLines(x).Any(line => !line.TrimStart().StartsWith("//") && Regex.IsMatch(line, "\"(level_clear|is_beat|player_at_home|vol_home)\"")))
-                .Select(Path.GetFileName);
-            Assert.That(found, Is.Empty);
+                .SelectMany(x => File.ReadLines(x).Where(line => !line.TrimStart().StartsWith("//") && Regex.IsMatch(line, "\"(level_clear|home_touched|is_beat|player_at_home|vol_home)\"")).Select(line => $"{Path.GetFileName(x)}: {line.Trim()}"));
+            Assert.That(found, Is.EquivalentTo(new[] { "Home.cs: const string TOUCHED = \"home_touched\";", "NoticeSystem.cs: const string CLEAR_NOTICE = \"level_clear\";" }));
+        }
+
+        // What a level ends by is in germio.json. The game says that it has ended, and Germio only knows that: the player stands still, and there is no word of a pause.
+        [Test]
+        public void EndOfALevel_IsSaidByTheGame() {
+            string game = read("Systems/GameSystem.cs");
+            Assert.That(game, Does.Contain("public event Action? LevelEnded;").And.Contain("public bool HasEnded { get; private set; }"));
+            Assert.That(game, Does.Match(@"public void FireLevelEnded\(\) \{\s+if \(HasEnded\) \{ return; \}\s+HasEnded = true;"));
+            Assert.That(read("Players/Human.cs"), Does.Contain("GameSystem.HasEnded"));
+            Assert.That(read("Systems/NoticeSystem.cs"), Does.Contain("if (!GameSystem.HasEnded) { MessageText.text = MESSAGE_GAME_PAUSE; }"));
+            Assert.That(read("PlayTraceDriver.cs"), Does.Contain("_game.LevelEnded += onEnded;"));
+            foreach (string file in Directory.GetFiles(SCRIPTS, "*.cs", SearchOption.AllDirectories)) {
+                Assert.That(File.ReadAllText(file), Does.Not.Match(@"HomeReturned|OldWords|HasHome|\bBeat\s*(\{|=[^>])|\.Beat\b|GameSystem\.Home\b"), file);
+            }
+        }
+
+        // It sends its signal for each touch, and the rules say what comes of it.
+        [Test]
+        public void Home_OnlySendsItsSignal() {
+            string home = read("Triggers/Home.cs");
+            Assert.That(Regex.Matches(home, @"Publish\(signal_id: _signal_id\)").Count, Is.EqualTo(1));
+            Assert.That(home, Does.Contain("PLAYER_TYPE").And.Contain("VEHICLE_TYPE").And.Not.Contain("Returned"));
         }
 
         // The first signal of a scene makes no memory either: the lists that it needs are there from the start.

@@ -127,6 +127,7 @@ one line of `Scripts/` is enough to need them.
 + [~] TASK-128 [PHASE-XX] [PLAN-XX]: Add signals for a second, a touch and a thing that is gone
 + [~] TASK-129 [PHASE-XX] [PLAN-XX]: Let a rule with once go the same way as the values of its scene
 + [~] TASK-130 [PHASE-XX] [PLAN-XX]: Let the JSON say what `sn2` needs, so that no rule of play stays in C#
++ [~] TASK-131 [PHASE-XX] [PLAN-XX]: Take the words of single games out of Germio
 + [x] TASK-076 [PHASE-03]: Settled — taken in by TASK-011
 + [ ] TASK-059 [PHASE-XX] [PLAN-XX]: Draw the line itself, on the Unity side
 + [x] TASK-060 [PHASE-XX] [PLAN-XX]: Tell every game holding this build about the two new files
@@ -3329,7 +3330,7 @@ Put in on 2026-12-31, on the GO of the master for steps 2 to 5. This is the last
 
 Open: V007 and V008 tell of 167 things in the rules of `tropika` that are all right. So a true warning is not seen among them.
 
-Open: `GameSystem.Home`, `GameSystem.Beat` and `OldWords` are still there, because the code of `stemic`, `sn2`, `flugi` and `tropika` uses them. Each game gives them up when it is moved, and the last one takes them away.
+Open: `GameSystem.Home`, `GameSystem.Beat` and `OldWords` are still there, because the code of `stemic`, `sn2`, `flugi` and `tropika` uses them. Each game gives them up when it is moved, and the last one takes them away. That was done with `TASK-131`.
 
 **Done, once**: `tropika` is built with these parts and played, and a scene in Unity shows that `GoneSignal` is quiet when a scene ends.
 
@@ -3369,3 +3370,20 @@ A fault of the browser editor was seen on the way. It wrote `Subtract`, and the 
 The three things make no memory in the middle of a play. The four games go as before: 6,000 scenes with signals by chance are the same.
 
 **Done, once**: `sn2` goes by them and is played in Unity.
+
+### TASK-131
+
+Put in on 2026-12-31, on the GO of the master. All four games say in their JSON when a level ends. So the home of one game, and the "beat" of another, have no place in a frame for all.
+
+| No. | Part | Before | Now |
+| --- | --- | --- | --- |
+| 1 | `GameSystem.Home` and `HomeReturned` | The home part set them, and two games set them from their code | `FireLevelEnded`, `LevelEnded` and `HasEnded`. The game calls the first when its rules say that the level has ended |
+| 2 | `GameSystem.Beat` | `flugi` had to set it, or its home did nothing for a machine | It is gone |
+| 3 | `Home` | It looked at `Beat` for a machine | It sends its signal for each touch, and the condition of the rule says when it counts |
+| 4 | The signal `vol_home` | A name that says nothing | `home_touched` |
+| 5 | The flags `player_at_home` and `is_beat` | Germio set them in each game | Germio sets no flag by itself |
+| 6 | `OldWords.cs` | Four words of single games | The file is gone. The home part and the text part have one word each for a scene that gives no other |
+
+A game that is not moved does not build with this. `stemic`, `sn2`, `flugi`, `tropika` and `modio` were changed on the same day.
+
+**Done, once**: the four games build in Unity, and `stemic`, `sn2` and `flugi` are played there from the title to the ending.

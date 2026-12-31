@@ -667,7 +667,7 @@ Read `dsl_spec.md` and the patterns in `dsl_cookbook.md`. This is the smallest f
 {
   "schema_version": 1,
   "initial_state": {
-    "flags": { "player_at_home": false, "is_beat": false },
+    "flags": { "is_clear": false },
     "counters": {}, "inventory": {}, "persistence": {},
     "current_node": "title", "current_team": ""
   },
@@ -680,8 +680,10 @@ Read `dsl_spec.md` and the patterns in `dsl_cookbook.md`. This is the smallest f
             "command": { "request_transition": "level_1_1" }, "once": false } ] },
       { "id": "level_1_1", "name": "1-1", "kind": "level", "scene": "Level_1_1",
         "rules": [
+          { "id": "rule_level_1_1_clear", "trigger": "home_touched",
+            "command": { "set_flag": { "key": "is_clear", "value": true }, "request_notify": "level_clear" }, "once": true },
           { "id": "rule_level_1_1_next", "trigger": "signal_btn_start_pressed",
-            "condition": "flags.player_at_home && flags.is_beat",
+            "condition": "flags.is_clear",
             "command": { "request_transition": "title" }, "once": false },
           { "id": "rule_level_1_1_fall", "trigger": "sig_despawn",
             "command": { "request_transition": "level_1_1" }, "once": false } ] }

@@ -475,7 +475,7 @@ namespace Germio.Players {
             /// </summary>
             this.UpdateAsObservable()
                 .Where(predicate: _ => 
-                    GameSystem.Home)
+                    GameSystem.HasEnded)
                 .Subscribe(onNext: _ => {
                     SimpleAnime.enabled = false;
                 }).AddTo(gameObjectComponent: this);
